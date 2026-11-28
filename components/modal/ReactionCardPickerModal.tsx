@@ -19,10 +19,15 @@ export default function ReactionCardPickerModal({
   visible,
   targetPlayer,
   disabledCards = {},
+  hiddenCards = [],
   onSelect,
   onClose,
 }: ReactionCardPickerModalProps) {
   if (!targetPlayer) return null;
+
+  const availableCards = REACTION_CARDS.filter(
+    (card) => !hiddenCards.includes(card.type),
+  );
 
   const handleSelect = (cardType: ReactionCardType) => {
     if (disabledCards[cardType]) return;
@@ -89,13 +94,13 @@ export default function ReactionCardPickerModal({
 
         {/* Grid */}
         <FlatList
-          data={REACTION_CARDS}
+          data={availableCards}
           keyExtractor={(item) => item.type}
           renderItem={renderCard}
           numColumns={2}
           columnWrapperStyle={styles.row}
           contentContainerStyle={styles.grid}
-          scrollEnabled={REACTION_CARDS.length > 6}
+          scrollEnabled={availableCards.length > 6}
           showsVerticalScrollIndicator={false}
         />
       </View>

@@ -28,6 +28,8 @@ export interface ReactionCardPickerModalProps {
   targetPlayer: { id: string; name: string; score: number } | null;
   /** Cards to disable (already active or not applicable) */
   disabledCards?: Partial<Record<ReactionCardType, string>>; // type → reason
+  /** Cards not offered at all (e.g. partner cards with only 2 players) */
+  hiddenCards?: ReactionCardType[];
   onSelect: (cardType: ReactionCardType, playerId: string) => void;
   onClose: () => void;
 }
@@ -37,7 +39,7 @@ export const REACTION_CARDS: ReactionCardDef[] = [
     type: 'MUTE',
     emoji: '❄️',
     label: 'MUTE',
-    description: 'Pausa al jugador por 1 ronda',
+    description: 'Quien obtiene la carta queda pausado 1 ronda',
     color: '#64748B',
   },
 

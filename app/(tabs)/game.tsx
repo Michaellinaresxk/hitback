@@ -383,6 +383,13 @@ export default function GameScreen() {
     return disabled;
   }, [duelActive, stopBlastActive]);
 
+  // DUEL y ALLIANCE no existen con menos de 3 jugadores: no se muestran en el
+  // picker manual y no generan ningún aviso.
+  const hiddenReactionCards = useMemo<ReactionCardType[]>(
+    () => (players.length < 3 ? ['DUEL', 'ALLIANCE'] : []),
+    [players.length],
+  );
+
   const committedFeaturingIds = useMemo<string[]>(() => {
     const ids: string[] = [];
     if (featuringPlayerId) ids.push(featuringPlayerId);
@@ -601,14 +608,8 @@ export default function GameScreen() {
           advanceToNextTurnWithBackstage();
           break;
         case 'duel':
-          // DUEL necesita otro jugador: con 2 no se puede abrir el modal.
-          if (players.length < 3) {
-            showError(
-              t('backstage.partnerRequiredTitle', { card: 'DUEL' }),
-              t('backstage.partnerRequiredMessage'),
-            );
-            advanceToNextTurnWithBackstage();
-          } else if (landingEvent) {
+          // DUEL necesita otro jugador: con 2 ni se ofrece ni se avisa.
+          if (players.length >= 3 && landingEvent) {
             openDuelModal(landingEvent.playerId);
           } else {
             advanceToNextTurnWithBackstage();
@@ -643,7 +644,6 @@ export default function GameScreen() {
       openDuelModal,
       showError,
       players.length,
-      t,
     ],
   );
 
@@ -651,11 +651,14 @@ export default function GameScreen() {
     async (cardType: ReactionCardType, playerId: string, targetLocalId?: string) => {
       // FEATURING / DUEL / ALLIANCE requieren otro jugador. Con 2 jugadores
       // ningún modal de selección debe abrirse (ni backstage, ni picker, ni landing).
+      // DUEL y ALLIANCE ni se ofrecen: se ignora en silencio, sin aviso rojo.
       if (PARTNER_REQUIRED_CARDS.includes(cardType) && players.length < 3) {
-        showError(
-          t('backstage.partnerRequiredTitle', { card: cardType }),
-          t('backstage.partnerRequiredMessage'),
-        );
+        if (cardType !== 'DUEL' && cardType !== 'ALLIANCE') {
+          showError(
+            t('backstage.partnerRequiredTitle', { card: cardType }),
+            t('backstage.partnerRequiredMessage'),
+          );
+        }
         return;
       }
       try {
@@ -689,8 +692,9 @@ export default function GameScreen() {
         if (cardType === 'COPYRIGHTS') {
           payload.lastAwardedPoints = lastAwardedPointsRef.current;
         }
-        // BAD REVIEW va contra quien obtiene la carta: no se elige objetivo.
-        const needsTarget = ['MANAGEMENT_FEE', 'COPYRIGHTS', 'MUTE'].includes(cardType);
+        // BAD REVIEW, MANAGEMENT FEE y MUTE van contra quien obtiene la carta:
+        // no se elige objetivo. Solo COPYRIGHTS necesita un objetivo.
+        const needsTarget = cardType === 'COPYRIGHTS';
 
         const response = await gameSessionService.applyReactionCard({
           sourcePlayerId: sourceBackendId,
@@ -775,8 +779,9 @@ export default function GameScreen() {
     }
 
     // Con 2 jugadores no hay compañero para FEATURING/DUEL/ALLIANCE.
-    // Cancelar la carta, avisar y avanzar de ronda en lugar de abrir un modal
-    // que dejaría la app bloqueada esperando una selección imposible.
+    // Cancelar la carta y avanzar de ronda en lugar de abrir un modal que
+    // dejaría la app bloqueada esperando una selección imposible. DUEL y
+    // ALLIANCE ni se ofrecen: se descartan sin aviso rojo.
     if (PARTNER_REQUIRED_CARDS.includes(pendingBackstageCard.cardType) && players.length < 3) {
       setBackstageBusy(true);
       try {
@@ -784,10 +789,15 @@ export default function GameScreen() {
         useGameStore.getState().setPendingBackstageCard(null);
         setShowBackstageModal(false);
         setBackstageTargetType(null);
-        showError(
-          t('backstage.partnerRequiredTitle', { card: pendingBackstageCard.cardType }),
-          t('backstage.partnerRequiredMessage'),
-        );
+        if (
+          pendingBackstageCard.cardType !== 'DUEL' &&
+          pendingBackstageCard.cardType !== 'ALLIANCE'
+        ) {
+          showError(
+            t('backstage.partnerRequiredTitle', { card: pendingBackstageCard.cardType }),
+            t('backstage.partnerRequiredMessage'),
+          );
+        }
         advanceToNextTurn();
       } catch (error) {
         console.error('❌ Failed to discard unplayable backstage card:', error);
@@ -798,9 +808,8 @@ export default function GameScreen() {
       return;
     }
 
-    const needsTarget = ['MUTE', 'MANAGEMENT_FEE', 'COPYRIGHTS'].includes(
-      pendingBackstageCard.cardType,
-    );
+    // MUTE y MANAGEMENT FEE afectan al portador de la carta, no a un oponente.
+    const needsTarget = pendingBackstageCard.cardType === 'COPYRIGHTS';
     if (needsTarget) {
       setShowBackstageModal(false);
       setBackstageTargetType(pendingBackstageCard.cardType);
@@ -1143,6 +1152,7 @@ export default function GameScreen() {
         visible={playMode !== 'digital' && reactionTarget !== null}
         targetPlayer={reactionTarget}
         disabledCards={reactionDisabledCards}
+        hiddenCards={hiddenReactionCards}
         onSelect={handleReactionCard}
         onClose={() => setReactionTarget(null)}
       />
@@ -1180,6 +1190,9 @@ export default function GameScreen() {
       <TourLandingModal
         visible={landingEvent !== null}
         event={landingEvent}
+        hideMechanic={
+          players.length < 3 && landingEvent?.tile.tileType === 'rival_band'
+        }
         onContinue={handleTourLandingContinue}
 />
 

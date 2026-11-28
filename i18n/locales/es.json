@@ -746,8 +746,8 @@
       "ROYALTIES": "Tu manager descubrió que te deben dinero.",
       "COPYRIGHTS": "Tu abogado encontró a alguien usando tu canción.",
       "BAD_REVIEW": "Un crítico publicó una reseña sobre ti y pierdes 1 fan.",
-      "MANAGEMENT_FEE": "Le puedes pasar la factura del manager a otro.",
-      "MUTE": "Un contacto puede callar a otro artista.",
+      "MANAGEMENT_FEE": "Tu manager cobra su corte y pierdes 1 fan.",
+      "MUTE": "Un contacto te calla y quedas pausado 1 ronda.",
       "ARTIST_HOLD": "Un contacto puede frenar al líder.",
       "STOP_BLAST": "Conseguiste exclusiva en la radio.",
       "CHARITY_SHOW": "Te invitan a un concierto benéfico."
