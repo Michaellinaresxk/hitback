@@ -70,11 +70,11 @@ La posición no se acepta desde el cliente como una escritura autoritativa. Solo
 | ------------- | --------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | `concert`     | ninguno         | Avanza a la próxima ronda                                                        | Implementado                                             |
 | `festival`    | `reaction_card` | Avanza; el GM gestiona Reaction Cards mediante el flujo existente del scoreboard | Parcial: no abre automáticamente el selector de carta    |
-| `record_deal` | `split_dice`    | Avanza a la próxima ronda                                                        | Pendiente: no hay dados, modal ni división de puntos     |
+| `record_deal` | ninguno         | Avanza a la próxima ronda                                                        | Implementado (sin dados: no existe esa mecánica)         |
 | `rival_band`  | `duel`          | Abre el modal de duelo para el jugador que aterrizó                              | Implementado; verifica selección de oponente en el modal |
 | `sold_out`    | `double_points` | Activa Double Platinum para la siguiente respuesta y avanza                      | Implementado                                             |
 
-La existencia de `MechanicTrigger` o de `TILE_MECHANICS` por sí sola no significa que haya una mecánica completa. En particular, no describir `split_dice` como activa.
+La existencia de `MechanicTrigger` o de `TILE_MECHANICS` por sí sola no significa que haya una mecánica completa. No hay dados en HITBACK: `record_deal` solo avanza de ronda.
 
 ## Modal de aterrizaje
 
@@ -84,7 +84,6 @@ La existencia de `MechanicTrigger` o de `TILE_MECHANICS` por sí sola no signifi
 
 - No hay vista de tablero de ruta por jugador en el flujo descrito aquí.
 - No se muestra aún el resumen de paradas o países únicos; debe derivarse de las rutas individuales, sin enumerar un camino fijo.
-- `split_dice` está declarado pero no implementado.
 - El trigger `reaction_card` no abre automáticamente un selector; la gestión actual continúa en el scoreboard.
 - **Historial de ciudades visitadas**: ya implementado en el frontend (ver `useVisitedCities` hook y `CityHistoryModal`). Los datos fluyen desde el backend a través de las rutas World Tour.
 

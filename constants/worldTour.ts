@@ -16,7 +16,7 @@ export const ACT_ORDER: ActId[] = [
 export const TILE_MECHANICS: Record<TileType, MechanicTrigger | null> = {
   concert: null,
   festival: null,
-  record_deal: 'split_dice',
+  record_deal: null,
   rival_band: 'duel',
   sold_out: 'double_points',
 };

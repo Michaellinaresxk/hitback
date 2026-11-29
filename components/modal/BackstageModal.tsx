@@ -9,11 +9,19 @@ import {
 import { useTranslation } from 'react-i18next';
 import { REACTION_CARDS } from '@/constants/ReactionCard';
 import type { BackstageCard } from '@/types/backstage.types';
+import ReactionCardEffectText, {
+  ReactionCardEffectNames,
+} from './ReactionCardEffectText';
 
 interface Props {
   visible: boolean;
   card: BackstageCard | null;
   cityName?: string;
+  playMode?: 'physical' | 'digital' | null;
+  /** Nombres reales para explicar el efecto (portador, líder, objetivo…). */
+  playerNames?: ReactionCardEffectNames;
+  /** Si la carta no se puede usar (p. ej. faltan jugadores), se explica aquí. */
+  unavailableReason?: string | null;
   onUse: () => void;
   onDiscard: () => void;
 }
@@ -22,6 +30,9 @@ export default function BackstageModal({
   visible,
   card,
   cityName,
+  playMode,
+  playerNames,
+  unavailableReason,
   onUse,
   onDiscard,
 }: Props) {
@@ -31,9 +42,16 @@ export default function BackstageModal({
   const def = REACTION_CARDS.find((item) => item.type === card.cardType);
   const emoji = def?.emoji ?? '🎟️';
   const label = def?.label ?? card.cardType;
-  const scene = t(`backstage.scenes.${card.cardType}`, {
+  const fallbackScene = t(`backstage.scenes.${card.cardType}`, {
     defaultValue: def?.description ?? '',
   });
+  // En Stream, MUTE tiene una historia propia (el escándalo / esconderse).
+  const scene =
+    playMode === 'digital'
+      ? t(`backstage.scenesStream.${card.cardType}`, {
+          defaultValue: fallbackScene,
+        })
+      : fallbackScene;
 
   return (
     <Modal visible={visible} transparent animationType='fade' onRequestClose={onDiscard}>
@@ -53,6 +71,19 @@ export default function BackstageModal({
             <Text style={styles.rewardObtained}>
               {t('backstage.obtained', { card: label })}
             </Text>
+          </View>
+
+          <View style={styles.effectBox}>
+            <Text style={styles.effectLabel}>{t('backstage.effectLabel')}</Text>
+            {unavailableReason ? (
+              <Text style={styles.effectText}>{unavailableReason}</Text>
+            ) : (
+              <ReactionCardEffectText
+                cardType={card.cardType}
+                names={playerNames}
+                style={styles.effectText}
+              />
+            )}
           </View>
 
           <TouchableOpacity style={styles.useButton} onPress={onUse} activeOpacity={0.85}>
@@ -132,6 +163,26 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginTop: 4,
     fontWeight: '600',
+  },
+  effectBox: {
+    backgroundColor: 'rgba(250, 204, 21, 0.10)',
+    borderRadius: 14,
+    padding: 14,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(250, 204, 21, 0.25)',
+  },
+  effectLabel: {
+    color: '#FDE68A',
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1,
+    marginBottom: 6,
+  },
+  effectText: {
+    color: '#F8FAFC',
+    fontSize: 14,
+    lineHeight: 20,
   },
   useButton: {
     backgroundColor: '#F59E0B',

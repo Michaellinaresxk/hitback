@@ -378,17 +378,22 @@ export default function GameScreen() {
 
   const reactionDisabledCards = useMemo(() => {
     const disabled: Partial<Record<ReactionCardType, string>> = {};
-    if (duelActive) disabled.DUEL = 'Duel ya activo';
-    if (stopBlastActive) disabled.STOP_BLAST = 'Ya activo';
+    if (duelActive) disabled.DUEL = t('backstage.alreadyActive');
+    if (stopBlastActive) disabled.STOP_BLAST = t('backstage.alreadyActive');
+    // Las cartas de compañero requieren 3 jugadores: se muestran deshabilitadas
+    // con el motivo, para que el modal explique por qué no se pueden activar.
+    if (players.length < 3) {
+      const reason = t('backstage.partnerRequiredDisabled');
+      PARTNER_REQUIRED_CARDS.forEach((cardType) => {
+        disabled[cardType] = reason;
+      });
+    }
     return disabled;
-  }, [duelActive, stopBlastActive]);
+  }, [duelActive, stopBlastActive, players.length, t]);
 
-  // DUEL y ALLIANCE no existen con menos de 3 jugadores: no se muestran en el
-  // picker manual y no generan ningún aviso.
-  const hiddenReactionCards = useMemo<ReactionCardType[]>(
-    () => (players.length < 3 ? ['DUEL', 'ALLIANCE'] : []),
-    [players.length],
-  );
+  // Ninguna carta se oculta: con 2 jugadores las restringidas aparecen
+  // deshabilitadas y el propio modal explica el motivo.
+  const hiddenReactionCards = useMemo<ReactionCardType[]>(() => [], []);
 
   const committedFeaturingIds = useMemo<string[]>(() => {
     const ids: string[] = [];
@@ -629,9 +634,6 @@ export default function GameScreen() {
             );
           }
           break;
-        case 'split_dice':
-          advanceToNextTurnWithBackstage();
-          break;
         default:
           advanceToNextTurnWithBackstage();
       }
@@ -729,8 +731,51 @@ export default function GameScreen() {
         }
 
         if (cardType === 'CHARITY_SHOW' && response.event) {
-          const tiedNote = response.event.tiedRecipients > 1 ? ` (sorteado entre ${response.event.tiedRecipients})` : '';
-          showSuccess('🎸 Charity Show', `${response.event.leaderName} le regaló 1pt a ${response.event.recipientName}${tiedNote}`);
+          if (response.event.noEffect) {
+            const reason =
+              response.event.reason === 'LEADER_NO_POINTS'
+                ? t('backstage.noEffect.CHARITY_SHOW_LEADER')
+                : t('backstage.noEffect.CHARITY_SHOW_RECIPIENT');
+            showInfo('🎸 Charity Show', reason);
+          } else {
+            const tiedNote = response.event.tiedRecipients > 1 ? ` (sorteado entre ${response.event.tiedRecipients})` : '';
+            showSuccess('🎸 Charity Show', `${response.event.leaderName} le regaló 1 pt a ${response.event.recipientName}${tiedNote}`);
+          }
+        }
+
+        // Feedback visible con nombres reales: sin él, ROYALTIES y COPYRIGHTS
+        // parecía que "no hacían nada".
+        if (cardType === 'ROYALTIES' && response.event) {
+          if (response.event.noEffect) {
+            showInfo('💰 Royalties', t('backstage.noEffect.ROYALTIES'));
+          } else {
+            const holderName = players.find((p) => p.id === playerId)?.name ?? '';
+            const leaderName =
+              players.find((p) => playerIdMap[p.id] === response.event.leaderId)?.name ??
+              t('backstage.effectLeaderFallback');
+            showSuccess(
+              '💰 Royalties',
+              t('backstage.royaltiesApplied', { holder: holderName, leader: leaderName }),
+            );
+          }
+        }
+        if (cardType === 'COPYRIGHTS' && response.event) {
+          if (response.event.deduction > 0) {
+            const holderName = players.find((p) => p.id === playerId)?.name ?? '';
+            const targetName =
+              players.find((p) => playerIdMap[p.id] === response.event.targetPlayerId)?.name ??
+              t('backstage.effectTargetFallback');
+            showSuccess(
+              '©️ Copyrights',
+              t('backstage.copyrightsApplied', {
+                holder: holderName,
+                amount: response.event.deduction,
+                target: targetName,
+              }),
+            );
+          } else {
+            showInfo('©️ Copyrights', t('backstage.noEffect.COPYRIGHTS'));
+          }
         }
       } catch (error) {
         console.error('❌ Reaction Card command failed:', error);
@@ -761,6 +806,7 @@ export default function GameScreen() {
       reconcileCanonicalScores,
       showError,
       showSuccess,
+      showInfo,
       playMode,
       setPendingBackstageCard,
       advanceToNextTurn,
@@ -913,6 +959,25 @@ export default function GameScreen() {
         defaultValue: pendingBackstageCard.cityId,
       })
     : undefined;
+
+  // Nombres reales para la explicación del efecto en el modal de backstage.
+  const backstageHolderName = pendingBackstageCard
+    ? players.find((p) => playerIdMap[p.id] === pendingBackstageCard.playerId)?.name
+    : undefined;
+  const backstagePlayerNames = {
+    holder: backstageHolderName,
+    // En MUTE el afectado es el propio portador (current player en Stream).
+    target:
+      pendingBackstageCard?.cardType === 'MUTE' ? backstageHolderName : undefined,
+    leader: sortedPlayers[0]?.name,
+    recipient: sortedPlayers[sortedPlayers.length - 1]?.name,
+  };
+  const backstageUnavailableReason =
+    pendingBackstageCard &&
+    PARTNER_REQUIRED_CARDS.includes(pendingBackstageCard.cardType) &&
+    players.length < 3
+      ? t('backstage.partnerRequiredMessage')
+      : null;
 
   // ── Early Returns ──────────────────────────────────────────────────────────
   if (!isActive && !showGameEndModal) {
@@ -1153,6 +1218,7 @@ export default function GameScreen() {
         targetPlayer={reactionTarget}
         disabledCards={reactionDisabledCards}
         hiddenCards={hiddenReactionCards}
+        leaderName={sortedPlayers[0]?.name}
         onSelect={handleReactionCard}
         onClose={() => setReactionTarget(null)}
       />
@@ -1161,12 +1227,16 @@ export default function GameScreen() {
         visible={showBackstageModal && pendingBackstageCard !== null}
         card={pendingBackstageCard}
         cityName={pendingBackstageCityName}
+        playMode={playMode}
+        playerNames={backstagePlayerNames}
+        unavailableReason={backstageUnavailableReason}
         onUse={handleBackstageUse}
         onDiscard={handleBackstageDiscard}
       />
 
       <BackstageTargetModal
         visible={backstageTargetType !== null && pendingBackstageCard !== null}
+        cardType={backstageTargetType ?? 'COPYRIGHTS'}
         cardLabel={
           REACTION_CARDS.find((c) => c.type === backstageTargetType)?.label ??
           backstageTargetType ??

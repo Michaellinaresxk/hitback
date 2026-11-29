@@ -8,6 +8,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import ReactionCardEffectText from './ReactionCardEffectText';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // TIPOS
@@ -59,6 +60,11 @@ export default function DuelModal({
             <Text style={styles.ruleText}>
               {t('duelModal.rule')}
             </Text>
+            <ReactionCardEffectText
+              cardType='DUEL'
+              names={{ holder: challengerName }}
+              style={styles.effectText}
+            />
           </View>
 
           <FlatList
@@ -139,6 +145,13 @@ const styles = StyleSheet.create({
     color: '#FB923C',
     textAlign: 'center',
     fontWeight: '600',
+  },
+  effectText: {
+    fontSize: 12,
+    color: '#F8FAFC',
+    textAlign: 'center',
+    lineHeight: 18,
+    marginTop: 8,
   },
   list: { width: '100%' },
   playerButton: {

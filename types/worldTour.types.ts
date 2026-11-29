@@ -6,7 +6,6 @@ export type TileType =
   | 'sold_out';
 export type MechanicTrigger =
   | 'reaction_card'
-  | 'split_dice'
   | 'duel'
   | 'double_points';
 export type ActId =

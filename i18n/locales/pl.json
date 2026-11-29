@@ -332,7 +332,7 @@
     "subtitle": "Tymczasowe sojusze",
     "declareTab": "Zawrzyj",
     "activeTab": "Aktywne",
-    "rules": "Jeśli twój sojusznik odpowie poprawnie, otrzymasz 50% jego punktów. Sojusz trwa 3 rundy.",
+    "rules": "Pakt wzajemny: jeśli którykolwiek z dwóch graczy odpowie poprawnie w następnej rundzie, obaj zyskują 1 pkt.",
     "declareButton": "🤝 Zawrzyj sojusz",
     "selectTwo": "Wybierz 2 graczy",
     "empty": "Brak aktywnych sojuszy",
@@ -340,7 +340,7 @@
   },
   "featuringModal": {
     "choosePartner": "wybiera partnera",
-    "rule": "Jeśli którekolwiek z was odpowie poprawnie, oboje zdobędziecie punkty!",
+    "rule": "Jeśli partner wygra rundę, posiadacz karty otrzymuje tyle samo punktów (100% / 100%).",
     "committed": "🎤 W duecie"
   },
   "duelModal": {
@@ -356,8 +356,8 @@
     "singleInstruction": "Wręcz kartę Reaction Card z fizycznej talii 🃏",
     "multipleDelivered": "Karty przekazane ✓",
     "singleDelivered": "Karta przekazana ✓",
-    "digitalSingleInstruction": "W trybie streamingowym nie ma fizycznej talii: gracz otrzymuje tylko punkt fana (+1 przy następnej poprawnej odpowiedzi).",
-    "digitalMultipleInstruction": "W trybie streamingowym nie ma fizycznej talii: gracze otrzymują tylko punkt fana (+1 przy następnej poprawnej odpowiedzi).",
+    "digitalSingleInstruction": "W trybie streamingowym nie ma fizycznej talii: gracz otrzymuje tylko +1 pkt przy następnej poprawnej odpowiedzi.",
+    "digitalMultipleInstruction": "W trybie streamingowym nie ma fizycznej talii: gracze otrzymują tylko +1 pkt przy następnej poprawnej odpowiedzi.",
     "digitalSingleDelivered": "Rozumiem ✓",
     "digitalMultipleDelivered": "Rozumiem ✓"
   },
@@ -458,7 +458,7 @@
       },
       "record_deal": {
         "name": "Kontrakt",
-        "description": "Pojawia się wytwórnia. Rzuć kością — twój los się zmieni."
+        "description": "Pojawia się wytwórnia. Przechodzisz do następnej rundy."
       },
       "rival_band": {
         "name": "Rywalski zespół",
@@ -745,12 +745,47 @@
       "SOLD_OUT": "Dowiadujesz się, że wyprzedałeś bilety w następnym mieście.",
       "ROYALTIES": "Twój menedżer odkrył, że należą ci się pieniądze.",
       "COPYRIGHTS": "Twój prawnik znalazł kogoś, kto używa twojej piosenki.",
-      "BAD_REVIEW": "Krytyk opublikował recenzję o tobie i tracisz 1 fana.",
-      "MANAGEMENT_FEE": "Menedżer pobiera swoją prowizję i tracisz 1 fana.",
+      "BAD_REVIEW": "Krytyk opublikował recenzję o tobie i straciłeś fana.",
+      "MANAGEMENT_FEE": "Menedżer pobiera swoją prowizję, choć nic nie zrobił. Wszyscy wiedzą, że menedżer bierze swoją część od tego, kto zarabia najwięcej.",
       "MUTE": "Kontakt cię ucisza i jesteś wstrzymany przez 1 rundę.",
       "ARTIST_HOLD": "Kontakt może zatrzymać lidera.",
       "STOP_BLAST": "Zdobyłeś wyłączność radiową.",
       "CHARITY_SHOW": "Zapraszają cię na koncert charytatywny."
+    },
+    "scenesStream": {
+      "MUTE": "Artysta miał skandal i musi ukrywać się przed mediami przez jakiś czas."
+    },
+    "effectLabel": "PRAWY EFECT",
+    "effectTargetFallback": "wybrany gracz",
+    "effectHolderFallback": "posiadacz karty",
+    "effectLeaderFallback": "lider",
+    "effectRecipientFallback": "gracz z najmniejszą liczbą punktów",
+    "effectPlayerFallback": "gracz",
+    "partnerRequiredDisabled": "Wymaga co najmniej 3 graczy",
+    "alreadyActive": "Już jest aktywna",
+    "effects": {
+      "MUTE": "{{target}} zostaje zamrożony i traci następne podejście.",
+      "STOP_BLAST": "W następnej rundzie tylko {{holder}} może odpowiadać; pozostali są zamrożeni.",
+      "ALLIANCE": "{{holder}} i {{target}} zawierają sojusz: jeśli którykolwiek z nich odpowie poprawnie, obaj zyskują 1 pkt w następnej rundzie.",
+      "FEATURING": "Jeśli {{target}} wygra rundę, {{holder}} otrzymuje tyle samo punktów (100% / 100%).",
+      "DUEL": "W następnej rundzie tylko {{holder}} i {{target}} mogą odpowiadać; pozostali są zamrożeni.",
+      "ROYALTIES": "{{holder}} zabiera 1 pkt liderowi {{leader}}.",
+      "ARTIST_HOLD": "{{leader}} jest zablokowany przez 2 rundy i nie może odpowiadać.",
+      "COPYRIGHTS": "{{holder}} zabiera graczowi {{target}} punkty zdobyte w poprzedniej rundzie.",
+      "SOLD_OUT": "{{holder}} zyskuje 1 dodatkowy pkt.",
+      "BAD_REVIEW": "{{holder}} traci 1 pkt.",
+      "MANAGEMENT_FEE": "Manager {{holder}} pobrał prowizję: {{holder}} traci 1 pkt.",
+      "CHARITY_SHOW": "{{leader}} daje 1 pkt graczowi {{recipient}}.",
+      "B_SIDE": "{{player}} otrzymuje +1 pkt za powrót."
+    },
+    "copyrightsApplied": "©️ Copyrights: {{holder}} zabiera {{amount}} pkt graczowi {{target}}.",
+    "royaltiesApplied": "💰 Royalties: {{holder}} zabiera 1 pkt liderowi {{leader}}.",
+    "noEffect": {
+      "ROYALTIES": "Brak efektu: obecny gracz jest już liderem, nie ma od kogo zabierać punktów.",
+      "COPYRIGHTS": "Brak efektu: w poprzedniej rundzie nie było punktów do zabrania.",
+      "CHARITY_SHOW_LEADER": "Brak efektu: lider nie ma punktów, którymi mógłby się podzielić.",
+      "CHARITY_SHOW_RECIPIENT": "Brak efektu: nie ma innego gracza, któremu można dać punkt.",
+      "GENERIC": "Ta karta nie miała efektu w tej rundzie."
     },
     "selectTarget": "Wybierz, na kogo zastosować kartę",
     "tourScenario": "Scenariusz trasy · karta ujawnia się tutaj"

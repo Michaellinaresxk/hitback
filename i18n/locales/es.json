@@ -332,7 +332,7 @@
     "subtitle": "Alianzas temporales",
     "declareTab": "Declarar",
     "activeTab": "Activas",
-    "rules": "Si tu aliado responde correctamente, recibes el 50% de sus puntos. La alianza dura 3 rondas.",
+    "rules": "Pacto mutuo: si cualquiera de los dos responde correctamente en la próxima ronda, ambos ganan 1 pt.",
     "declareButton": "🤝 Declarar alianza",
     "selectTwo": "Selecciona 2 jugadores",
     "empty": "No hay alianzas activas",
@@ -340,7 +340,7 @@
   },
   "featuringModal": {
     "choosePartner": "elige a su compañero",
-    "rule": "Si cualquiera de los dos acierta, ¡ambos ganan los puntos!",
+    "rule": "Si el compañero gana la ronda, el portador recibe los mismos puntos (100 % / 100 %).",
     "committed": "🎤 En featuring"
   },
   "duelModal": {
@@ -356,8 +356,8 @@
     "singleInstruction": "Dale una Reaction Card del mazo físico 🃏",
     "multipleDelivered": "Cartas entregadas ✓",
     "singleDelivered": "Carta entregada ✓",
-    "digitalSingleInstruction": "En modo streaming no hay mazo físico: solo recibe el punto de fan (+1 en su próxima respuesta correcta).",
-    "digitalMultipleInstruction": "En modo streaming no hay mazo físico: solo reciben el punto de fan (+1 en su próxima respuesta correcta).",
+    "digitalSingleInstruction": "En modo streaming no hay mazo físico: solo recibe +1 pt en su próxima respuesta correcta.",
+    "digitalMultipleInstruction": "En modo streaming no hay mazo físico: solo reciben +1 pt en su próxima respuesta correcta.",
     "digitalSingleDelivered": "Entendido ✓",
     "digitalMultipleDelivered": "Entendido ✓"
   },
@@ -458,7 +458,7 @@
       },
       "record_deal": {
         "name": "Record Deal",
-        "description": "Un sello discográfico aparece. Tira el dado — tu destino cambia."
+        "description": "Un sello discográfico aparece. Avanzas y sigues con la siguiente ronda."
       },
       "rival_band": {
         "name": "Rival Band",
@@ -745,12 +745,47 @@
       "SOLD_OUT": "Te avisan que agotaste entradas en la siguiente ciudad.",
       "ROYALTIES": "Tu manager descubrió que te deben dinero.",
       "COPYRIGHTS": "Tu abogado encontró a alguien usando tu canción.",
-      "BAD_REVIEW": "Un crítico publicó una reseña sobre ti y pierdes 1 fan.",
-      "MANAGEMENT_FEE": "Tu manager cobra su corte y pierdes 1 fan.",
+      "BAD_REVIEW": "Un crítico publicó una reseña sobre ti y perdiste un fan.",
+      "MANAGEMENT_FEE": "Tu manager cobra aunque no haya hecho nada. Todos saben que el manager se lleva su corte del que más gana.",
       "MUTE": "Un contacto te calla y quedas pausado 1 ronda.",
       "ARTIST_HOLD": "Un contacto puede frenar al líder.",
       "STOP_BLAST": "Conseguiste exclusiva en la radio.",
       "CHARITY_SHOW": "Te invitan a un concierto benéfico."
+    },
+    "scenesStream": {
+      "MUTE": "El artista tuvo un escándalo y tiene que esconderse de los medios por un tiempo."
+    },
+    "effectLabel": "EFECTO REAL",
+    "effectTargetFallback": "el jugador elegido",
+    "effectHolderFallback": "el portador",
+    "effectLeaderFallback": "el líder",
+    "effectRecipientFallback": "el jugador con menos puntos",
+    "effectPlayerFallback": "el jugador",
+    "partnerRequiredDisabled": "Necesita al menos 3 jugadores",
+    "alreadyActive": "Ya está activa",
+    "effects": {
+      "MUTE": "{{target}} queda congelado y pierde su próximo turno.",
+      "STOP_BLAST": "En la próxima ronda solo {{holder}} puede responder; los demás quedan congelados.",
+      "ALLIANCE": "{{holder}} y {{target}} forman un pacto: si cualquiera de los dos acierta, ambos ganan 1 pt en la próxima ronda.",
+      "FEATURING": "Si {{target}} gana la ronda, {{holder}} recibe los mismos puntos (100 % / 100 %).",
+      "DUEL": "En la próxima ronda solo {{holder}} y {{target}} pueden responder; los demás quedan congelados.",
+      "ROYALTIES": "{{holder}} roba 1 pt al líder {{leader}}.",
+      "ARTIST_HOLD": "{{leader}} queda bloqueado durante 2 rondas y no puede responder.",
+      "COPYRIGHTS": "{{holder}} roba los puntos de la última ronda a {{target}}, quien los ganó.",
+      "SOLD_OUT": "{{holder}} gana 1 pt extra.",
+      "BAD_REVIEW": "{{holder}} pierde 1 pt.",
+      "MANAGEMENT_FEE": "El manager de {{holder}} cobró su comisión: {{holder}} pierde 1 pt.",
+      "CHARITY_SHOW": "{{leader}} le regala 1 pt a {{recipient}}.",
+      "B_SIDE": "{{player}} recibe +1 pt por su remontada."
+    },
+    "copyrightsApplied": "©️ Copyrights: {{holder}} roba {{amount}} pt a {{target}}.",
+    "royaltiesApplied": "💰 Royalties: {{holder}} roba 1 pt al líder {{leader}}.",
+    "noEffect": {
+      "ROYALTIES": "Sin efecto: el current player ya es el líder, no se roba puntos a sí mismo.",
+      "COPYRIGHTS": "Sin efecto: no hubo puntos en la última ronda para robar.",
+      "CHARITY_SHOW_LEADER": "Sin efecto: el líder no tiene puntos para regalar.",
+      "CHARITY_SHOW_RECIPIENT": "Sin efecto: no hay otro jugador al que regalarle el punto.",
+      "GENERIC": "Esta carta no tuvo efecto en esta ronda."
     },
     "selectTarget": "Elige a quién aplicar la carta",
     "tourScenario": "Escenario de gira · la carta se revela aquí"

@@ -14,15 +14,19 @@ import {
   FlatList,
   StyleSheet,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import ReactionCardEffectText from './ReactionCardEffectText';
 
 export default function ReactionCardPickerModal({
   visible,
   targetPlayer,
   disabledCards = {},
   hiddenCards = [],
+  leaderName,
   onSelect,
   onClose,
 }: ReactionCardPickerModalProps) {
+  const { t } = useTranslation();
   if (!targetPlayer) return null;
 
   const availableCards = REACTION_CARDS.filter(
@@ -55,9 +59,23 @@ export default function ReactionCardPickerModal({
         >
           {item.label}
         </Text>
-        <Text style={styles.cardDescription} numberOfLines={2}>
-          {isDisabled ? disabledReason : item.description}
-        </Text>
+        {isDisabled ? (
+          <Text style={styles.cardDescription} numberOfLines={3}>
+            {disabledReason}
+          </Text>
+        ) : (
+          <ReactionCardEffectText
+            cardType={item.type}
+            names={{
+              holder: targetPlayer.name,
+              // En MUTE el GM ya eligió al jugador al tocar su nombre.
+              target: item.type === 'MUTE' ? targetPlayer.name : undefined,
+              leader: leaderName,
+            }}
+            style={styles.cardDescription}
+            numberOfLines={4}
+          />
+        )}
       </TouchableOpacity>
     );
   };

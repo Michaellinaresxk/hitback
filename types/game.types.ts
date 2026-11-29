@@ -255,8 +255,8 @@ export interface PlayerSlice {
   applyBSideBonus: (winnerId: string) => boolean;
 
   /**
-   * COPYRIGHTS — roba el 50% de los últimos puntos ganados por un jugador.
-   * points: los puntos que ganó en la última ronda (capturados en lastAwardedPointsRef).
+   * COPYRIGHTS — roba TODOS los puntos que el jugador ganó en la última ronda.
+   * points: los puntos ganados en la última ronda (lastAwardedPointsRef).
    */
   applyCopyrights: (playerId: string, points: number) => void;
 }
