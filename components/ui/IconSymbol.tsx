@@ -26,7 +26,6 @@ const MAPPING: Record<string, ComponentProps<typeof MaterialIcons>['name']> = {
   'crown.fill': 'workspace-premium',
   'medal.fill': 'military-tech',
   'arrow.clockwise': 'refresh',
-  'dice.fill': 'casino',
   'map': 'map',
   'clock': 'schedule',
   'play.circle': 'play-circle',

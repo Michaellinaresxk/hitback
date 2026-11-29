@@ -30,6 +30,8 @@ export interface TourLandingEvent {
 interface TourLandingModalProps {
   visible: boolean;
   event: TourLandingEvent | null;
+  /** Oculta la mecánica de la casilla (p. ej. DUEL con menos de 3 jugadores). */
+  hideMechanic?: boolean;
   onContinue: (mechanicTrigger: MechanicTrigger | null) => void;
 }
 
@@ -75,6 +77,7 @@ const TILE_COLORS: Record<
 export default function TourLandingModal({
   visible,
   event,
+  hideMechanic = false,
   onContinue,
 }: TourLandingModalProps) {
   const { t } = useTranslation();
@@ -99,8 +102,8 @@ export default function TourLandingModal({
     !!backstageInterval &&
     isBackstagePosition(position, backstageInterval);
 
-  const colors = TILE_COLORS[tileType];
-  const mechanicTrigger = TILE_MECHANICS[tileType];
+  const mechanicTrigger = hideMechanic ? null : TILE_MECHANICS[tileType];
+  const colors = mechanicTrigger ? TILE_COLORS[tileType] : TILE_COLORS.concert;
 
   const handleContinue = () => {
     onContinue(mechanicTrigger);

@@ -8,6 +8,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import ReactionCardEffectText from './ReactionCardEffectText';
 
 interface FeaturingModalProps {
   visible: boolean;
@@ -52,6 +53,11 @@ export default function FeaturingModal({
             <Text style={styles.ruleText}>
               {t('featuringModal.rule')}
             </Text>
+            <ReactionCardEffectText
+              cardType='FEATURING'
+              names={{ holder: portadorName }}
+              style={styles.effectText}
+            />
           </View>
 
           <FlatList
@@ -147,6 +153,13 @@ const styles = StyleSheet.create({
     color: '#C084FC',
     textAlign: 'center',
     fontWeight: '600',
+  },
+  effectText: {
+    fontSize: 12,
+    color: '#F8FAFC',
+    textAlign: 'center',
+    lineHeight: 18,
+    marginTop: 8,
   },
   list: { width: '100%' },
   playerButton: {

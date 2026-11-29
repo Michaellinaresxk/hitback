@@ -11,6 +11,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useGameStore } from '@/store/gameStore';
 import { Alliance } from '@/types/game.types';
+import ReactionCardEffectText from './ReactionCardEffectText';
 
 const { width } = Dimensions.get('window');
 
@@ -232,7 +233,7 @@ export default function AllianceModal({
           {/* ── Header ── */}
           <View style={styles.header}>
             <Text style={styles.headerEmoji}>🤝</Text>
-            <Text style={styles.headerTitle}>FEATURING</Text>
+            <Text style={styles.headerTitle}>ALLIANCE</Text>
             <Text style={styles.headerSubtitle}>
               {t('allianceModal.subtitle')}
             </Text>
@@ -283,6 +284,14 @@ export default function AllianceModal({
                 <Text style={styles.infoText}>
                   {t('allianceModal.rules')}
                 </Text>
+                <ReactionCardEffectText
+                  cardType='ALLIANCE'
+                  names={{
+                    holder: selectedPlayer1 ? getPlayerName(selectedPlayer1) : undefined,
+                    target: selectedPlayer2 ? getPlayerName(selectedPlayer2) : undefined,
+                  }}
+                  style={styles.infoEffectText}
+                />
               </View>
 
               {/* Selection prompt */}
@@ -460,6 +469,13 @@ const styles = StyleSheet.create({
     color: '#CBD5E1',
     textAlign: 'center',
     lineHeight: 20,
+  },
+  infoEffectText: {
+    fontSize: 12,
+    color: '#F8FAFC',
+    textAlign: 'center',
+    lineHeight: 18,
+    marginTop: 8,
   },
   infoHighlight: {
     color: ALLIANCE_PURPLE,

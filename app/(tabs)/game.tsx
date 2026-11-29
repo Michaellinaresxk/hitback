@@ -378,10 +378,22 @@ export default function GameScreen() {
 
   const reactionDisabledCards = useMemo(() => {
     const disabled: Partial<Record<ReactionCardType, string>> = {};
-    if (duelActive) disabled.DUEL = 'Duel ya activo';
-    if (stopBlastActive) disabled.STOP_BLAST = 'Ya activo';
+    if (duelActive) disabled.DUEL = t('backstage.alreadyActive');
+    if (stopBlastActive) disabled.STOP_BLAST = t('backstage.alreadyActive');
+    // Las cartas de compañero requieren 3 jugadores: se muestran deshabilitadas
+    // con el motivo, para que el modal explique por qué no se pueden activar.
+    if (players.length < 3) {
+      const reason = t('backstage.partnerRequiredDisabled');
+      PARTNER_REQUIRED_CARDS.forEach((cardType) => {
+        disabled[cardType] = reason;
+      });
+    }
     return disabled;
-  }, [duelActive, stopBlastActive]);
+  }, [duelActive, stopBlastActive, players.length, t]);
+
+  // Ninguna carta se oculta: con 2 jugadores las restringidas aparecen
+  // deshabilitadas y el propio modal explica el motivo.
+  const hiddenReactionCards = useMemo<ReactionCardType[]>(() => [], []);
 
   const committedFeaturingIds = useMemo<string[]>(() => {
     const ids: string[] = [];
@@ -601,14 +613,8 @@ export default function GameScreen() {
           advanceToNextTurnWithBackstage();
           break;
         case 'duel':
-          // DUEL necesita otro jugador: con 2 no se puede abrir el modal.
-          if (players.length < 3) {
-            showError(
-              t('backstage.partnerRequiredTitle', { card: 'DUEL' }),
-              t('backstage.partnerRequiredMessage'),
-            );
-            advanceToNextTurnWithBackstage();
-          } else if (landingEvent) {
+          // DUEL necesita otro jugador: con 2 ni se ofrece ni se avisa.
+          if (players.length >= 3 && landingEvent) {
             openDuelModal(landingEvent.playerId);
           } else {
             advanceToNextTurnWithBackstage();
@@ -628,9 +634,6 @@ export default function GameScreen() {
             );
           }
           break;
-        case 'split_dice':
-          advanceToNextTurnWithBackstage();
-          break;
         default:
           advanceToNextTurnWithBackstage();
       }
@@ -643,7 +646,6 @@ export default function GameScreen() {
       openDuelModal,
       showError,
       players.length,
-      t,
     ],
   );
 
@@ -651,11 +653,14 @@ export default function GameScreen() {
     async (cardType: ReactionCardType, playerId: string, targetLocalId?: string) => {
       // FEATURING / DUEL / ALLIANCE requieren otro jugador. Con 2 jugadores
       // ningún modal de selección debe abrirse (ni backstage, ni picker, ni landing).
+      // DUEL y ALLIANCE ni se ofrecen: se ignora en silencio, sin aviso rojo.
       if (PARTNER_REQUIRED_CARDS.includes(cardType) && players.length < 3) {
-        showError(
-          t('backstage.partnerRequiredTitle', { card: cardType }),
-          t('backstage.partnerRequiredMessage'),
-        );
+        if (cardType !== 'DUEL' && cardType !== 'ALLIANCE') {
+          showError(
+            t('backstage.partnerRequiredTitle', { card: cardType }),
+            t('backstage.partnerRequiredMessage'),
+          );
+        }
         return;
       }
       try {
@@ -689,8 +694,9 @@ export default function GameScreen() {
         if (cardType === 'COPYRIGHTS') {
           payload.lastAwardedPoints = lastAwardedPointsRef.current;
         }
-        // BAD REVIEW va contra quien obtiene la carta: no se elige objetivo.
-        const needsTarget = ['MANAGEMENT_FEE', 'COPYRIGHTS', 'MUTE'].includes(cardType);
+        // BAD REVIEW, MANAGEMENT FEE y MUTE van contra quien obtiene la carta:
+        // no se elige objetivo. Solo COPYRIGHTS necesita un objetivo.
+        const needsTarget = cardType === 'COPYRIGHTS';
 
         const response = await gameSessionService.applyReactionCard({
           sourcePlayerId: sourceBackendId,
@@ -725,8 +731,51 @@ export default function GameScreen() {
         }
 
         if (cardType === 'CHARITY_SHOW' && response.event) {
-          const tiedNote = response.event.tiedRecipients > 1 ? ` (sorteado entre ${response.event.tiedRecipients})` : '';
-          showSuccess('🎸 Charity Show', `${response.event.leaderName} le regaló 1pt a ${response.event.recipientName}${tiedNote}`);
+          if (response.event.noEffect) {
+            const reason =
+              response.event.reason === 'LEADER_NO_POINTS'
+                ? t('backstage.noEffect.CHARITY_SHOW_LEADER')
+                : t('backstage.noEffect.CHARITY_SHOW_RECIPIENT');
+            showInfo('🎸 Charity Show', reason);
+          } else {
+            const tiedNote = response.event.tiedRecipients > 1 ? ` (sorteado entre ${response.event.tiedRecipients})` : '';
+            showSuccess('🎸 Charity Show', `${response.event.leaderName} le regaló 1 pt a ${response.event.recipientName}${tiedNote}`);
+          }
+        }
+
+        // Feedback visible con nombres reales: sin él, ROYALTIES y COPYRIGHTS
+        // parecía que "no hacían nada".
+        if (cardType === 'ROYALTIES' && response.event) {
+          if (response.event.noEffect) {
+            showInfo('💰 Royalties', t('backstage.noEffect.ROYALTIES'));
+          } else {
+            const holderName = players.find((p) => p.id === playerId)?.name ?? '';
+            const leaderName =
+              players.find((p) => playerIdMap[p.id] === response.event.leaderId)?.name ??
+              t('backstage.effectLeaderFallback');
+            showSuccess(
+              '💰 Royalties',
+              t('backstage.royaltiesApplied', { holder: holderName, leader: leaderName }),
+            );
+          }
+        }
+        if (cardType === 'COPYRIGHTS' && response.event) {
+          if (response.event.deduction > 0) {
+            const holderName = players.find((p) => p.id === playerId)?.name ?? '';
+            const targetName =
+              players.find((p) => playerIdMap[p.id] === response.event.targetPlayerId)?.name ??
+              t('backstage.effectTargetFallback');
+            showSuccess(
+              '©️ Copyrights',
+              t('backstage.copyrightsApplied', {
+                holder: holderName,
+                amount: response.event.deduction,
+                target: targetName,
+              }),
+            );
+          } else {
+            showInfo('©️ Copyrights', t('backstage.noEffect.COPYRIGHTS'));
+          }
         }
       } catch (error) {
         console.error('❌ Reaction Card command failed:', error);
@@ -757,6 +806,7 @@ export default function GameScreen() {
       reconcileCanonicalScores,
       showError,
       showSuccess,
+      showInfo,
       playMode,
       setPendingBackstageCard,
       advanceToNextTurn,
@@ -775,8 +825,9 @@ export default function GameScreen() {
     }
 
     // Con 2 jugadores no hay compañero para FEATURING/DUEL/ALLIANCE.
-    // Cancelar la carta, avisar y avanzar de ronda en lugar de abrir un modal
-    // que dejaría la app bloqueada esperando una selección imposible.
+    // Cancelar la carta y avanzar de ronda en lugar de abrir un modal que
+    // dejaría la app bloqueada esperando una selección imposible. DUEL y
+    // ALLIANCE ni se ofrecen: se descartan sin aviso rojo.
     if (PARTNER_REQUIRED_CARDS.includes(pendingBackstageCard.cardType) && players.length < 3) {
       setBackstageBusy(true);
       try {
@@ -784,10 +835,15 @@ export default function GameScreen() {
         useGameStore.getState().setPendingBackstageCard(null);
         setShowBackstageModal(false);
         setBackstageTargetType(null);
-        showError(
-          t('backstage.partnerRequiredTitle', { card: pendingBackstageCard.cardType }),
-          t('backstage.partnerRequiredMessage'),
-        );
+        if (
+          pendingBackstageCard.cardType !== 'DUEL' &&
+          pendingBackstageCard.cardType !== 'ALLIANCE'
+        ) {
+          showError(
+            t('backstage.partnerRequiredTitle', { card: pendingBackstageCard.cardType }),
+            t('backstage.partnerRequiredMessage'),
+          );
+        }
         advanceToNextTurn();
       } catch (error) {
         console.error('❌ Failed to discard unplayable backstage card:', error);
@@ -798,9 +854,8 @@ export default function GameScreen() {
       return;
     }
 
-    const needsTarget = ['MUTE', 'MANAGEMENT_FEE', 'COPYRIGHTS'].includes(
-      pendingBackstageCard.cardType,
-    );
+    // MUTE y MANAGEMENT FEE afectan al portador de la carta, no a un oponente.
+    const needsTarget = pendingBackstageCard.cardType === 'COPYRIGHTS';
     if (needsTarget) {
       setShowBackstageModal(false);
       setBackstageTargetType(pendingBackstageCard.cardType);
@@ -904,6 +959,25 @@ export default function GameScreen() {
         defaultValue: pendingBackstageCard.cityId,
       })
     : undefined;
+
+  // Nombres reales para la explicación del efecto en el modal de backstage.
+  const backstageHolderName = pendingBackstageCard
+    ? players.find((p) => playerIdMap[p.id] === pendingBackstageCard.playerId)?.name
+    : undefined;
+  const backstagePlayerNames = {
+    holder: backstageHolderName,
+    // En MUTE el afectado es el propio portador (current player en Stream).
+    target:
+      pendingBackstageCard?.cardType === 'MUTE' ? backstageHolderName : undefined,
+    leader: sortedPlayers[0]?.name,
+    recipient: sortedPlayers[sortedPlayers.length - 1]?.name,
+  };
+  const backstageUnavailableReason =
+    pendingBackstageCard &&
+    PARTNER_REQUIRED_CARDS.includes(pendingBackstageCard.cardType) &&
+    players.length < 3
+      ? t('backstage.partnerRequiredMessage')
+      : null;
 
   // ── Early Returns ──────────────────────────────────────────────────────────
   if (!isActive && !showGameEndModal) {
@@ -1143,6 +1217,8 @@ export default function GameScreen() {
         visible={playMode !== 'digital' && reactionTarget !== null}
         targetPlayer={reactionTarget}
         disabledCards={reactionDisabledCards}
+        hiddenCards={hiddenReactionCards}
+        leaderName={sortedPlayers[0]?.name}
         onSelect={handleReactionCard}
         onClose={() => setReactionTarget(null)}
       />
@@ -1151,12 +1227,16 @@ export default function GameScreen() {
         visible={showBackstageModal && pendingBackstageCard !== null}
         card={pendingBackstageCard}
         cityName={pendingBackstageCityName}
+        playMode={playMode}
+        playerNames={backstagePlayerNames}
+        unavailableReason={backstageUnavailableReason}
         onUse={handleBackstageUse}
         onDiscard={handleBackstageDiscard}
       />
 
       <BackstageTargetModal
         visible={backstageTargetType !== null && pendingBackstageCard !== null}
+        cardType={backstageTargetType ?? 'COPYRIGHTS'}
         cardLabel={
           REACTION_CARDS.find((c) => c.type === backstageTargetType)?.label ??
           backstageTargetType ??
@@ -1180,6 +1260,9 @@ export default function GameScreen() {
       <TourLandingModal
         visible={landingEvent !== null}
         event={landingEvent}
+        hideMechanic={
+          players.length < 3 && landingEvent?.tile.tileType === 'rival_band'
+        }
         onContinue={handleTourLandingContinue}
 />
 

@@ -424,7 +424,7 @@ export default function PlayerScoreboard({
                     {player.currentBet > 0 && (
                       <View style={styles.statItem}>
                         <IconSymbol
-                          name='dice.fill'
+                          name='bitcoinsign.circle.fill'
                           size={12}
                           color='#EF4444'
                         />

@@ -114,10 +114,9 @@ export interface GameStore extends GameState {
   awardPoints: (playerId: string, points?: number, answerTime?: number) => void;
 
   /**
-   * Alliance 50/50
-   * Llama después de syncPlayersFromBackend.
-   * Deducta 50% al ganador y se los da al partner.
-   * Funciona en ambas direcciones (cualquiera de los dos puede responder).
+   * Alliance (ReactionCardRules): si cualquiera de los dos responde bien,
+   * ambos ganan 1 pt. El ganador conserva sus puntos de la respuesta y el
+   * compañero recibe +1. Funciona en ambas direcciones.
    */
   awardAllianceBonus: (winnerId: string, pointsAwarded: number) => void;
 

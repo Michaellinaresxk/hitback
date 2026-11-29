@@ -7,7 +7,6 @@ export type ReactionCardType =
   | 'FEATURING'
   | 'ALLIANCE'
   | 'COPYRIGHTS'
-  | 'BLOCK'
   | 'CHARITY_SHOW'
   | 'ROYALTIES'
   | 'ARTIST_HOLD'
@@ -28,6 +27,10 @@ export interface ReactionCardPickerModalProps {
   targetPlayer: { id: string; name: string; score: number } | null;
   /** Cards to disable (already active or not applicable) */
   disabledCards?: Partial<Record<ReactionCardType, string>>; // type → reason
+  /** Cards not offered at all */
+  hiddenCards?: ReactionCardType[];
+  /** Nombre del líder actual, para explicar efectos como ROYALTIES o ARTIST HOLD. */
+  leaderName?: string;
   onSelect: (cardType: ReactionCardType, playerId: string) => void;
   onClose: () => void;
 }
@@ -37,7 +40,7 @@ export const REACTION_CARDS: ReactionCardDef[] = [
     type: 'MUTE',
     emoji: '❄️',
     label: 'MUTE',
-    description: 'Pausa al jugador por 1 ronda',
+    description: 'Congela al objetivo y le salta el próximo turno',
     color: '#64748B',
   },
 
@@ -52,42 +55,42 @@ export const REACTION_CARDS: ReactionCardDef[] = [
     type: 'STOP_BLAST',
     emoji: '🛑',
     label: 'STOP-BLAST',
-    description: 'Solo él puede ganar esta ronda',
+    description: 'Solo el portador puede responder en la próxima ronda',
     color: '#EF4444',
   },
   {
     type: 'FEATURING',
     emoji: '🎤',
     label: 'FEATURING',
-    description: 'Ambos reciben 100% de los puntos',
+    description: 'Si el objetivo gana, el portador recibe los mismos puntos',
     color: '#A855F7',
   },
   {
     type: 'ALLIANCE',
     emoji: '🤝',
     label: 'ALLIANCE',
-    description: 'Comparten 50/50 por 3 rondas',
+    description: 'Si cualquiera acierta, ambos ganan 1 pt en la próxima ronda',
     color: '#3B82F6',
   },
   {
     type: 'ROYALTIES',
-    emoji: '📜',
+    emoji: '💰',
     label: 'ROYALTIES',
-    description: 'Roba 1pt al líder',
+    description: 'Roba 1 punto al líder',
     color: '#F59E0B',
   },
   {
     type: 'COPYRIGHTS',
     emoji: '©️',
     label: 'COPYRIGHTS',
-    description: 'Pierde 50% de sus últimos puntos',
+    description: 'Roba los puntos de la última ronda a quien los ganó',
     color: '#F59E0B',
   },
   {
     type: 'ARTIST_HOLD',
-    emoji: '🚫',
+    emoji: '🔒',
     label: 'ARTIST HOLD',
-    description: 'Congela al líder 2 rondas',
+    description: 'Bloquea al líder 2 rondas',
     color: '#64748B',
   },
   {
@@ -108,14 +111,14 @@ export const REACTION_CARDS: ReactionCardDef[] = [
     type: 'BAD_REVIEW',
     emoji: '💔',
     label: 'BAD REVIEW',
-    description: 'Quien obtiene la carta pierde 1 fan',
+    description: 'Quien obtiene la carta pierde 1 punto',
     color: '#F43F5E',
   },
   {
     type: 'MANAGEMENT_FEE',
-    emoji: '🤵',
+    emoji: '💼',
     label: 'MANAGEMENT FEE',
-    description: 'Tu manager cobra su corte — pierdes 1 pt',
+    description: 'El manager del portador cobra su comisión: pierde 1 punto',
     color: '#6366F1',
   },
 ];

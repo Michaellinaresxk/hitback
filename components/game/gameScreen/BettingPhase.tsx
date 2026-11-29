@@ -44,7 +44,7 @@ export const BettingPhase: React.FC<BettingPhaseProps> = ({
           style={styles.registerBetsButton}
           onPress={onOpenBetting}
         >
-          <IconSymbol name='dice.fill' size={18} color='#FFFFFF' />
+          <IconSymbol name='bitcoinsign.circle.fill' size={18} color='#FFFFFF' />
           <Text style={styles.registerBetsText}>Registrar Apuestas</Text>
         </TouchableOpacity>
 

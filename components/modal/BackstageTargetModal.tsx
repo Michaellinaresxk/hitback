@@ -9,9 +9,12 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { Player } from '@/store/types/gameStoreTypes';
+import type { ReactionCardType } from '@/constants/ReactionCard';
+import ReactionCardEffectText from './ReactionCardEffectText';
 
 interface Props {
   visible: boolean;
+  cardType: ReactionCardType;
   cardLabel: string;
   cardEmoji: string;
   sourcePlayerId: string;
@@ -22,6 +25,7 @@ interface Props {
 
 export default function BackstageTargetModal({
   visible,
+  cardType,
   cardLabel,
   cardEmoji,
   sourcePlayerId,
@@ -31,6 +35,7 @@ export default function BackstageTargetModal({
 }: Props) {
   const { t } = useTranslation();
   const candidates = players.filter((p) => p.id !== sourcePlayerId);
+  const holderName = players.find((p) => p.id === sourcePlayerId)?.name;
 
   return (
     <Modal
@@ -44,6 +49,15 @@ export default function BackstageTargetModal({
           <Text style={styles.emoji}>{cardEmoji}</Text>
           <Text style={styles.title}>{cardLabel}</Text>
           <Text style={styles.subtitle}>{t('backstage.selectTarget')}</Text>
+
+          <View style={styles.effectBox}>
+            <Text style={styles.effectLabel}>{t('backstage.effectLabel')}</Text>
+            <ReactionCardEffectText
+              cardType={cardType}
+              names={{ holder: holderName }}
+              style={styles.effectText}
+            />
+          </View>
 
           <FlatList
             data={candidates}
@@ -96,7 +110,28 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     textAlign: 'center',
   },
-  list: { width: '100%', maxHeight: 280 },
+  effectBox: {
+    backgroundColor: 'rgba(250, 204, 21, 0.10)',
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 12,
+    width: '100%',
+    borderWidth: 1,
+    borderColor: 'rgba(250, 204, 21, 0.25)',
+  },
+  effectLabel: {
+    color: '#FDE68A',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1,
+    marginBottom: 4,
+  },
+  effectText: {
+    color: '#F8FAFC',
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  list: { width: '100%', maxHeight: 240 },
   playerButton: {
     backgroundColor: 'rgba(255,255,255,0.06)',
     paddingVertical: 14,

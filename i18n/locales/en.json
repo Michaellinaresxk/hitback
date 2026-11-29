@@ -332,7 +332,7 @@
     "subtitle": "Temporary alliances",
     "declareTab": "Declare",
     "activeTab": "Active",
-    "rules": "If your ally answers correctly, you receive 50% of their points. The alliance lasts 3 rounds.",
+    "rules": "Mutual pact: if either player answers correctly in the next round, both gain 1 pt.",
     "declareButton": "🤝 Declare alliance",
     "selectTwo": "Select 2 players",
     "empty": "There are no active alliances",
@@ -340,7 +340,7 @@
   },
   "featuringModal": {
     "choosePartner": "chooses a partner",
-    "rule": "If either player answers correctly, both earn the points!",
+    "rule": "If the partner wins the round, the card holder receives the same points (100% / 100%).",
     "committed": "🎤 Featuring"
   },
   "duelModal": {
@@ -356,8 +356,8 @@
     "singleInstruction": "Give them a Reaction Card from the physical deck 🃏",
     "multipleDelivered": "Cards delivered ✓",
     "singleDelivered": "Card delivered ✓",
-    "digitalSingleInstruction": "In streaming mode there is no physical deck: they only get the fan point (+1 on their next correct answer).",
-    "digitalMultipleInstruction": "In streaming mode there is no physical deck: they only get the fan point (+1 on their next correct answer).",
+    "digitalSingleInstruction": "In streaming mode there is no physical deck: they only get +1 pt on their next correct answer.",
+    "digitalMultipleInstruction": "In streaming mode there is no physical deck: they only get +1 pt on their next correct answer.",
     "digitalSingleDelivered": "Got it ✓",
     "digitalMultipleDelivered": "Got it ✓"
   },
@@ -458,7 +458,7 @@
       },
       "record_deal": {
         "name": "Record Deal",
-        "description": "A record label appears. Roll the dice — your destiny changes."
+        "description": "A record label appears. You move on to the next round."
       },
       "rival_band": {
         "name": "Rival Band",
@@ -745,12 +745,47 @@
       "SOLD_OUT": "You hear you sold out tickets in the next city.",
       "ROYALTIES": "Your manager found out you are owed money.",
       "COPYRIGHTS": "Your lawyer found someone using your song.",
-      "BAD_REVIEW": "A critic published a review about you and you lose 1 fan.",
-      "MANAGEMENT_FEE": "You can pass the manager bill to someone else.",
-      "MUTE": "A contact can silence another artist.",
+      "BAD_REVIEW": "A critic published a review about you and you lost a fan.",
+      "MANAGEMENT_FEE": "Your manager charges you even though they did nothing. Everyone knows the manager takes a cut from the top earner.",
+      "MUTE": "A contact silences you and you are paused for 1 round.",
       "ARTIST_HOLD": "A contact can hold back the leader.",
       "STOP_BLAST": "You got radio exclusivity.",
       "CHARITY_SHOW": "You are invited to a charity concert."
+    },
+    "scenesStream": {
+      "MUTE": "The artist had a scandal and has to hide from the media for a while."
+    },
+    "effectLabel": "REAL EFFECT",
+    "effectTargetFallback": "the chosen player",
+    "effectHolderFallback": "the card holder",
+    "effectLeaderFallback": "the leader",
+    "effectRecipientFallback": "the player with the fewest points",
+    "effectPlayerFallback": "the player",
+    "partnerRequiredDisabled": "Requires at least 3 players",
+    "alreadyActive": "Already active",
+    "effects": {
+      "MUTE": "{{target}} is frozen and loses their next turn.",
+      "STOP_BLAST": "In the next round only {{holder}} can answer; everyone else is frozen.",
+      "ALLIANCE": "{{holder}} and {{target}} form a pact: if either of them answers correctly, both gain 1 pt in the next round.",
+      "FEATURING": "If {{target}} wins the round, {{holder}} receives the same points (100% / 100%).",
+      "DUEL": "In the next round only {{holder}} and {{target}} can answer; everyone else is frozen.",
+      "ROYALTIES": "{{holder}} steals 1 pt from leader {{leader}}.",
+      "ARTIST_HOLD": "{{leader}} is blocked for 2 rounds and cannot answer.",
+      "COPYRIGHTS": "{{holder}} steals the last round's points from {{target}}, who won them.",
+      "SOLD_OUT": "{{holder}} gains 1 extra pt.",
+      "BAD_REVIEW": "{{holder}} loses 1 pt.",
+      "MANAGEMENT_FEE": "{{holder}}'s manager took their cut: {{holder}} loses 1 pt.",
+      "CHARITY_SHOW": "{{leader}} gives 1 pt to {{recipient}}.",
+      "B_SIDE": "{{player}} receives +1 pt for the comeback."
+    },
+    "copyrightsApplied": "©️ Copyrights: {{holder}} steals {{amount}} pt from {{target}}.",
+    "royaltiesApplied": "💰 Royalties: {{holder}} steals 1 pt from leader {{leader}}.",
+    "noEffect": {
+      "ROYALTIES": "No effect: the current player is already the leader, so there is nothing to steal.",
+      "COPYRIGHTS": "No effect: there were no points in the last round to steal.",
+      "CHARITY_SHOW_LEADER": "No effect: the leader has no points to give away.",
+      "CHARITY_SHOW_RECIPIENT": "No effect: there is no other player to receive the point.",
+      "GENERIC": "This card had no effect this round."
     },
     "selectTarget": "Choose who to apply the card to",
     "tourScenario": "Tour scenario · card revealed here"

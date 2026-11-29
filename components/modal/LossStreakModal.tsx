@@ -1,6 +1,7 @@
 import React from 'react';
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import ReactionCardEffectText from './ReactionCardEffectText';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // TIPOS
@@ -60,6 +61,20 @@ export default function LossStreakModal({
                   </Text>
                 </View>
               </View>
+            ))}
+          </View>
+
+          <View style={styles.effectsBox}>
+            <Text style={styles.effectLabel}>
+              {t('backstage.effectLabel')}
+            </Text>
+            {playerNames.map((name) => (
+              <ReactionCardEffectText
+                key={name}
+                cardType='B_SIDE'
+                names={{ player: name }}
+                style={styles.effectText}
+              />
             ))}
           </View>
 
@@ -166,6 +181,26 @@ const styles = StyleSheet.create({
     color: '#FCD34D',
   },
 
+  effectsBox: {
+    width: '100%',
+    backgroundColor: 'rgba(234, 179, 8, 0.08)',
+    borderRadius: 10,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(234, 179, 8, 0.2)',
+  },
+  effectLabel: {
+    color: '#FCD34D',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1,
+    marginBottom: 4,
+  },
+  effectText: {
+    color: '#F8FAFC',
+    fontSize: 12,
+    lineHeight: 18,
+  },
   instruction: {
     fontSize: 13,
     color: '#64748B',

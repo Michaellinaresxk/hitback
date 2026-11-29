@@ -285,28 +285,24 @@ export const createPlayerSlice = ((set, get, ..._rest) => ({
     if (winner) get().endGame();
   },
 
-  // ─── Alliance 50/50 ────────────────────────────────────────────────────────
+  // ─── Alliance: pacto mutuo +1 al partner ───────────────────────────────────
   awardAllianceBonus: (winnerId: string, pointsAwarded: number) => {
     const alliance = get().getPlayerAlliance(winnerId);
     if (!alliance) return;
 
     const partnerId =
       alliance.player1Id === winnerId ? alliance.player2Id : alliance.player1Id;
-    const share = Math.floor(pointsAwarded / 2);
-    const winner = get().players.find((p) => p.id === winnerId);
     const partner = get().players.find((p) => p.id === partnerId);
-    if (!winner || !partner) return;
+    if (!partner) return;
 
-    console.log(
-      `🤝 Alliance 50/50: ${winner.name} −${share} | ${partner.name} +${share}`,
-    );
+    // ReactionCardRules: si cualquiera acierta, ambos ganan 1 pt.
+    // El ganador conserva sus puntos de la respuesta; el partner recibe +1.
+    console.log(`🤝 Alliance: ${partner.name} +1 pt`);
 
     set((state: { players: any[] }) => ({
-      players: state.players.map((p) => {
-        if (p.id === winnerId) return { ...p, score: p.score - share };
-        if (p.id === partnerId) return { ...p, score: p.score + share };
-        return p;
-      }),
+      players: state.players.map((p) =>
+        p.id === partnerId ? { ...p, score: p.score + 1 } : p,
+      ),
     }));
   },
 
@@ -347,13 +343,12 @@ export const createPlayerSlice = ((set, get, ..._rest) => ({
 
   // ─── COPYRIGHTS ────────────────────────────────────────────────────────────
   applyCopyrights: (playerId: string, points: number) => {
-    const deduction = Math.floor(points / 2);
+    // Roba todos los puntos de la última ronda, no el 50%.
+    const deduction = Math.max(0, points);
     const player = get().players.find((p) => p.id === playerId);
     if (!player || deduction <= 0) return;
 
-    console.log(
-      `©️ COPYRIGHTS: ${player.name} -${deduction} pts (50% de ${points})`,
-    );
+    console.log(`©️ COPYRIGHTS: ${player.name} -${deduction} pt`);
 
     set((state: { players: any[] }) => ({
       players: state.players.map((p) =>
