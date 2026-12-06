@@ -54,8 +54,8 @@ La posición no se acepta desde el cliente como una escritura autoritativa. Solo
 
 ## Final del tour y recuperación
 
-- El tour termina cuando cualquier jugador llega a la posición 21, sin depender de un umbral de fans.
-- El ganador se determina por más fans (`score`); si empatan, gana quien tenga mayor `boardPosition`.
+- La partida termina cuando un jugador llega a la posición 21 de su ruta o alcanza el `targetScore` (22 por defecto).
+- `_checkWinner()` declara ganador a quien alcanza primero alguna de esas condiciones; la otra métrica no se usa como desempate.
 - El botón **Continuar Tour** del inicio recupera sesión ID/capability desde SecureStore, consulta el estado autenticado y reconstruye jugadores, rutas, posiciones y fans.
 - PostgreSQL almacena snapshots JSONB en `game_session_snapshots`; se conserva el hash de la capability, no el token en claro.
 - Antes de iniciar el backend con esta versión, ejecutar una vez `cd server && npm run migrate:sessions`.
@@ -69,9 +69,9 @@ La posición no se acepta desde el cliente como una escritura autoritativa. Solo
 | Tile          | Trigger         | Comportamiento al continuar                                                      | Estado                                                   |
 | ------------- | --------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | `concert`     | ninguno         | Avanza a la próxima ronda                                                        | Implementado                                             |
-| `festival`    | `reaction_card` | Avanza; el GM gestiona Reaction Cards mediante el flujo existente del scoreboard | Parcial: no abre automáticamente el selector de carta    |
+| `festival`    | ninguno         | Avanza a la próxima ronda; no dispara Reaction Card automática                   | Implementado (sin mecánica automática)                   |
 | `record_deal` | ninguno         | Avanza a la próxima ronda                                                        | Implementado (sin dados: no existe esa mecánica)         |
-| `rival_band`  | `duel`          | Abre el modal de duelo para el jugador que aterrizó                              | Implementado; verifica selección de oponente en el modal |
+| `rival_band`  | `duel`          | Con 3+ jugadores abre el modal de duelo; con 2 avanza sin aviso                  | Implementado; con 2 no se ofrece ni se avisa             |
 | `sold_out`    | `double_points` | Activa Double Platinum para la siguiente respuesta y avanza                      | Implementado                                             |
 
 La existencia de `MechanicTrigger` o de `TILE_MECHANICS` por sí sola no significa que haya una mecánica completa. No hay dados en HITBACK: `record_deal` solo avanza de ronda.
