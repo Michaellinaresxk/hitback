@@ -13,6 +13,12 @@ export default function FloatingDockTabBar(props: any) {
   const colorScheme = useRNColorScheme();
   const isDark = colorScheme === 'dark';
 
+  const focusedRoute = state.routes[state.index];
+  const hiddenOnRoutes = new Set(['game']);
+  if (hiddenOnRoutes.has(focusedRoute?.name)) {
+    return null;
+  }
+
   const handleTabPress = (route: any, isFocused: boolean) => {
     const nav = navigation || props;
     const event = nav.emit
