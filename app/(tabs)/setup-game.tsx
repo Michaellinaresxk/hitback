@@ -54,7 +54,8 @@ export default function GameSetupScreen() {
   const [playerName, setPlayerName] = useState('');
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [selectedDecades, setSelectedDecades] = useState<string[]>([]);
-  const [playMode, setPlayMode] = useState<PlayMode | null>(null);
+  // MVP: solo modo digital (Streaming). Se mantiene el tipo/contrato por compatibilidad.
+  const playMode: PlayMode = 'digital';
   const [isCreatingSession, setIsCreatingSession] = useState(false);
   const { t } = useTranslation();
 
@@ -96,10 +97,6 @@ export default function GameSetupScreen() {
   const handleStartGame = async () => {
     if (players.length < 2) {
       Alert.alert(t('common.error'), t('setupGame.min_players_warning'));
-      return;
-    }
-    if (!playMode) {
-      Alert.alert(t('common.error'), t('setupGame.playMode.required'));
       return;
     }
 
@@ -309,7 +306,7 @@ export default function GameSetupScreen() {
         )}
       </View>
 
-      {/* Play Mode Section */}
+      {/* Play Mode (MVP: digital only) */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <IconSymbol name='gamecontroller' size={20} color='#EC4899' />
@@ -317,49 +314,17 @@ export default function GameSetupScreen() {
             {t('setupGame.playMode.title')}
           </Text>
         </View>
-
-        <Text style={styles.sectionSubtitle}>
-          {t('setupGame.playMode.subtitle')}
-        </Text>
-
-        <View style={styles.playModeRow}>
-          {(['physical', 'digital'] as PlayMode[]).map((mode) => {
-            const selected = playMode === mode;
-            return (
-              <TouchableOpacity
-                key={mode}
-                style={[
-                  styles.playModeCard,
-                  selected && styles.playModeCardSelected,
-                ]}
-                onPress={() => setPlayMode(mode)}
-                activeOpacity={0.8}
-                accessibilityRole='button'
-                accessibilityState={{ selected }}
-              >
-                <Text style={styles.playModeEmoji}>
-                  {mode === 'physical' ? '💿' : '📡'}
-                </Text>
-                <Text
-                  style={[
-                    styles.playModeName,
-                    selected && styles.playModeNameSelected,
-                  ]}
-                >
-                  {t(`setupGame.playMode.${mode}.name`)}
-                </Text>
-                <Text style={styles.playModeDescription}>
-                  {t(`setupGame.playMode.${mode}.description`)}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+        <View style={styles.playModeFixedCard}>
+          <Text style={styles.playModeEmoji}>📡</Text>
+          <View style={styles.playModeFixedTextWrap}>
+            <Text style={styles.playModeNameSelected}>
+              {t('setupGame.playMode.digital.name')}
+            </Text>
+            <Text style={styles.playModeDescription}>
+              {t('setupGame.playMode.digital.description')}
+            </Text>
+          </View>
         </View>
-        {!playMode && (
-          <Text style={styles.playModeRequired}>
-            {t('setupGame.playMode.required')}
-          </Text>
-        )}
       </View>
 
       {/* 🎵 Genres Section */}
@@ -459,11 +424,11 @@ export default function GameSetupScreen() {
         <TouchableOpacity
           style={[
             styles.startGameButton,
-            (players.length < 2 || !playMode || isCreatingSession) &&
+            (players.length < 2 || isCreatingSession) &&
               styles.disabledStartButton,
           ]}
           onPress={handleStartGame}
-          disabled={players.length < 2 || !playMode || isCreatingSession}
+          disabled={players.length < 2 || isCreatingSession}
           activeOpacity={0.9}
         >
           {isCreatingSession ? (
@@ -486,11 +451,6 @@ export default function GameSetupScreen() {
         {players.length < 2 && (
           <Text style={styles.minPlayersText}>
             {t('setupGame.min_players_warning')}
-          </Text>
-        )}
-        {players.length >= 2 && !playMode && (
-          <Text style={styles.minPlayersText}>
-            {t('setupGame.playMode.required')}
           </Text>
         )}
       </View>
@@ -656,22 +616,18 @@ const styles = StyleSheet.create({
     color: '#3B82F6',
   },
 
-  playModeRow: {
+  playModeFixedCard: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 12,
-  },
-  playModeCard: {
-    flex: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: 'rgba(236, 72, 153, 0.14)',
     borderRadius: 14,
     padding: 16,
-    alignItems: 'center',
     borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.08)',
-  },
-  playModeCardSelected: {
-    backgroundColor: 'rgba(236, 72, 153, 0.14)',
     borderColor: '#EC4899',
+  },
+  playModeFixedTextWrap: {
+    flex: 1,
   },
   playModeEmoji: {
     fontSize: 30,
