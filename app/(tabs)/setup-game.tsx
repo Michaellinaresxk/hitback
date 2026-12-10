@@ -30,14 +30,20 @@ import { SCORE_TO_WIN } from '@/constants/Points';
 // 🎵 Géneros disponibles
 const AVAILABLE_GENRES = [
   { id: 'ROCK', emoji: '🎸' },
+  { id: 'METAL', emoji: '🤘' },
   { id: 'POP', emoji: '🎤' },
-  { id: 'LATIN', emoji: '💃' },
+  { id: 'LATIN', emoji: '🌎' },
+  { id: 'BACHATA', emoji: '💃' },
+  { id: 'REGGAETON', emoji: '🔥' },
+  { id: 'MERENGUE', emoji: '🥁' },
   { id: 'HIP_HOP', emoji: '🎧' },
   { id: 'ELECTRONIC', emoji: '🎹' },
   { id: 'R&B', emoji: '🎷' },
   { id: 'COUNTRY', emoji: '🤠' },
   { id: 'JAZZ', emoji: '🎺' },
 ];
+
+const LATIN_SUBGENRES = ['BACHATA', 'REGGAETON', 'MERENGUE'] as const;
 
 // 📅 Décadas disponibles
 const AVAILABLE_DECADES = [
@@ -79,11 +85,29 @@ export default function GameSetupScreen() {
   };
 
   const toggleGenre = (genreId: string) => {
-    setSelectedGenres((prev) =>
-      prev.includes(genreId)
-        ? prev.filter((g) => g !== genreId)
-        : [...prev, genreId],
-    );
+    setSelectedGenres((prev) => {
+      const has = prev.includes(genreId);
+
+      if (genreId === 'LATIN') {
+        const allLatin = ['LATIN', ...LATIN_SUBGENRES];
+        const isFullySelected = allLatin.every((g) => prev.includes(g));
+        if (isFullySelected) return prev.filter((g) => !allLatin.includes(g as any));
+        const next = new Set(prev);
+        allLatin.forEach((g) => next.add(g));
+        return Array.from(next);
+      }
+
+      if ((LATIN_SUBGENRES as readonly string[]).includes(genreId)) {
+        let next = has ? prev.filter((g) => g !== genreId) : [...prev, genreId];
+        const allSubsSelected = LATIN_SUBGENRES.every((g) => next.includes(g));
+        const hasLatin = next.includes('LATIN');
+        if (allSubsSelected && !hasLatin) next = [...next, 'LATIN'];
+        if (!allSubsSelected && hasLatin) next = next.filter((g) => g !== 'LATIN');
+        return next;
+      }
+
+      return has ? prev.filter((g) => g !== genreId) : [...prev, genreId];
+    });
   };
 
   const toggleDecade = (decadeId: string) => {
