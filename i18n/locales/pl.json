@@ -53,8 +53,12 @@
     "connecting": "Łączenie...",
     "genres": {
       "ROCK": "Rock",
+      "METAL": "Metal",
       "POP": "Pop",
-      "LATIN": "Latynoska",
+      "LATIN": "Latynoska (Mix)",
+      "BACHATA": "Bachata",
+      "REGGAETON": "Reggaeton",
+      "MERENGUE": "Merengue",
       "HIP_HOP": "Hip-hop",
       "ELECTRONIC": "Elektroniczna",
       "R&B": "R&B",
