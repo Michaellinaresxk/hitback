@@ -90,7 +90,7 @@ El script `validate` todavía contiene comprobaciones heredadas de QR de cancion
 
 - Partida normal: todos pueden responder; el GM decide el ganador. Solo el ganador avanza una casilla de su ruta.
 - World Tour se sincroniza con el backend: este es canónico para rutas, `boardPosition`, fans y fin de partida; Expo conserva una copia de presentación y recupera la sesión autenticada desde SecureStore.
-- El aterrizaje `festival` no dispara mecánica automática; las Reaction Cards llegan por backstage (Streaming) o por el tablero físico (Vinilo). `rival_band` abre el duelo solo con al menos 3 jugadores (con 2 continúa sin aviso); `sold_out` activa Double Platinum para la próxima respuesta. No existe mecánica de dados.
+- El aterrizaje `festival` no dispara mecánica automática; las Reaction Cards llegan por backstage (Streaming/MVP digital-only). `rival_band` abre el duelo solo con al menos 3 jugadores (con 2 continúa sin aviso); `sold_out` activa Double Platinum para la próxima respuesta. No existe mecánica de dados.
 - Las reglas vigentes de Reaction Cards están en [`../ReactionCardRules.md`](../ReactionCardRules.md): todas las preguntas valen 1 punto, ALLIANCE es pacto mutuo de +1, COPYRIGHTS roba todos los puntos de la última ronda y MUTE en Streaming se aplica al current player.
 - ARTIST HOLD dura `ARTIST_HOLD_ROUND = 2`; `nextTurn()` reduce el contador de congelación una vez por ronda.
 - La condición de victoria Expo está definida por `SCORE_TO_WIN = 22` y `setup-game.tsx` envía ese valor al crear la sesión. El backend conserva el `targetScore` recibido y usa 22 como default para otros clientes; mantener ambos lados y sus tests alineados al cambiar la regla.
