@@ -456,10 +456,6 @@
         "name": "Festival",
         "description": "Festival! Advance and draw a Reaction Card."
       },
-      "record_deal": {
-        "name": "Record Deal",
-        "description": "A record label appears. You move on to the next round."
-      },
       "rival_band": {
         "name": "Rival Band",
         "description": "Another band challenges you. Automatic Duel!"
@@ -750,10 +746,12 @@
       "MUTE": "A contact silences you and you are paused for 1 round.",
       "ARTIST_HOLD": "A contact can hold back the leader.",
       "STOP_BLAST": "You got radio exclusivity.",
-      "CHARITY_SHOW": "You are invited to a charity concert."
+      "CHARITY_SHOW": "You are invited to a charity concert.",
+      "RECORD_DEAL": "A record label wants to sign your artist."
     },
     "scenesStream": {
-      "MUTE": "The artist had a scandal and has to hide from the media for a while."
+      "MUTE": "The artist had a scandal and has to hide from the media for a while.",
+      "RECORD_DEAL": "A record label wants to sign your artist."
     },
     "effectLabel": "REAL EFFECT",
     "effectTargetFallback": "the chosen player",
@@ -776,7 +774,8 @@
       "BAD_REVIEW": "{{holder}} loses 1 pt.",
       "MANAGEMENT_FEE": "{{holder}}'s manager took their cut: {{holder}} loses 1 pt.",
       "CHARITY_SHOW": "{{leader}} gives 1 pt to {{recipient}}.",
-      "B_SIDE": "{{player}} receives +1 pt for the comeback."
+      "B_SIDE": "{{player}} receives +1 pt for the comeback.",
+      "RECORD_DEAL": "If {{target}} answers correctly during the next 2 rounds, {{holder}} gets the same points (100%)."
     },
     "copyrightsApplied": "©️ Copyrights: {{holder}} steals {{amount}} pt from {{target}}.",
     "royaltiesApplied": "💰 Royalties: {{holder}} steals 1 pt from leader {{leader}}.",
@@ -789,5 +788,10 @@
     },
     "selectTarget": "Choose who to apply the card to",
     "tourScenario": "Tour scenario · card revealed here"
+  },
+  "recordDealModal": {
+    "choosePlayer": "choose who to sign:",
+    "rule": "If the signed player answers correctly during the next 2 rounds, you get the same points they do (100%).",
+    "committed": "Already signed"
   }
 }

@@ -12,6 +12,7 @@ import { PowerCardScanModal } from '@/components/powercard/PowerCardScanModal';
 import { PowerCardRewardModal } from '@/components/powercard/PowerCardRewardModal';
 import AllianceModal from '@/components/modal/AllianceModal';
 import FeaturingModal from '@/components/modal/FeaturingModal';
+import RecordDealModal from '@/components/modal/RecordDealModal';
 import LossStreakModal from '@/components/modal/LossStreakModal';
 import DuelModal from '@/components/modal/DuelModal';
 import ReactionCardPickerModal from '@/components/modal/ReactionCardPickerModal';
@@ -51,7 +52,7 @@ import CityHistoryModal from '@/components/modal/CityHistoryModal';
 import TourLandingModal from '@/components/modal/TourLandingModal';
 import { MechanicTrigger } from '@/types/worldTour.types';
 
-const PARTNER_REQUIRED_CARDS: ReactionCardType[] = ['FEATURING', 'DUEL', 'ALLIANCE'];
+const PARTNER_REQUIRED_CARDS: ReactionCardType[] = ['FEATURING', 'DUEL', 'ALLIANCE', 'RECORD_DEAL'];
 
 export default function GameScreen() {
   const { t } = useTranslation();
@@ -139,6 +140,8 @@ export default function GameScreen() {
   const [gameStarted, setGameStarted] = useState(false);
   const gameInitializedRef = useRef(false);
   const [showAllianceModal, setShowAllianceModal] = useState(false);
+  const [showRecordDealModal, setShowRecordDealModal] = useState(false);
+  const [recordDealOwnerId, setRecordDealOwnerId] = useState<string | null>(null);
   const [showBackstageModal, setShowBackstageModal] = useState(false);
   const [backstageBusy, setBackstageBusy] = useState(false);
   const [backstageTargetType, setBackstageTargetType] = useState<ReactionCardType | null>(null);
@@ -270,6 +273,28 @@ export default function GameScreen() {
       throw error;
     }
   }, [players, playerIdMap, syncCanonicalResponse, showError, reconcileCanonicalScores, setPendingBackstageCard, advanceToNextTurn]);
+
+  const handleServerRecordDeal = useCallback(async (ownerId: string, signedId: string) => {
+    try {
+      const response = await gameSessionService.applyReactionCard({
+        sourcePlayerId: getBackendPlayerId(ownerId, players, playerIdMap),
+        cardType: 'RECORD_DEAL',
+        targetPlayerId: getBackendPlayerId(signedId, players, playerIdMap),
+        idempotencyKey: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      });
+      if (!response?.success) throw new Error(response?.error || 'No se pudo aplicar RECORD DEAL');
+      syncCanonicalResponse(response);
+      if (useGameStore.getState().pendingBackstageCard?.cardType === 'RECORD_DEAL') {
+        setPendingBackstageCard(null);
+        setShowBackstageModal(false);
+        // RECORD_DEAL dura 2 rondas: no avanzar turno localmente.
+      }
+    } catch (error) {
+      showError('Error', error instanceof Error ? error.message : 'No se pudo aplicar RECORD DEAL');
+      await reconcileCanonicalScores();
+      throw error;
+    }
+  }, [players, playerIdMap, syncCanonicalResponse, showError, reconcileCanonicalScores, setPendingBackstageCard]);
 
   const handleServerDuel = useCallback(async (challengerId: string, opponentId: string) => {
     try {
@@ -408,6 +433,7 @@ export default function GameScreen() {
     !showBettingModal &&
     !showAllianceModal &&
     !showFeaturingModal &&
+    !showRecordDealModal &&
     !showDuelModal &&
     !comboFlowState.isActive &&
     reactionTarget === null &&
@@ -669,6 +695,11 @@ export default function GameScreen() {
           handleFeaturingPlayer(playerId);
           return;
         }
+        if (cardType === 'RECORD_DEAL') {
+          setRecordDealOwnerId(playerId);
+          setShowRecordDealModal(true);
+          return;
+        }
         if (cardType === 'ALLIANCE') {
           const pending = useGameStore.getState().pendingBackstageCard;
           setAllianceLockedPlayerId(
@@ -723,6 +754,7 @@ export default function GameScreen() {
               'STOP_BLAST',
               'MUTE',
               'ARTIST_HOLD',
+              'RECORD_DEAL',
             ];
             if (!ROUND_LASTING_CARDS.includes(cardType)) {
               advanceToNextTurn();
@@ -1154,6 +1186,30 @@ export default function GameScreen() {
         onClose={() => {
           closeFeaturingModal();
           void cancelPendingBackstageSelection('FEATURING');
+        }}
+      />
+
+      <RecordDealModal
+        visible={showRecordDealModal}
+        ownerId={recordDealOwnerId ?? ''}
+        ownerName={players.find((p) => p.id === recordDealOwnerId)?.name ?? ''}
+        players={players}
+        committedPlayerIds={[]}
+        onSelectTarget={async (targetId) => {
+          if (!recordDealOwnerId) return;
+          const ownerId = recordDealOwnerId;
+          try {
+            await handleServerRecordDeal(ownerId, targetId);
+            setShowRecordDealModal(false);
+            setRecordDealOwnerId(null);
+          } catch {
+            // handleServerRecordDeal already shows error
+          }
+        }}
+        onClose={() => {
+          setShowRecordDealModal(false);
+          setRecordDealOwnerId(null);
+          void cancelPendingBackstageSelection('RECORD_DEAL');
         }}
       />
 

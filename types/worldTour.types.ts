@@ -1,7 +1,6 @@
 export type TileType =
   | 'concert'
   | 'festival'
-  | 'record_deal'
   | 'rival_band'
   | 'sold_out';
 export type MechanicTrigger =

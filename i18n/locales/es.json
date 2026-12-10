@@ -456,10 +456,6 @@
         "name": "Festival",
         "description": "¡Festival! Avanzas y tomas una Reaction Card del mazo."
       },
-      "record_deal": {
-        "name": "Record Deal",
-        "description": "Un sello discográfico aparece. Avanzas y sigues con la siguiente ronda."
-      },
       "rival_band": {
         "name": "Rival Band",
         "description": "Otra banda te reta. ¡Duel automático!"
@@ -750,10 +746,12 @@
       "MUTE": "Un contacto te calla y quedas pausado 1 ronda.",
       "ARTIST_HOLD": "Un contacto puede frenar al líder.",
       "STOP_BLAST": "Conseguiste exclusiva en la radio.",
-      "CHARITY_SHOW": "Te invitan a un concierto benéfico."
+      "CHARITY_SHOW": "Te invitan a un concierto benéfico.",
+      "RECORD_DEAL": "Un sello discográfico quiere firmar a tu artista."
     },
     "scenesStream": {
-      "MUTE": "El artista tuvo un escándalo y tiene que esconderse de los medios por un tiempo."
+      "MUTE": "El artista tuvo un escándalo y tiene que esconderse de los medios por un tiempo.",
+      "RECORD_DEAL": "Un sello discográfico quiere firmar a tu artista."
     },
     "effectLabel": "EFECTO REAL",
     "effectTargetFallback": "el jugador elegido",
@@ -776,7 +774,8 @@
       "BAD_REVIEW": "{{holder}} pierde 1 pt.",
       "MANAGEMENT_FEE": "El manager de {{holder}} cobró su comisión: {{holder}} pierde 1 pt.",
       "CHARITY_SHOW": "{{leader}} le regala 1 pt a {{recipient}}.",
-      "B_SIDE": "{{player}} recibe +1 pt por su remontada."
+      "B_SIDE": "{{player}} recibe +1 pt por su remontada.",
+      "RECORD_DEAL": "Si {{target}} acierta durante las próximas 2 rondas, {{holder}} recibe los mismos puntos (100%)."
     },
     "copyrightsApplied": "©️ Copyrights: {{holder}} roba {{amount}} pt a {{target}}.",
     "royaltiesApplied": "💰 Royalties: {{holder}} roba 1 pt al líder {{leader}}.",
@@ -789,5 +788,10 @@
     },
     "selectTarget": "Elige a quién aplicar la carta",
     "tourScenario": "Escenario de gira · la carta se revela aquí"
+  },
+  "recordDealModal": {
+    "choosePlayer": "elige a quién firmar:",
+    "rule": "Si el jugador firmado acierta durante las próximas 2 rondas, recibes los mismos puntos que él (100%).",
+    "committed": "Ya tiene un contrato activo"
   }
 }

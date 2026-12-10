@@ -12,7 +12,8 @@ export type ReactionCardType =
   | 'ARTIST_HOLD'
   | 'SOLD_OUT'
   | 'BAD_REVIEW'
-  | 'MANAGEMENT_FEE';
+  | 'MANAGEMENT_FEE'
+  | 'RECORD_DEAL';
 
 export interface ReactionCardDef {
   type: ReactionCardType;
@@ -64,6 +65,13 @@ export const REACTION_CARDS: ReactionCardDef[] = [
     label: 'FEATURING',
     description: 'Si el objetivo gana, el portador recibe los mismos puntos',
     color: '#A855F7',
+  },
+  {
+    type: 'RECORD_DEAL',
+    emoji: '✍️',
+    label: 'RECORD DEAL',
+    description: 'Firma a un jugador: durante 2 rondas ganas sus mismos puntos cuando acierte',
+    color: '#EAB308',
   },
   {
     type: 'ALLIANCE',

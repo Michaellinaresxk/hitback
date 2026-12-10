@@ -233,6 +233,13 @@ export function usePointsActions({
             showSuccess('🎤 ¡Featuring!', `${partnerName ?? 'Partner'} también recibe puntos`);
             clearFeaturing();
           }
+          if (result.scoreModifiers?.some((m: any) => m.type === 'RECORD_DEAL')) {
+            const deals = result.scoreModifiers.filter((m: any) => m.type === 'RECORD_DEAL');
+            deals.forEach((deal: any) => {
+              const ownerName = players.find((p) => getBackendPlayerId(p.id, players, playerIdMap) === deal?.playerId)?.name;
+              showSuccess('✍️ Record Deal', `${ownerName ?? 'Manager'} recibe +${deal.points} por su artista firmado`);
+            });
+          }
           if (result.scoreModifiers?.some((m: any) => m.type === 'B_SIDE')) {
             showSuccess('🎶 ¡B-SIDE!', `${player.name} recupera con +1 bonus`);
           }
