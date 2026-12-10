@@ -70,11 +70,10 @@ La posición no se acepta desde el cliente como una escritura autoritativa. Solo
 | ------------- | --------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | `concert`     | ninguno         | Avanza a la próxima ronda                                                        | Implementado                                             |
 | `festival`    | ninguno         | Avanza a la próxima ronda; no dispara Reaction Card automática                   | Implementado (sin mecánica automática)                   |
-| `record_deal` | ninguno         | Avanza a la próxima ronda                                                        | Implementado (sin dados: no existe esa mecánica)         |
 | `rival_band`  | `duel`          | Con 3+ jugadores abre el modal de duelo; con 2 avanza sin aviso                  | Implementado; con 2 no se ofrece ni se avisa             |
 | `sold_out`    | `double_points` | Activa Double Platinum para la siguiente respuesta y avanza                      | Implementado                                             |
 
-La existencia de `MechanicTrigger` o de `TILE_MECHANICS` por sí sola no significa que haya una mecánica completa. No hay dados en HITBACK: `record_deal` solo avanza de ronda.
+La existencia de `MechanicTrigger` o de `TILE_MECHANICS` por sí sola no significa que haya una mecánica completa. No hay dados en HITBACK.
 
 ## Modal de aterrizaje
 

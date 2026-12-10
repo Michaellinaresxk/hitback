@@ -83,14 +83,14 @@ El script `validate` todavía contiene comprobaciones heredadas de QR de cancion
 - Sigue TypeScript, los alias `@/` y los patrones locales de Zustand/hook ya presentes.
 - Mantén separadas las mutaciones locales de UI y las mutaciones que deben persistir en el backend.
 - Al modificar contratos HTTP, verifica ambos extremos: `hitback/services/` y `server/routes/` más el servicio correspondiente.
-- No afirmes que una mecánica está implementada solo porque exista en un tipo o constante. Verifica el manejador y el efecto observable. No hay dados en HITBACK: `record_deal` solo avanza la ronda.
+- No afirmes que una mecánica está implementada solo porque exista en un tipo o constante. Verifica el manejador y el efecto observable. No hay dados en HITBACK.
 - Evita actualizar esta guía con líneas de código, IPs de red o reportes temporales que cambian con frecuencia. Mantén los detalles de implementación en documentación versionada y enlazada.
 
 ## Mecánicas y estado conocido
 
 - Partida normal: todos pueden responder; el GM decide el ganador. Solo el ganador avanza una casilla de su ruta.
 - World Tour se sincroniza con el backend: este es canónico para rutas, `boardPosition`, fans y fin de partida; Expo conserva una copia de presentación y recupera la sesión autenticada desde SecureStore.
-- El aterrizaje `festival` no dispara mecánica automática; las Reaction Cards llegan por backstage (Streaming) o por el tablero físico (Vinilo). `rival_band` abre el duelo solo con al menos 3 jugadores (con 2 continúa sin aviso); `sold_out` activa Double Platinum para la próxima respuesta. `record_deal` solo avanza de ronda; no existe mecánica de dados.
+- El aterrizaje `festival` no dispara mecánica automática; las Reaction Cards llegan por backstage (Streaming) o por el tablero físico (Vinilo). `rival_band` abre el duelo solo con al menos 3 jugadores (con 2 continúa sin aviso); `sold_out` activa Double Platinum para la próxima respuesta. No existe mecánica de dados.
 - Las reglas vigentes de Reaction Cards están en [`../ReactionCardRules.md`](../ReactionCardRules.md): todas las preguntas valen 1 punto, ALLIANCE es pacto mutuo de +1, COPYRIGHTS roba todos los puntos de la última ronda y MUTE en Streaming se aplica al current player.
 - ARTIST HOLD dura `ARTIST_HOLD_ROUND = 2`; `nextTurn()` reduce el contador de congelación una vez por ronda.
 - La condición de victoria Expo está definida por `SCORE_TO_WIN = 22` y `setup-game.tsx` envía ese valor al crear la sesión. El backend conserva el `targetScore` recibido y usa 22 como default para otros clientes; mantener ambos lados y sus tests alineados al cambiar la regla.

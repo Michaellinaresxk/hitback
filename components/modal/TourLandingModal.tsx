@@ -53,11 +53,6 @@ const TILE_COLORS: Record<
     border: 'rgba(234, 179, 8, 0.4)',
     text: '#FCD34D',
   },
-  record_deal: {
-    bg: 'rgba(34, 197, 94, 0.15)',
-    border: 'rgba(34, 197, 94, 0.4)',
-    text: '#4ADE80',
-  },
   rival_band: {
     bg: 'rgba(239, 68, 68, 0.15)',
     border: 'rgba(239, 68, 68, 0.4)',

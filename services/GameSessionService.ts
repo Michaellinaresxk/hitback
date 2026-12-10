@@ -193,9 +193,11 @@ export interface RoundResult {
   tokensLost: Record<string, number>;
   tokensWon: number;
   scoreModifiers?: {
-    type: 'ALLIANCE' | 'FEATURING' | 'B_SIDE';
+    type: 'ALLIANCE' | 'FEATURING' | 'B_SIDE' | 'RECORD_DEAL';
     playerId: string;
     points: number;
+    sourcePlayerId?: string;
+    signedPlayerId?: string;
   }[];
   players?: SessionPlayer[];
   gameOver?: boolean;

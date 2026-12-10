@@ -456,10 +456,6 @@
         "name": "Festiwal",
         "description": "Festiwal! Ruszasz dalej i dobierasz Reaction Card."
       },
-      "record_deal": {
-        "name": "Kontrakt",
-        "description": "Pojawia się wytwórnia. Przechodzisz do następnej rundy."
-      },
       "rival_band": {
         "name": "Rywalski zespół",
         "description": "Inny zespół cię wyzwał. Automatyczny Duel!"
@@ -750,10 +746,12 @@
       "MUTE": "Kontakt cię ucisza i jesteś wstrzymany przez 1 rundę.",
       "ARTIST_HOLD": "Kontakt może zatrzymać lidera.",
       "STOP_BLAST": "Zdobyłeś wyłączność radiową.",
-      "CHARITY_SHOW": "Zapraszają cię na koncert charytatywny."
+      "CHARITY_SHOW": "Zapraszają cię na koncert charytatywny.",
+      "RECORD_DEAL": "Wytwórnia chce podpisać kontrakt z twoim artystą."
     },
     "scenesStream": {
-      "MUTE": "Artysta miał skandal i musi ukrywać się przed mediami przez jakiś czas."
+      "MUTE": "Artysta miał skandal i musi ukrywać się przed mediami przez jakiś czas.",
+      "RECORD_DEAL": "Wytwórnia chce podpisać kontrakt z twoim artystą."
     },
     "effectLabel": "PRAWY EFECT",
     "effectTargetFallback": "wybrany gracz",
@@ -776,7 +774,8 @@
       "BAD_REVIEW": "{{holder}} traci 1 pkt.",
       "MANAGEMENT_FEE": "Manager {{holder}} pobrał prowizję: {{holder}} traci 1 pkt.",
       "CHARITY_SHOW": "{{leader}} daje 1 pkt graczowi {{recipient}}.",
-      "B_SIDE": "{{player}} otrzymuje +1 pkt za powrót."
+      "B_SIDE": "{{player}} otrzymuje +1 pkt za powrót.",
+      "RECORD_DEAL": "Jeśli {{target}} odpowie poprawnie w ciągu następnych 2 rund, {{holder}} otrzymuje te same punkty (100%)."
     },
     "copyrightsApplied": "©️ Copyrights: {{holder}} zabiera {{amount}} pkt graczowi {{target}}.",
     "royaltiesApplied": "💰 Royalties: {{holder}} zabiera 1 pkt liderowi {{leader}}.",
@@ -789,5 +788,10 @@
     },
     "selectTarget": "Wybierz, na kogo zastosować kartę",
     "tourScenario": "Scenariusz trasy · karta ujawnia się tutaj"
+  },
+  "recordDealModal": {
+    "choosePlayer": "wybierz, kogo podpisać:",
+    "rule": "Jeśli podpisany gracz odpowie poprawnie w ciągu następnych 2 rund, otrzymasz tyle samo punktów (100%).",
+    "committed": "Już ma kontrakt"
   }
 }

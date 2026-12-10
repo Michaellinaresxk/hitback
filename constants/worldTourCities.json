@@ -135,7 +135,7 @@
     {
       "id": "tempodrom",
       "emoji": "🇩🇪",
-      "tileType": "record_deal",
+      "tileType": "concert",
       "country": "DE",
       "yearFact": 1980,
       "name": "Tempodrom",
@@ -245,7 +245,7 @@
     {
       "id": "olympia",
       "emoji": "🇫🇷",
-      "tileType": "record_deal",
+      "tileType": "concert",
       "country": "FR",
       "yearFact": 1893,
       "name": "L'Olympia",
@@ -305,7 +305,7 @@
     {
       "id": "tavastia",
       "emoji": "🇫🇮",
-      "tileType": "record_deal",
+      "tileType": "concert",
       "country": "FI",
       "yearFact": 1970,
       "name": "Tavastia",
@@ -341,7 +341,7 @@
     {
       "id": "rockpalast",
       "emoji": "🎬",
-      "tileType": "record_deal",
+      "tileType": "concert",
       "country": "DE",
       "yearFact": 1974,
       "name": "Rockpalast",
@@ -401,7 +401,7 @@
     {
       "id": "metroChicago",
       "emoji": "🌆",
-      "tileType": "record_deal",
+      "tileType": "concert",
       "country": "US",
       "yearFact": 1982,
       "name": "Metro Chicago",
@@ -475,7 +475,7 @@
     {
       "id": "zenith",
       "emoji": "🇫🇷",
-      "tileType": "record_deal",
+      "tileType": "concert",
       "country": "FR",
       "yearFact": 1984,
       "name": "Le Zénith de Paris",
@@ -849,7 +849,7 @@
     {
       "id": "sfrJazz",
       "emoji": "🎷",
-      "tileType": "record_deal",
+      "tileType": "concert",
       "country": "FR",
       "yearFact": 1988,
       "name": "Café Delirium",
