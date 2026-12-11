@@ -3,25 +3,14 @@
 // ✅ Formato nuevo escalable: HITBACK_TYPE:SONG_DIFF:EASY_GENRE:ROCK_DECADE:1980s
 // ✅ Usa CurrentCard de game.types (tipo unificado)
 
-import { Platform } from 'react-native';
+import { getApiBaseUrl } from '@/constants/Api';
 import type { CurrentCard, CardType } from '@/types/game.types';
 
 // ✅ Re-exportar CurrentCard como GameCard para compatibilidad
 export type GameCard = CurrentCard;
 
-// 🔧 CONFIGURACIÓN - AJUSTA TU IP AQUÍ
-const getBaseUrl = (): string => {
-  if (__DEV__) {
-    // ⚠️ CAMBIA ESTA IP POR LA DE TU COMPUTADORA
-    const LOCAL_IP = '192.168.1.10';
-
-    if (Platform.OS === 'android') {
-      return `http://${LOCAL_IP}:3000`;
-    }
-    return `http://${LOCAL_IP}:3000`;
-  }
-  return 'https://api.hitback.com';
-};
+// 🔧 CONFIGURACIÓN
+const getBaseUrl = (): string => getApiBaseUrl();
 
 const API_CONFIG = {
   get baseUrl() {

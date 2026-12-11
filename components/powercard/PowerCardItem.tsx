@@ -1,6 +1,7 @@
 // components/PowerCardItem.tsx
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { IconSymbol } from '@/components/ui/IconSymbol';
 import { PowerCard } from '@/types/game.types';
 
 interface PowerCardItemProps {
@@ -45,7 +46,9 @@ export const PowerCardItem: React.FC<PowerCardItemProps> = ({
       <View
         style={[styles.compactCard, !isAvailable && styles.compactCardUsed]}
       >
-        <Text style={styles.compactEmoji}>{card.emoji}</Text>
+        <View style={styles.compactIconWrap}>
+          <IconSymbol name='bolt.fill' size={16} color={cardColor} />
+        </View>
         <View style={styles.compactInfo}>
           <Text style={styles.compactName} numberOfLines={1}>
             {card.name}
@@ -56,11 +59,7 @@ export const PowerCardItem: React.FC<PowerCardItemProps> = ({
             {isAvailable ? `${usesLeft} left` : 'USED'}
           </Text>
         </View>
-        {card.isActive && (
-          <View style={styles.compactActive}>
-            <Text style={styles.compactActiveText}>●</Text>
-          </View>
-        )}
+        {card.isActive && <View style={styles.compactActiveDot} />}
       </View>
     );
   }
@@ -79,7 +78,9 @@ export const PowerCardItem: React.FC<PowerCardItemProps> = ({
     >
       {/* Header */}
       <View style={styles.cardHeader}>
-        <Text style={styles.cardEmoji}>{card.emoji}</Text>
+        <View style={[styles.cardIconWrap, { backgroundColor: `${cardColor}22` }]}>
+          <IconSymbol name='bolt.fill' size={26} color={cardColor} />
+        </View>
         {card.isActive && (
           <View style={[styles.badge, { backgroundColor: cardColor }]}>
             <Text style={styles.badgeText}>ACTIVA</Text>
@@ -167,8 +168,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 12,
   },
-  cardEmoji: {
-    fontSize: 48,
+  cardIconWrap: {
+    width: 52,
+    height: 52,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   badge: {
     paddingHorizontal: 12,
@@ -258,8 +263,13 @@ const styles = StyleSheet.create({
     borderColor: '#444',
     opacity: 0.5,
   },
-  compactEmoji: {
-    fontSize: 32,
+  compactIconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    alignItems: 'center',
+    justifyContent: 'center',
     marginRight: 12,
   },
   compactInfo: {
@@ -278,16 +288,11 @@ const styles = StyleSheet.create({
   compactUsesUsed: {
     color: '#888',
   },
-  compactActive: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
+  compactActiveDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
     backgroundColor: '#00ff88',
     marginLeft: 8,
-  },
-  compactActiveText: {
-    fontSize: 10,
-    color: '#00ff88',
-    textAlign: 'center',
   },
 });

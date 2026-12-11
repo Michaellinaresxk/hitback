@@ -1,22 +1,25 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { IconSymbol } from '@/components/ui/IconSymbol';
 
 interface RewardItemProps {
-  emoji: string;
+  icon: string;
+  iconColor?: string;
   title: string;
   description: string;
   subtext?: string;
 }
 
 export const RewardItem = ({
-  emoji,
+  icon,
+  iconColor = '#FFFFFF',
   title,
   description,
   subtext,
 }: RewardItemProps) => (
   <View style={styles.rewardItem}>
     <View style={styles.rewardIcon}>
-      <Text style={styles.rewardEmoji}>{emoji}</Text>
+      <IconSymbol name={icon} size={24} color={iconColor} />
     </View>
     <View style={styles.rewardText}>
       <Text style={styles.rewardTitle}>{title}</Text>
@@ -44,9 +47,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: 15,
   },
-  rewardEmoji: {
-    fontSize: 24,
-  },
+
   rewardText: {
     flex: 1,
   },

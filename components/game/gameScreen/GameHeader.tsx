@@ -9,14 +9,12 @@ import { formatTime } from '@/utils/timeFormatter';
 interface GameHeaderProps {
   timeLeft: number;
   currentPhase: string;
-  onOpenAlliances: () => void;
   onCityHistoryPress?: () => void;
 }
 
 export const GameHeader: React.FC<GameHeaderProps> = ({
   timeLeft,
   currentPhase,
-  onOpenAlliances,
   onCityHistoryPress,
 }) => {
   const { t } = useTranslation();
@@ -45,15 +43,6 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
       </View>
 
       <View style={styles.rightSection}>
-        {/* Botón alianzas */}
-        <TouchableOpacity
-          style={styles.allianceButton}
-          onPress={onOpenAlliances}
-          activeOpacity={0.75}
-        >
-          <Text style={styles.allianceEmoji}>🤝</Text>
-        </TouchableOpacity>
-
         {/* Botón historial de ciudades */}
         <TouchableOpacity
           style={styles.cityHistoryButton}

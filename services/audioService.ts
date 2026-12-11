@@ -3,15 +3,10 @@
 // ✅ Siempre obtiene audio desde el backend (Deezer)
 
 import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
+import { getApiBaseUrl } from '@/constants/Api';
 
 // 🔧 CONFIGURACIÓN
-const getBaseUrl = (): string => {
-  if (__DEV__) {
-    const LOCAL_IP = '192.168.1.10'; // ⚠️ CAMBIA POR TU IP
-    return `http://${LOCAL_IP}:3000`;
-  }
-  return 'https://api.hitback.com';
-};
+const getBaseUrl = (): string => getApiBaseUrl();
 
 // 📋 TIPOS
 interface AudioState {

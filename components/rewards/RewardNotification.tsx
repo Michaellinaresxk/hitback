@@ -88,7 +88,9 @@ export default function RewardNotification({
           ]}
         >
           <View style={styles.header}>
-            <Text style={styles.emoji}>{visual.emoji}</Text>
+            <View style={styles.heroIconWrap}>
+              <IconSymbol name={visual.icon} size={40} color='#FFFFFF' />
+            </View>
             <Text style={styles.title}>
               {t(`difficulty.${difficulty}.title`)}
             </Text>
@@ -101,12 +103,13 @@ export default function RewardNotification({
           {hasRewards && showDetails && (
             <View style={styles.rewardsContainer}>
               <Text style={styles.rewardsTitle}>
-                🎁 {t('rewards.title_main')}
+                {t('rewards.title_main')}
               </Text>
 
               {bonusTokens > 0 && (
                 <RewardItem
-                  emoji='🪙'
+                  icon='bitcoinsign.circle.fill'
+                  iconColor='#FCD34D'
                   title={t('rewards.tokens_bonus')}
                   description={`+${bonusTokens} ${t(
                     bonusTokens > 1
@@ -118,7 +121,8 @@ export default function RewardNotification({
 
               {powerCardWon && (
                 <RewardItem
-                  emoji={powerCardWon.emoji}
+                  icon='bolt.fill'
+                  iconColor='#C4B5FD'
                   title={t('rewards.power_card')}
                   description={powerCardWon.name}
                   subtext={powerCardWon.description}
@@ -128,7 +132,8 @@ export default function RewardNotification({
               {combosAchieved.map((combo, i) => (
                 <RewardItem
                   key={i}
-                  emoji='🔥'
+                  icon='flame.fill'
+                  iconColor='#FDBA74'
                   title={t('rewards.combo')}
                   description={getComboDescription(combo, t)}
                 />
@@ -168,8 +173,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 20,
   },
-  emoji: {
-    fontSize: 60,
+  heroIconWrap: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 10,
   },
   title: {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Modal, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { IconSymbol } from '@/components/ui/IconSymbol';
 import type { ComboCardAwarded } from '@/hooks/useComboFlow';
 
 interface PowerCardRewardModalProps {
@@ -28,7 +29,9 @@ export function PowerCardRewardModal({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onConfirm}>
       <View style={styles.overlay}>
         <View style={styles.container}>
-          <Text style={styles.emoji}>{card.emoji}</Text>
+          <View style={styles.iconWrap}>
+            <IconSymbol name='bolt.fill' size={38} color='#1f1b2e' />
+          </View>
           <Text style={styles.title}>{t('powerCardReward.title')}</Text>
           <Text style={styles.player}>{t('powerCardReward.awardedTo', { player: playerName })}</Text>
           <Text style={styles.cardName}>{card.name}</Text>
@@ -70,7 +73,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ffd166',
   },
-  emoji: { fontSize: 72, marginBottom: 8 },
+  iconWrap: {
+    width: 72,
+    height: 72,
+    borderRadius: 20,
+    backgroundColor: '#ffd166',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
+  },
   title: { fontSize: 22, fontWeight: '800', color: '#ffd166', textAlign: 'center' },
   player: { fontSize: 15, color: '#cbd5e1', marginTop: 6, textAlign: 'center' },
   cardName: { fontSize: 20, fontWeight: '700', color: '#fff', marginTop: 16, textAlign: 'center' },

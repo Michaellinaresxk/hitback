@@ -1,11 +1,11 @@
 import type { Combo, Difficulty } from '@/types/game.types';
 
 export const DIFFICULTY_VISUAL_CONFIG = {
-  easy: { emoji: '🌟', color: '#27AE60' },
-  medium: { emoji: '💫', color: '#F39C12' },
-  hard: { emoji: '🔥', color: '#E74C3C' },
-  expert: { emoji: '👑', color: '#9B59B6' },
-};
+  easy: { icon: 'star.fill', color: '#27AE60' },
+  medium: { icon: 'sparkles', color: '#F39C12' },
+  hard: { icon: 'flame.fill', color: '#E74C3C' },
+  expert: { icon: 'crown.fill', color: '#9B59B6' },
+} as const;
 
 export const getComboDescription = (combo: Combo, t: (key: string) => string) => {
   switch (combo.reward.type) {

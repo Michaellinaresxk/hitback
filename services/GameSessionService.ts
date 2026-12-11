@@ -1,5 +1,5 @@
-import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
+import { getApiBaseUrl } from '@/constants/Api';
 import type { PowerCard } from '@/types/game.types';
 import type { BoardTile } from '@/types/worldTour.types';
 import type { BackstageCard, PlayMode } from '@/types/backstage.types';
@@ -9,17 +9,7 @@ import type { BackstageCard, PlayMode } from '@/types/backstage.types';
 // ✅ Control 100% desde la app
 
 // 🔧 CONFIGURACIÓN
-const getBaseUrl = (): string => {
-  const configuredUrl = process.env.EXPO_PUBLIC_HITBACK_API_URL;
-  if (configuredUrl) return configuredUrl.replace(/\/$/, '');
-
-  if (__DEV__) {
-    const host = Constants.expoConfig?.hostUri?.split(':')[0];
-    const localHost = host && host !== 'localhost' ? host : '192.168.1.10';
-    return `http://${localHost}:3000`;
-  }
-  return 'https://api.hitback.com';
-};
+const getBaseUrl = (): string => getApiBaseUrl();
 
 // 📋 TIPOS
 export interface SessionConfig {

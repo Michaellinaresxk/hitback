@@ -158,6 +158,7 @@ export default function GameScreen() {
   const advanceToNextTurnWithBackstage = useCallback(() => {
     const pending = useGameStore.getState().pendingBackstageCard;
     if (pending) {
+      setBackstageBusy(false);
       setShowBackstageModal(true);
       return;
     }
@@ -268,9 +269,13 @@ export default function GameScreen() {
         advanceToNextTurn();
       }
     } catch (error) {
-      showError('Error', error instanceof Error ? error.message : 'No se pudo aplicar FEATURING');
+      const message = error instanceof Error ? error.message : 'No se pudo aplicar FEATURING';
+      if (useGameStore.getState().pendingBackstageCard?.cardType === 'FEATURING') {
+        setPendingBackstageCard(null);
+        setShowBackstageModal(false);
+      }
+      showError('Error', message);
       await reconcileCanonicalScores();
-      throw error;
     }
   }, [players, playerIdMap, syncCanonicalResponse, showError, reconcileCanonicalScores, setPendingBackstageCard, advanceToNextTurn]);
 
@@ -290,9 +295,13 @@ export default function GameScreen() {
         // RECORD_DEAL dura 2 rondas: no avanzar turno localmente.
       }
     } catch (error) {
-      showError('Error', error instanceof Error ? error.message : 'No se pudo aplicar RECORD DEAL');
+      const message = error instanceof Error ? error.message : 'No se pudo aplicar RECORD DEAL';
+      if (useGameStore.getState().pendingBackstageCard?.cardType === 'RECORD_DEAL') {
+        setPendingBackstageCard(null);
+        setShowBackstageModal(false);
+      }
+      showError('Error', message);
       await reconcileCanonicalScores();
-      throw error;
     }
   }, [players, playerIdMap, syncCanonicalResponse, showError, reconcileCanonicalScores, setPendingBackstageCard]);
 
@@ -306,17 +315,28 @@ export default function GameScreen() {
       });
       if (!response?.success) throw new Error(response?.error || 'No se pudo aplicar DUEL');
       syncCanonicalResponse(response);
-      if (useGameStore.getState().pendingBackstageCard?.cardType === 'DUEL') {
+      const wasBackstageDuel =
+        useGameStore.getState().pendingBackstageCard?.cardType === 'DUEL';
+      if (wasBackstageDuel) {
         setPendingBackstageCard(null);
         setShowBackstageModal(false);
-        // DUEL must persist into the next round.
+        // DUEL must persist into the next round (backstage flow continues via game flow).
+      } else {
+        // DUEL triggered by board landing: advance so the game doesn't get stuck.
+        advanceToNextTurnWithBackstage();
       }
     } catch (error) {
-      showError('Error', error instanceof Error ? error.message : 'No se pudo aplicar DUEL');
+      const message = error instanceof Error ? error.message : 'No se pudo aplicar DUEL';
+      const wasBackstageDuel =
+        useGameStore.getState().pendingBackstageCard?.cardType === 'DUEL';
+      if (wasBackstageDuel) {
+        setPendingBackstageCard(null);
+        setShowBackstageModal(false);
+      }
+      showError('Error', message);
       await reconcileCanonicalScores();
-      throw error;
     }
-  }, [players, playerIdMap, syncCanonicalResponse, showError, reconcileCanonicalScores, setPendingBackstageCard, advanceToNextTurn]);
+  }, [players, playerIdMap, syncCanonicalResponse, showError, reconcileCanonicalScores, setPendingBackstageCard, advanceToNextTurn, advanceToNextTurnWithBackstage]);
 
   // ── Featuring & Duel Actions ───────────────────────────────────────────────
   const {
@@ -361,7 +381,10 @@ export default function GameScreen() {
 
     advanceToNextTurn: advanceToNextTurnWithBackstage,
     activateCombo,
-    onBackstageReady: () => setShowBackstageModal(true),
+    onBackstageReady: () => {
+      setBackstageBusy(false);
+      setShowBackstageModal(true);
+    },
     showSuccess,
     showError,
     showInfo,
@@ -485,8 +508,13 @@ export default function GameScreen() {
       !showBettingModal &&
       !showFeaturingModal &&
       !showDuelModal &&
-      !showAllianceModal
+      !showAllianceModal &&
+      !showRecordDealModal &&
+      !bSideNotification?.visible &&
+      reactionTarget === null &&
+      !showGameEndModal
     ) {
+      setBackstageBusy(false);
       setShowBackstageModal(true);
     }
   }, [
@@ -501,6 +529,10 @@ export default function GameScreen() {
     showFeaturingModal,
     showDuelModal,
     showAllianceModal,
+    showRecordDealModal,
+    bSideNotification?.visible,
+    reactionTarget,
+    showGameEndModal,
   ]);
 
   // ── Handlers ───────────────────────────────────────────────────────────────
@@ -610,9 +642,9 @@ export default function GameScreen() {
           const cardTypeLower = ((powerCard as any).type || '').toLowerCase();
           const toastMessage =
             cardTypeLower === 'festival'
-              ? `${player.name} usó 🎪 ${powerCard.name}\n¡Todos los jugadores ganan +1 pt!`
-              : `${player.name} activó ${(powerCard as any).emoji || '⚡'} ${powerCard.name}\n¡Tu próxima respuesta correcta vale x2 puntos!`;
-          showSuccess('⚡ ¡Carta Usada!', toastMessage);
+              ? `${player.name} usó ${powerCard.name}. Todos los jugadores ganan +1 pt.`
+              : `${player.name} activó ${powerCard.name}. Su próxima respuesta correcta vale x2 puntos.`;
+          showSuccess('Carta activada', toastMessage);
           console.log(`✅ PowerCard used: ${powerCard.name}`);
         } else {
           showError('Error', result.message || 'No se pudo activar la carta');
@@ -722,12 +754,9 @@ export default function GameScreen() {
           playerIdMap,
         );
         const payload: Record<string, any> = {};
-        if (cardType === 'COPYRIGHTS') {
-          payload.lastAwardedPoints = lastAwardedPointsRef.current;
-        }
-        // BAD REVIEW, MANAGEMENT FEE y MUTE van contra quien obtiene la carta:
-        // no se elige objetivo. Solo COPYRIGHTS necesita un objetivo.
-        const needsTarget = cardType === 'COPYRIGHTS';
+        // COPYRIGHTS es automático: el server toma el ganador/puntos de la ronda anterior.
+        // (No enviamos target manual ni dependemos del payload del cliente.)
+        const needsTarget = false;
 
         const response = await gameSessionService.applyReactionCard({
           sourcePlayerId: sourceBackendId,
@@ -886,8 +915,9 @@ export default function GameScreen() {
       return;
     }
 
-    // MUTE y MANAGEMENT FEE afectan al portador de la carta, no a un oponente.
-    const needsTarget = pendingBackstageCard.cardType === 'COPYRIGHTS';
+    // COPYRIGHTS es automático: el server lo aplica al ganador de la ronda anterior.
+    // (Si en el futuro hay cartas que requieran elegir objetivo manual, reactivar este flujo.)
+    const needsTarget = false;
     if (needsTarget) {
       setShowBackstageModal(false);
       setBackstageTargetType(pendingBackstageCard.cardType);
@@ -1042,7 +1072,6 @@ export default function GameScreen() {
         <GameHeader
           timeLeft={timeLeft}
           currentPhase={flowState.phase}
-          onOpenAlliances={() => setShowAllianceModal(true)}
           onCityHistoryPress={handleOpenCityHistory}
         />
 
@@ -1135,33 +1164,51 @@ export default function GameScreen() {
         visible={showAllianceModal}
         lockedPlayerId={allianceLockedPlayerId}
         onClose={() => {
+          if (backstageBusy) return;
+          const wasBackstageSelection =
+            useGameStore.getState().pendingBackstageCard?.cardType === 'ALLIANCE';
           setShowAllianceModal(false);
           setAllianceLockedPlayerId(null);
-          void cancelPendingBackstageSelection('ALLIANCE');
-        }}
-        onDeclare={async (player1Id, player2Id) => {
-          try {
-            const response = await gameSessionService.applyReactionCard({
-              sourcePlayerId: getBackendPlayerId(player1Id, players, playerIdMap),
-              cardType: 'ALLIANCE',
-              targetPlayerId: getBackendPlayerId(player2Id, players, playerIdMap),
-              idempotencyKey: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-            });
-            if (!response?.success) throw new Error(response?.error || 'No se pudo crear la alianza');
-            syncCanonicalResponse(response);
-            setShowAllianceModal(false);
-            setAllianceLockedPlayerId(null);
-            if (useGameStore.getState().pendingBackstageCard?.cardType === 'ALLIANCE') {
-              setPendingBackstageCard(null);
-              setShowBackstageModal(false);
-              // ALLIANCE has round duration; avoid double-decrement on local/server advance.
-            }
-          } catch (error) {
-            showError('Error', error instanceof Error ? error.message : 'No se pudo crear la alianza');
-            await reconcileCanonicalScores();
-            throw error;
+          if (wasBackstageSelection) {
+            void cancelPendingBackstageSelection('ALLIANCE');
           }
         }}
+        onDeclare={
+          pendingBackstageCard?.cardType === 'ALLIANCE'
+            ? async (player1Id, player2Id) => {
+                if (backstageBusy) return;
+                setBackstageBusy(true);
+                try {
+                  const response = await gameSessionService.applyReactionCard({
+                    sourcePlayerId: getBackendPlayerId(player1Id, players, playerIdMap),
+                    cardType: 'ALLIANCE',
+                    targetPlayerId: getBackendPlayerId(player2Id, players, playerIdMap),
+                    idempotencyKey: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+                  });
+                  if (!response?.success) throw new Error(response?.error || 'No se pudo crear la alianza');
+                  syncCanonicalResponse(response);
+                  setShowAllianceModal(false);
+                  setAllianceLockedPlayerId(null);
+                  if (useGameStore.getState().pendingBackstageCard?.cardType === 'ALLIANCE') {
+                    setPendingBackstageCard(null);
+                    setShowBackstageModal(false);
+                  }
+                } catch (error) {
+                  const message = error instanceof Error ? error.message : 'No se pudo crear la alianza';
+                  if (useGameStore.getState().pendingBackstageCard?.cardType === 'ALLIANCE') {
+                    setPendingBackstageCard(null);
+                    setShowBackstageModal(false);
+                  }
+                  setShowAllianceModal(false);
+                  setAllianceLockedPlayerId(null);
+                  showError('Error', message);
+                  await reconcileCanonicalScores();
+                } finally {
+                  setBackstageBusy(false);
+                }
+              }
+            : undefined
+        }
         onDissolve={async (allianceId) => {
           try {
             const response = await gameSessionService.dissolveAlliance(allianceId);
@@ -1264,8 +1311,15 @@ export default function GameScreen() {
         players={players}
         onSelectOpponent={handleDuelOpponentSelected}
         onClose={() => {
+          const wasBackstageSelection =
+            useGameStore.getState().pendingBackstageCard?.cardType === 'DUEL';
           closeDuelModal();
-          void cancelPendingBackstageSelection('DUEL');
+          if (wasBackstageSelection) {
+            void cancelPendingBackstageSelection('DUEL');
+          } else {
+            // DUEL was triggered by a board landing; don't leave the game stuck.
+            advanceToNextTurnWithBackstage();
+          }
         }}
       />
 
@@ -1299,7 +1353,7 @@ export default function GameScreen() {
           ''
         }
         cardEmoji={
-          REACTION_CARDS.find((c) => c.type === backstageTargetType)?.emoji ?? '🎟️'
+          REACTION_CARDS.find((c) => c.type === backstageTargetType)?.emoji ?? '•'
         }
         sourcePlayerId={
           pendingBackstageCard

@@ -44,7 +44,8 @@ export default function AllianceModal({
   const dissolveAlliance = useGameStore((s) => s.dissolveAlliance);
   const getPlayerAlliance = useGameStore((s) => s.getPlayerAlliance);
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>('declare');
+  const canDeclareFromBackstage = Boolean(onDeclare);
+  const [activeTab, setActiveTab] = useState<ActiveTab>(canDeclareFromBackstage ? 'declare' : 'active');
   const [selectedPlayer1, setSelectedPlayer1] = useState<string | null>(
     lockedPlayerId,
   );
@@ -54,9 +55,9 @@ export default function AllianceModal({
     if (visible) {
       setSelectedPlayer1(lockedPlayerId ?? null);
       setSelectedPlayer2(null);
-      if (lockedPlayerId) setActiveTab('declare');
+      setActiveTab(canDeclareFromBackstage ? 'declare' : 'active');
     }
-  }, [visible, lockedPlayerId]);
+  }, [visible, lockedPlayerId, canDeclareFromBackstage]);
 
   // ─── Helpers ─────────────────────────────────────────────────────────────
 
@@ -95,13 +96,12 @@ export default function AllianceModal({
   );
 
   const handleDeclare = useCallback(async () => {
-    if (!selectedPlayer1 || !selectedPlayer2) return;
-    if (onDeclare) await onDeclare(selectedPlayer1, selectedPlayer2);
-    else declareAlliance(selectedPlayer1, selectedPlayer2);
+    if (!selectedPlayer1 || !selectedPlayer2 || !onDeclare) return;
+    await onDeclare(selectedPlayer1, selectedPlayer2);
     setSelectedPlayer1(null);
     setSelectedPlayer2(null);
     setActiveTab('active');
-  }, [selectedPlayer1, selectedPlayer2, declareAlliance, onDeclare]);
+  }, [selectedPlayer1, selectedPlayer2, onDeclare]);
 
   const handleClose = useCallback(() => {
     setSelectedPlayer1(lockedPlayerId ?? null);
@@ -244,19 +244,21 @@ export default function AllianceModal({
 
           {/* ── Tabs ── */}
           <View style={styles.tabs}>
-            <TouchableOpacity
-              style={[styles.tab, activeTab === 'declare' && styles.tabActive]}
-              onPress={() => setActiveTab('declare')}
-            >
-              <Text
-                style={[
-                  styles.tabText,
-                  activeTab === 'declare' && styles.tabTextActive,
-                ]}
+            {canDeclareFromBackstage && (
+              <TouchableOpacity
+                style={[styles.tab, activeTab === 'declare' && styles.tabActive]}
+                onPress={() => setActiveTab('declare')}
               >
-                {t('allianceModal.declareTab')}
-              </Text>
-            </TouchableOpacity>
+                <Text
+                  style={[
+                    styles.tabText,
+                    activeTab === 'declare' && styles.tabTextActive,
+                  ]}
+                >
+                  {t('allianceModal.declareTab')}
+                </Text>
+              </TouchableOpacity>
+            )}
 
             <TouchableOpacity
               style={[styles.tab, activeTab === 'active' && styles.tabActive]}
@@ -277,7 +279,7 @@ export default function AllianceModal({
           </View>
 
           {/* ── Tab: Declare ── */}
-          {activeTab === 'declare' && (
+          {activeTab === 'declare' && canDeclareFromBackstage && (
             <View style={styles.tabContent}>
               {/* Info box */}
               <View style={styles.infoBox}>

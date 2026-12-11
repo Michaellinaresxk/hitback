@@ -29,31 +29,31 @@ import { SCORE_TO_WIN } from '@/constants/Points';
 
 // 🎵 Géneros disponibles
 const AVAILABLE_GENRES = [
-  { id: 'ROCK', emoji: '🎸' },
-  { id: 'METAL', emoji: '🤘' },
-  { id: 'POP', emoji: '🎤' },
-  { id: 'LATIN', emoji: '🌎' },
-  { id: 'BACHATA', emoji: '💃' },
-  { id: 'REGGAETON', emoji: '🔥' },
-  { id: 'MERENGUE', emoji: '🥁' },
-  { id: 'HIP_HOP', emoji: '🎧' },
-  { id: 'ELECTRONIC', emoji: '🎹' },
-  { id: 'R&B', emoji: '🎷' },
-  { id: 'COUNTRY', emoji: '🤠' },
-  { id: 'JAZZ', emoji: '🎺' },
-];
+  { id: 'ROCK', icon: 'music-note' },
+  { id: 'METAL', icon: 'bolt' },
+  { id: 'POP', icon: 'mic' },
+  { id: 'LATIN', icon: 'public' },
+  { id: 'BACHATA', icon: 'favorite' },
+  { id: 'REGGAETON', icon: 'local-fire-department' },
+  { id: 'MERENGUE', icon: 'celebration' },
+  { id: 'HIP_HOP', icon: 'headphones' },
+  { id: 'ELECTRONIC', icon: 'graphic-eq' },
+  { id: 'R&B', icon: 'piano' },
+  { id: 'COUNTRY', icon: 'landscape' },
+  { id: 'JAZZ', icon: 'nightlife' },
+] as const;
 
 const LATIN_SUBGENRES = ['BACHATA', 'REGGAETON', 'MERENGUE'] as const;
 
 // 📅 Décadas disponibles
 const AVAILABLE_DECADES = [
-  { id: '1970s', label: '70s', emoji: '🕺' },
-  { id: '1980s', label: '80s', emoji: '📼' },
-  { id: '1990s', label: '90s', emoji: '💿' },
-  { id: '2000s', label: '2000s', emoji: '📀' },
-  { id: '2010s', label: '2010s', emoji: '📱' },
-  { id: '2020s', label: '2020s', emoji: '🔥' },
-];
+  { id: '1970s', label: '70s' },
+  { id: '1980s', label: '80s' },
+  { id: '1990s', label: '90s' },
+  { id: '2000s', label: '2000s' },
+  { id: '2010s', label: '2010s' },
+  { id: '2020s', label: '2020s' },
+] as const;
 
 export default function GameSetupScreen() {
   const { players, addPlayer, removePlayer, startGame } = useGameStore();
@@ -232,7 +232,7 @@ export default function GameSetupScreen() {
   const renderGenreItem = ({
     item,
   }: {
-    item: { id: string; emoji: string };
+    item: { id: string; icon: string };
   }) => {
     const isSelected = selectedGenres.includes(item.id);
     return (
@@ -241,7 +241,13 @@ export default function GameSetupScreen() {
         onPress={() => toggleGenre(item.id)}
         activeOpacity={0.7}
       >
-        <Text style={styles.filterEmoji}>{item.emoji}</Text>
+        <View style={[styles.filterIconWrap, isSelected && styles.filterIconWrapSelected]}>
+          <IconSymbol
+            name={item.icon}
+            size={20}
+            color={isSelected ? '#C4B5FD' : '#94A3B8'}
+          />
+        </View>
         <Text
           style={[styles.filterLabel, isSelected && styles.filterLabelSelected]}
         >
@@ -254,7 +260,7 @@ export default function GameSetupScreen() {
   const renderDecadeItem = ({
     item,
   }: {
-    item: { id: string; label: string; emoji: string };
+    item: { id: string; label: string };
   }) => {
     const isSelected = selectedDecades.includes(item.id);
     return (
@@ -263,7 +269,11 @@ export default function GameSetupScreen() {
         onPress={() => toggleDecade(item.id)}
         activeOpacity={0.7}
       >
-        <Text style={styles.filterEmoji}>{item.emoji}</Text>
+        <View style={[styles.filterIconWrap, isSelected && styles.filterIconWrapSelected]}>
+          <Text style={[styles.filterDecadeText, isSelected && styles.filterDecadeTextSelected]}>
+            {item.label.replace('s', '')}
+          </Text>
+        </View>
         <Text
           style={[styles.filterLabel, isSelected && styles.filterLabelSelected]}
         >
@@ -339,7 +349,9 @@ export default function GameSetupScreen() {
           </Text>
         </View>
         <View style={styles.playModeFixedCard}>
-          <Text style={styles.playModeEmoji}>📡</Text>
+          <View style={styles.playModeIconWrap}>
+            <IconSymbol name='wifi' size={24} color='#F9A8D4' />
+          </View>
           <View style={styles.playModeFixedTextWrap}>
             <Text style={styles.playModeNameSelected}>
               {t('setupGame.playMode.digital.name')}
@@ -437,8 +449,7 @@ export default function GameSetupScreen() {
             • {t('setupGame.current_rules.game_master_selects')}
           </Text>
           <Text style={styles.ruleText}>
-            • {t('setupGame.current_rules.winning_score', { score: SCORE_TO_WIN })}{' '}
-            🏆
+            • {t('setupGame.current_rules.winning_score', { score: SCORE_TO_WIN })}
           </Text>
         </View>
       </View>
@@ -624,12 +635,28 @@ const styles = StyleSheet.create({
     minWidth: 80,
   },
   filterItemSelected: {
-    backgroundColor: 'rgba(59, 130, 246, 0.2)',
-    borderColor: '#3B82F6',
+    backgroundColor: 'rgba(139, 92, 246, 0.18)',
+    borderColor: '#8B5CF6',
   },
-  filterEmoji: {
-    fontSize: 24,
-    marginBottom: 4,
+  filterIconWrap: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(148, 163, 184, 0.10)',
+    marginBottom: 8,
+  },
+  filterIconWrapSelected: {
+    backgroundColor: 'rgba(139, 92, 246, 0.22)',
+  },
+  filterDecadeText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#94A3B8',
+  },
+  filterDecadeTextSelected: {
+    color: '#C4B5FD',
   },
   filterLabel: {
     fontSize: 12,
@@ -637,7 +664,7 @@ const styles = StyleSheet.create({
     color: '#94A3B8',
   },
   filterLabelSelected: {
-    color: '#3B82F6',
+    color: '#E9D5FF',
   },
 
   playModeFixedCard: {
@@ -653,9 +680,13 @@ const styles = StyleSheet.create({
   playModeFixedTextWrap: {
     flex: 1,
   },
-  playModeEmoji: {
-    fontSize: 30,
-    marginBottom: 8,
+  playModeIconWrap: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(236, 72, 153, 0.18)',
   },
   playModeName: {
     fontSize: 15,

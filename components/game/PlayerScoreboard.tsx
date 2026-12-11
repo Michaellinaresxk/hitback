@@ -474,9 +474,7 @@ export default function PlayerScoreboard({
                           disabled={!canUsePowerCards || card.isActive}
                           activeOpacity={0.7}
                         >
-                          <Text style={styles.powerCardEmoji}>
-                            {card.emoji || card.icon || '⚡'}
-                          </Text>
+                          <IconSymbol name='bolt.fill' size={16} color={card.isActive ? '#86EFAC' : '#FDE68A'} />
                           <Text style={styles.powerCardName} numberOfLines={1}>
                             {card.name}
                           </Text>

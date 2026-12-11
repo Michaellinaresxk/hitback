@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { audioService } from '../services/audioService';
+import { getApiBaseUrl } from '@/constants/Api';
 
 const getErrorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
@@ -117,8 +118,7 @@ export default function BackendDiagnostic() {
       const startTime = Date.now();
       try {
         // Test if we can reach audio endpoint
-        const serverUrl =
-          connectionInfo?.serverUrl || 'http://192.168.1.10:3000';
+        const serverUrl = connectionInfo?.baseUrl || getApiBaseUrl();
         const testAudioUrl = `${serverUrl}/audio/tracks/001_despacito.mp3`;
 
         const response = await fetch(testAudioUrl, { method: 'HEAD' });

@@ -52,21 +52,23 @@ export const MainAction: React.FC<MainActionProps> = React.memo(
       return (
         <View style={styles.bettingOpportunityContainer}>
           <TouchableOpacity
-            style={styles.bettingOpportunityButton}
-            onPress={onStartBetting}
+            style={styles.skipBettingPrimaryButton}
+            onPress={onSkipBetting}
             activeOpacity={0.8}
           >
-            <Text style={styles.bettingOpportunityText}>
-              {t('game.flow.use_token')}
+            <IconSymbol name='play.circle' size={24} color='#FFFFFF' />
+            <Text style={styles.skipBettingPrimaryText}>
+              {t('game.flow.skip_bet')}
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.skipBettingButton}
-            onPress={onSkipBetting}
+            style={styles.bettingSecondaryButton}
+            onPress={onStartBetting}
+            activeOpacity={0.8}
           >
-            <Text style={styles.skipBettingText}>
-              {t('game.flow.skip_bet')}
+            <Text style={styles.bettingSecondaryText}>
+              {t('game.flow.use_token')}
             </Text>
           </TouchableOpacity>
 
@@ -220,15 +222,15 @@ const styles = StyleSheet.create({
   bettingOpportunityContainer: {
     marginHorizontal: 24,
     marginBottom: 24,
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    backgroundColor: 'rgba(16, 185, 129, 0.08)',
     borderRadius: 16,
     padding: 20,
     borderWidth: 2,
-    borderColor: '#3B82F6',
+    borderColor: 'rgba(16, 185, 129, 0.45)',
     alignItems: 'center',
   },
-  bettingOpportunityButton: {
-    backgroundColor: '#3B82F6',
+  skipBettingPrimaryButton: {
+    backgroundColor: '#10B981',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -238,38 +240,38 @@ const styles = StyleSheet.create({
     width: '100%',
     marginBottom: 12,
     gap: 12,
-    shadowColor: '#3B82F6',
+    shadowColor: '#10B981',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
+    shadowOpacity: 0.35,
     shadowRadius: 16,
     elevation: 8,
   },
-  bettingOpportunityText: {
+  skipBettingPrimaryText: {
     fontSize: 18,
     fontWeight: '700',
     color: '#FFFFFF',
     flex: 1,
     textAlign: 'center',
   },
+  bettingSecondaryButton: {
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    backgroundColor: 'rgba(59, 130, 246, 0.10)',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.35)',
+    marginBottom: 8,
+  },
+  bettingSecondaryText: {
+    fontSize: 14,
+    color: '#93C5FD',
+    fontWeight: '600',
+  },
   bettingRoundInfo: {
     fontSize: 12,
     color: 'rgba(255, 255, 255, 0.6)',
     marginTop: 8,
     fontWeight: '500',
-  },
-  skipBettingButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-    marginBottom: 12,
-  },
-  skipBettingText: {
-    fontSize: 14,
-    color: '#94A3B8',
-    fontWeight: '600',
   },
   nextRoundContainer: {
     marginHorizontal: 24,

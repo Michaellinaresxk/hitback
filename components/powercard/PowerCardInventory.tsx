@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
+import { IconSymbol } from '@/components/ui/IconSymbol';
 import { PowerCard } from '@/types/game.types';
 
 interface PowerCardInventoryProps {
@@ -38,7 +39,9 @@ export const PowerCardInventory: React.FC<PowerCardInventoryProps> = ({
   if (!powerCards || powerCards.length === 0) {
     return (
       <View style={styles.emptyContainer}>
-        <Text style={styles.emptyEmoji}>🎴</Text>
+        <View style={styles.emptyIconWrap}>
+          <IconSymbol name='bolt.fill' size={28} color='#64748B' />
+        </View>
         <Text style={styles.emptyText}>Sin Power Cards</Text>
         <Text style={styles.emptySubtext}>
           ¡Logra 3 respuestas seguidas para obtener una!
@@ -61,7 +64,10 @@ export const PowerCardInventory: React.FC<PowerCardInventoryProps> = ({
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.title}>⚡ Power Cards</Text>
+        <View style={styles.titleRow}>
+          <IconSymbol name='bolt.fill' size={18} color='#F59E0B' />
+          <Text style={styles.title}>Power Cards</Text>
+        </View>
         <Text style={styles.subtitle}>{playerName}</Text>
       </View>
 
@@ -87,8 +93,9 @@ export const PowerCardInventory: React.FC<PowerCardInventoryProps> = ({
               disabled={!canUseCards || !available}
               activeOpacity={0.7}
             >
-              {/* Emoji */}
-              <Text style={styles.cardEmoji}>{card.emoji}</Text>
+              <View style={styles.cardIconWrap}>
+                <IconSymbol name='bolt.fill' size={22} color='#FDE68A' />
+              </View>
 
               {/* Name */}
               <Text style={styles.cardName} numberOfLines={2}>
@@ -125,8 +132,7 @@ export const PowerCardInventory: React.FC<PowerCardInventoryProps> = ({
       {/* Stats */}
       <View style={styles.stats}>
         <Text style={styles.statsText}>
-          📊 {powerCards.length} cartas |{' '}
-          {powerCards.filter(isCardAvailable).length} disponibles
+          {powerCards.length} cartas · {powerCards.filter(isCardAvailable).length} disponibles
         </Text>
       </View>
     </View>
@@ -143,11 +149,16 @@ const styles = StyleSheet.create({
   header: {
     marginBottom: 12,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 4,
+  },
   title: {
     fontSize: 20,
     fontWeight: 'bold',
     color: '#FFD700',
-    marginBottom: 4,
   },
   subtitle: {
     fontSize: 14,
@@ -182,9 +193,14 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 8,
   },
-  cardEmoji: {
-    fontSize: 40,
-    textAlign: 'center',
+  cardIconWrap: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 215, 0, 0.12)',
     marginBottom: 8,
   },
   cardName: {
@@ -248,8 +264,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginVertical: 8,
   },
-  emptyEmoji: {
-    fontSize: 64,
+  emptyIconWrap: {
+    width: 64,
+    height: 64,
+    borderRadius: 18,
+    backgroundColor: 'rgba(148,163,184,0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 16,
   },
   emptyText: {
