@@ -206,7 +206,7 @@
     "flow": {
       "loading_round": "Loading round...",
       "use_token": "🎰 USE TOKEN (+1, +2, +3)",
-      "skip_bet": "⭕ Skip betting and listen to the audio",
+      "skip_bet": "🎵 Listen to audio",
       "round_question": "Round {{round}} - {{type}}",
       "next_round": "NEXT ROUND",
       "start_first_round": "START FIRST ROUND",

@@ -1072,7 +1072,6 @@ export default function GameScreen() {
         <GameHeader
           timeLeft={timeLeft}
           currentPhase={flowState.phase}
-          onCityHistoryPress={handleOpenCityHistory}
         />
 
         {gamePot?.tokens > 0 && <GamePot tokens={gamePot.tokens} />}

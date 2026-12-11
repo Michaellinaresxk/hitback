@@ -206,7 +206,7 @@
     "flow": {
       "loading_round": "Cargando ronda...",
       "use_token": "🎰 USAR TOKEN (+1, +2, +3)",
-      "skip_bet": "⭕ Saltar apuesta y escuchar audio",
+      "skip_bet": "🎵 Escuchar audio",
       "round_question": "Ronda {{round}} - {{type}}",
       "next_round": "SIGUIENTE RONDA",
       "start_first_round": "EMPEZAR PRIMERA RONDA",

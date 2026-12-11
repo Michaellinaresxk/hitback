@@ -9,13 +9,11 @@ import { formatTime } from '@/utils/timeFormatter';
 interface GameHeaderProps {
   timeLeft: number;
   currentPhase: string;
-  onCityHistoryPress?: () => void;
 }
 
 export const GameHeader: React.FC<GameHeaderProps> = ({
   timeLeft,
   currentPhase,
-  onCityHistoryPress,
 }) => {
   const { t } = useTranslation();
   const playMode = useGameStore((s) => s.playMode);
@@ -43,16 +41,6 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
       </View>
 
       <View style={styles.rightSection}>
-        {/* Botón historial de ciudades */}
-        <TouchableOpacity
-          style={styles.cityHistoryButton}
-          onPress={onCityHistoryPress}
-          activeOpacity={0.75}
-        >
-          <IconSymbol name='map' size={18} color='#64748B' />
-          <Text style={styles.cityHistoryLabel}>Ciudades</Text>
-        </TouchableOpacity>
-
         {/* Timer */}
         <View style={styles.timerContainer}>
           <IconSymbol name='clock' size={16} color='#F8FAFC' />
