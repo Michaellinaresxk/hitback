@@ -70,6 +70,16 @@ El script `validate` todavía contiene comprobaciones heredadas de QR de cancion
 - Maneja fallos asíncronos con feedback visible y logs; conserva guards contra dobles taps cuando una acción hace varias llamadas de red.
 - En cambios de ronda, mantén la composición hook-based de `app/(tabs)/game.tsx`; no vuelvas a concentrar lógica de backend, combo y puntuación en la pantalla.
 
+## Git workflow (obligatorio)
+
+- **Nunca** hacer commit ni push directo a `master` o `main`.
+- Antes de empezar cualquier tarea, crear y cambiar a una rama:
+  - `git checkout -b feature/<task-corta>` (ej. `feature/fix-bside-modal-freeze`)
+- Hacer commits y push solo en esa rama: `git push -u origin feature/<task-corta>`.
+- Integrar a `master` solo vía PR/revisión (no push directo).
+- Si al iniciar una tarea el repo está en `master`, detenerse y crear la rama primero.
+- Hook local recomendado: `.git/hooks/pre-push` bloqueando push a `master`/`main`.
+
 ## Flujo de trabajo con specs y agentes
 
 - Antes de implementar una feature nueva, crea o localiza `specs/<feature>/SPEC.md` desde `specs/templates/FEATURE_SPEC.template.md`. Mantén `Draft` hasta que estén aprobadas las decisiones de producto, puntuación, persistencia y límites de sesión.
