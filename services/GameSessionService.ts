@@ -735,6 +735,24 @@ class GameSessionService {
     });
   }
 
+  async finalizeSession(
+    reason: 'time' | 'score' | 'manual' = 'manual',
+  ): Promise<{
+    success: boolean;
+    session?: GameSession;
+    gameOver?: boolean;
+    gameWinner?: any;
+    alreadyFinished?: boolean;
+    error?: string;
+  }> {
+    const id = this.currentSessionId;
+    if (!id) throw new Error('No hay sesión activa');
+    return this.fetchAPI(`/session/${id}/finalize`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    });
+  }
+
   // ════════════════════════════════════════════════════════════
   // 🗑️ ELIMINAR SESIÓN
   // ════════════════════════════════════════════════════════════

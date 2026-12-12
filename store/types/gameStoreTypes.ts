@@ -162,6 +162,7 @@ export interface GameStore extends GameState {
   restoreGame: (session: GameSession) => Promise<void>;
   setGameActive: (active: boolean) => void;
   endGame: () => Promise<void>;
+  finalizeGame: (reason?: 'time' | 'score' | 'manual') => Promise<void>;
   nextTurn: () => void;
   /** Sincroniza efectos de ronda canónicos (STOP-BLAST, DUEL, FEATURING, freeze). */
   hydrateActiveEffects: (
