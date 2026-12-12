@@ -733,12 +733,15 @@ const styles = StyleSheet.create({
   rankStats: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    flexWrap: 'wrap',
+    columnGap: 8,
+    rowGap: 2,
   },
   rankStatText: {
     fontSize: 12,
     color: '#94A3B8',
     fontWeight: '500',
+    flexShrink: 1,
   },
   mvpSection: {
     marginBottom: 32,
