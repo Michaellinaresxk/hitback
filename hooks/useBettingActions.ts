@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import type { GameFlow } from '@/hooks/useGameFlow';
 import type { Player } from '@/store/types/gameStoreTypes';
 import { getBackendPlayerId } from '@/utils/game/gameHelpers';
@@ -31,6 +31,7 @@ export function useBettingActions({
   showInfo,
 }: UseBettingActionsParams) {
   const [showBettingModal, setShowBettingModal] = useState(false);
+  const submittingPlayersRef = useRef<Set<string>>(new Set());
 
   const handleStartBetting = useCallback(() => {
     if (!flowState.currentRound || flowState.currentRound.number === 1) return;
@@ -39,6 +40,8 @@ export function useBettingActions({
 
   const handlePlaceBet = useCallback(
     async (playerId: string, tokenValue: number) => {
+      if (submittingPlayersRef.current.has(playerId)) return;
+
       const player = players.find((p) => p.id === playerId);
 
       if (!player) {
@@ -54,20 +57,25 @@ export function useBettingActions({
         return;
       }
 
-      const backendPlayerId = getBackendPlayerId(playerId, players, playerIdMap);
-      let result: { success: boolean };
+      submittingPlayersRef.current.add(playerId);
       try {
-        result = await placeBetBackend(backendPlayerId, tokenValue);
-      } catch {
-        showError('Error', 'No se pudo registrar en el servidor');
-        return;
-      }
+        const backendPlayerId = getBackendPlayerId(playerId, players, playerIdMap);
+        let result: { success: boolean };
+        try {
+          result = await placeBetBackend(backendPlayerId, tokenValue);
+        } catch {
+          showError('Error', 'No se pudo registrar en el servidor');
+          return;
+        }
 
-      if (result.success) {
-        placeBetStore(playerId, tokenValue);
-        showSuccess('Token Usado', `${player.name} usó token +${tokenValue} puntos`);
-      } else {
-        showError('Error', 'No se pudo registrar en el servidor');
+        if (result.success) {
+          placeBetStore(playerId, tokenValue);
+          showSuccess('Token Usado', `${player.name} usó token +${tokenValue} puntos`);
+        } else {
+          showError('Error', 'No se pudo registrar en el servidor');
+        }
+      } finally {
+        submittingPlayersRef.current.delete(playerId);
       }
     },
     [players, playerIdMap, placeBetStore, placeBetBackend, showSuccess, showError],

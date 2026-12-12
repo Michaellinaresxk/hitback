@@ -185,7 +185,7 @@ export default function GameScreen() {
     resetProcessingRefs,
     isPowerCardProcessingRef,
     applyImmediateCardEffect: async (playerId, scoreChange) => {
-      applyBadReview(playerId); // LABEL FEE siempre es -1: reusa applyBadReview
+      // Backend-first: do not mutate local score before server confirmation.
       const backendId = getBackendPlayerId(playerId, players, playerIdMap);
       try {
         await settleScoreAdjustments([
