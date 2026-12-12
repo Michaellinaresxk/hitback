@@ -116,14 +116,17 @@ export default function GameScreen() {
     showWarning,
   } = useFeedback();
 
-  const reconcileCanonicalScores = useCallback(async () => {
+  const reconcileCanonicalScores = useCallback(async (): Promise<boolean> => {
     try {
       const { session } = await gameSessionService.getStatus();
       useGameStore.getState().syncPlayersFromBackend(session.players);
+      return true;
     } catch (error) {
       console.error('❌ Could not reconcile canonical scores:', error);
+      showError('Error', 'No se pudo sincronizar el estado con el servidor.');
+      return false;
     }
-  }, []);
+  }, [showError]);
 
   const settleScoreAdjustments = useCallback(
     async (

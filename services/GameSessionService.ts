@@ -180,8 +180,8 @@ export interface RoundResult {
       qrCode?: string;
     };
   };
-  tokensLost: Record<string, number>;
-  tokensWon: number;
+  tokensLost?: Record<string, number>;
+  tokensWon?: number;
   scoreModifiers?: {
     type: 'ALLIANCE' | 'FEATURING' | 'B_SIDE' | 'RECORD_DEAL';
     playerId: string;
