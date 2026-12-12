@@ -938,15 +938,12 @@ export default function GameScreen() {
       return;
     }
     setBackstageBusy(true);
+    // Hide backstage first to avoid two RN Modals open at once (freeze), then run action.
+    setShowBackstageModal(false);
     try {
       await handleReactionCard(pendingBackstageCard.cardType, localPlayerId);
-      const stillPending = useGameStore.getState().pendingBackstageCard;
-      if (!stillPending || stillPending.cardType !== pendingBackstageCard.cardType) {
-        setShowBackstageModal(false);
-      } else {
-        // Selection-first card: hide scene while the selection modal is open.
-        setShowBackstageModal(false);
-      }
+      // If pending was cleared by the handler, keep backstage hidden.
+      // If still pending (selection-first flow), selection modal is now in control.
     } finally {
       setBackstageBusy(false);
     }
