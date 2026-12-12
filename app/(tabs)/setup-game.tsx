@@ -4,13 +4,12 @@
 // ✅ Sin QR - control desde la app
 
 import { IconSymbol } from '@/components/ui/IconSymbol';
-import { GAME_DURATION } from '@/constants/Game';
 import { gameSessionService } from '@/services/GameSessionService';
 import { useGameStore } from '@/store/gameStore';
 import { generateRoute } from '@/utils/worldtourUtils';
 import type { PlayMode } from '@/types/backstage.types';
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Alert,
@@ -45,6 +44,9 @@ const AVAILABLE_GENRES = [
 
 const LATIN_SUBGENRES = ['BACHATA', 'REGGAETON', 'MERENGUE'] as const;
 
+// Default mix when no genre is selected (European + Latin market focus)
+const DEFAULT_GENRES = ['POP', 'ROCK'];
+
 // 📅 Décadas disponibles
 const AVAILABLE_DECADES = [
   { id: '1970s', label: '70s' },
@@ -60,12 +62,19 @@ export default function GameSetupScreen() {
   const [playerName, setPlayerName] = useState('');
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [selectedDecades, setSelectedDecades] = useState<string[]>([]);
+  const [step, setStep] = useState<1 | 2>(1);
   // MVP: solo modo digital (Streaming). Se mantiene el tipo/contrato por compatibilidad.
   const playMode: PlayMode = 'digital';
   const [isCreatingSession, setIsCreatingSession] = useState(false);
   const { t } = useTranslation();
+  const scrollRef = useRef<ScrollView>(null);
 
   const { gameDurationMinutes } = useGameStore();
+
+  const goToStep = (next: 1 | 2) => {
+    setStep(next);
+    (scrollRef.current as any)?.scrollTo({ y: 0, animated: true });
+  };
 
   const handleAddPlayer = () => {
     if (playerName.trim().length === 0) {
@@ -118,15 +127,24 @@ export default function GameSetupScreen() {
     );
   };
 
-  const handleStartGame = async () => {
+  const handleStartGame = async (options?: { forceDefaults?: boolean }) => {
     if (players.length < 2) {
       Alert.alert(t('common.error'), t('setupGame.min_players_warning'));
       return;
     }
 
-    // Si no seleccionaron nada, usar ANY
-    const genres = selectedGenres.length > 0 ? selectedGenres : ['ANY'];
-    const decades = selectedDecades.length > 0 ? selectedDecades : ['ANY'];
+    // Defaults: Pop & Rock (enfoque EU/Latino) y todas las décadas
+    const forceDefaults = options?.forceDefaults === true;
+    const genres = forceDefaults
+      ? DEFAULT_GENRES
+      : selectedGenres.length > 0
+        ? selectedGenres
+        : DEFAULT_GENRES;
+    const decades = forceDefaults
+      ? ['ANY']
+      : selectedDecades.length > 0
+        ? selectedDecades
+        : ['ANY'];
     let backendSessionId: string | null = null;
     const worldTourRoutes = Object.fromEntries(
       players.map((player) => [player.id, generateRoute()]),
@@ -283,8 +301,16 @@ export default function GameSetupScreen() {
     );
   };
 
+  const canStart = players.length >= 2 && !isCreatingSession;
+  const selectedGenresLabel =
+    selectedGenres.length > 0
+      ? selectedGenres.map((genre) => t(`setupGame.genres.${genre}`)).join(', ')
+      : t('setupGame.all_genres');
+  const selectedDecadesLabel =
+    selectedDecades.length > 0 ? selectedDecades.join(', ') : t('setupGame.all_decades');
+
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} ref={scrollRef as any}>
       <StatusBar barStyle='light-content' />
 
       {/* Header */}
@@ -293,202 +319,233 @@ export default function GameSetupScreen() {
         <Text style={styles.subtitle}>{t('setupGame.config_game')}</Text>
       </View>
 
-      {/* Players Section */}
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <IconSymbol name='person.3' size={20} color='#10B981' />
-          <Text style={styles.sectionTitle}>
-            {t('setupGame.players_count')} ({players.length}/8)
-          </Text>
-        </View>
-
-        <View style={styles.addPlayerContainer}>
-          <TextInput
-            style={styles.playerInput}
-            placeholder={t('setupGame.player_placeholder')}
-            placeholderTextColor='#64748B'
-            value={playerName}
-            onChangeText={setPlayerName}
-            onSubmitEditing={handleAddPlayer}
-            maxLength={15}
-          />
-          <TouchableOpacity
-            style={styles.addPlayerButton}
-            onPress={handleAddPlayer}
-            activeOpacity={0.8}
-          >
-            <IconSymbol name='plus' size={20} color='#FFFFFF' />
-          </TouchableOpacity>
-        </View>
-
-        <FlatList
-          data={players}
-          keyExtractor={(item) => item.id}
-          renderItem={renderPlayer}
-          style={styles.playersList}
-          scrollEnabled={false}
-          showsVerticalScrollIndicator={false}
-        />
-
-        {players.length === 0 && (
-          <View style={styles.emptyPlayersContainer}>
-            <IconSymbol name='person.3' size={48} color='#475569' />
-            <Text style={styles.emptyPlayersText}>
-              {t('setupGame.empty_players')}
-            </Text>
-          </View>
-        )}
-      </View>
-
-      {/* Play Mode (MVP: digital only) */}
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <IconSymbol name='gamecontroller' size={20} color='#EC4899' />
-          <Text style={styles.sectionTitle}>
-            {t('setupGame.playMode.title')}
-          </Text>
-        </View>
-        <View style={styles.playModeFixedCard}>
-          <View style={styles.playModeIconWrap}>
-            <IconSymbol name='wifi' size={24} color='#F9A8D4' />
-          </View>
-          <View style={styles.playModeFixedTextWrap}>
-            <Text style={styles.playModeNameSelected}>
-              {t('setupGame.playMode.digital.name')}
-            </Text>
-            <Text style={styles.playModeDescription}>
-              {t('setupGame.playMode.digital.description')}
-            </Text>
-          </View>
-        </View>
-      </View>
-
-      {/* 🎵 Genres Section */}
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <IconSymbol name='music.note.list' size={20} color='#8B5CF6' />
-          <Text style={styles.sectionTitle}>
-            {t('setupGame.genre_section_title')}{' '}
-            {selectedGenres.length > 0 && `(${selectedGenres.length})`}
-          </Text>
-        </View>
-
-        <Text style={styles.sectionSubtitle}>
-          {t('setupGame.genre_section_hint')}
+      {/* Step indicator */}
+      <View style={styles.stepper}>
+        <Text style={styles.stepperText}>
+          {t('setupGame.step_indicator', { current: step, total: 2 })}
         </Text>
-
-        <FlatList
-          data={AVAILABLE_GENRES}
-          keyExtractor={(item) => item.id}
-          renderItem={renderGenreItem}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filterList}
-        />
-      </View>
-
-      {/* 📅 Decades Section */}
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <IconSymbol name='calendar' size={20} color='#F59E0B' />
-          <Text style={styles.sectionTitle}>
-            {t('setupGame.decade_section_title')}{' '}
-            {selectedDecades.length > 0 && `(${selectedDecades.length})`}
-          </Text>
+        <View style={styles.stepperBars}>
+          <View style={[styles.stepperBar, step >= 1 && styles.stepperBarActive]} />
+          <View style={[styles.stepperBar, step >= 2 && styles.stepperBarActive]} />
         </View>
-
-        <Text style={styles.sectionSubtitle}>
-          {t('setupGame.decade_section_hint')}
+        <Text style={styles.stepperLabel}>
+          {step === 1
+            ? t('setupGame.step_players_title')
+            : `${t('setupGame.step_music_title')} (${t('setupGame.step_music_optional')})`}
         </Text>
-
-        <FlatList
-          data={AVAILABLE_DECADES}
-          keyExtractor={(item) => item.id}
-          renderItem={renderDecadeItem}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filterList}
-        />
       </View>
 
-      {/* Selected Filters Summary */}
-      {(selectedGenres.length > 0 || selectedDecades.length > 0) && (
-        <View style={styles.filtersSummary}>
-          <Text style={styles.filtersSummaryTitle}>
-            {t('setupGame.selection_title')}
-          </Text>
-          <Text style={styles.filtersSummaryText}>
-            {selectedGenres.length > 0
-              ? selectedGenres
-                  .map((genre) => t(`setupGame.genres.${genre}`))
-                  .join(', ')
-              : t('setupGame.all_genres')}
-            {' • '}
-            {selectedDecades.length > 0
-              ? selectedDecades.join(', ')
-              : t('setupGame.all_decades')}
-          </Text>
-        </View>
+      {step === 1 && (
+        <>
+          {/* Players Section */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <IconSymbol name='person.3' size={20} color='#10B981' />
+              <Text style={styles.sectionTitle}>
+                {t('setupGame.players_count')} ({players.length}/8)
+              </Text>
+            </View>
+
+            <View style={styles.addPlayerContainer}>
+              <TextInput
+                style={styles.playerInput}
+                placeholder={t('setupGame.player_placeholder')}
+                placeholderTextColor='#64748B'
+                value={playerName}
+                onChangeText={setPlayerName}
+                onSubmitEditing={handleAddPlayer}
+                maxLength={15}
+              />
+              <TouchableOpacity
+                style={styles.addPlayerButton}
+                onPress={handleAddPlayer}
+                activeOpacity={0.8}
+              >
+                <IconSymbol name='plus' size={20} color='#FFFFFF' />
+              </TouchableOpacity>
+            </View>
+
+            <FlatList
+              data={players}
+              keyExtractor={(item) => item.id}
+              renderItem={renderPlayer}
+              style={styles.playersList}
+              scrollEnabled={false}
+              showsVerticalScrollIndicator={false}
+            />
+
+            {players.length === 0 && (
+              <View style={styles.emptyPlayersContainer}>
+                <IconSymbol name='person.3' size={48} color='#475569' />
+                <Text style={styles.emptyPlayersText}>
+                  {t('setupGame.empty_players')}
+                </Text>
+              </View>
+            )}
+          </View>
+
+          {/* Play Mode (MVP: digital only) */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <IconSymbol name='gamecontroller' size={20} color='#EC4899' />
+              <Text style={styles.sectionTitle}>
+                {t('setupGame.playMode.title')}
+              </Text>
+            </View>
+            <View style={styles.playModeFixedCard}>
+              <View style={styles.playModeIconWrap}>
+                <IconSymbol name='wifi' size={24} color='#F9A8D4' />
+              </View>
+              <View style={styles.playModeFixedTextWrap}>
+                <Text style={styles.playModeNameSelected}>
+                  {t('setupGame.playMode.digital.name')}
+                </Text>
+                <Text style={styles.playModeDescription}>
+                  {t('setupGame.playMode.digital.description')}
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Step 1 actions */}
+          <View style={styles.startGameContainer}>
+            <TouchableOpacity
+              style={[styles.startGameButton, !canStart && styles.disabledStartButton]}
+              onPress={() => goToStep(2)}
+              disabled={!canStart}
+              activeOpacity={0.9}
+            >
+              <Text style={styles.startGameText}>{t('setupGame.continue')}</Text>
+              <IconSymbol name='chevron.right' size={22} color='#FFFFFF' />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.secondaryActionButton, !canStart && styles.disabledSecondaryButton]}
+              onPress={() => handleStartGame({ forceDefaults: true })}
+              disabled={!canStart}
+              activeOpacity={0.8}
+            >
+              {isCreatingSession ? (
+                <ActivityIndicator size='small' color='#A78BFA' />
+              ) : (
+                <Text style={styles.secondaryActionText}>
+                  {t('setupGame.start_with_defaults')}
+                </Text>
+              )}
+            </TouchableOpacity>
+
+            {players.length < 2 && (
+              <Text style={styles.minPlayersText}>
+                {t('setupGame.min_players_warning')}
+              </Text>
+            )}
+          </View>
+        </>
       )}
 
-      {/* Simple Rules */}
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <IconSymbol name='info.circle' size={20} color='#F59E0B' />
-          <Text style={styles.sectionTitle}>{t('setupGame.how_to_play')}</Text>
-        </View>
-
-        <View style={styles.rulesContainer}>
-          <Text style={styles.ruleText}>
-            • {t('setupGame.current_rules.next_song')}
-          </Text>
-          <Text style={styles.ruleText}>
-            • {t('setupGame.current_rules.listen_and_bet')}
-          </Text>
-          <Text style={styles.ruleText}>
-            • {t('setupGame.current_rules.game_master_selects')}
-          </Text>
-          <Text style={styles.ruleText}>
-            • {t('setupGame.current_rules.winning_score', { score: SCORE_TO_WIN })}
-          </Text>
-        </View>
-      </View>
-
-      {/* Start Game Button */}
-      <View style={styles.startGameContainer}>
-        <TouchableOpacity
-          style={[
-            styles.startGameButton,
-            (players.length < 2 || isCreatingSession) &&
-              styles.disabledStartButton,
-          ]}
-          onPress={handleStartGame}
-          disabled={players.length < 2 || isCreatingSession}
-          activeOpacity={0.9}
-        >
-          {isCreatingSession ? (
-            <>
-              <ActivityIndicator size='small' color='#FFFFFF' />
-              <Text style={styles.startGameText}>
-                {t('setupGame.connecting')}
+      {step === 2 && (
+        <>
+          {/* 🎵 Genres Section */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <IconSymbol name='music.note.list' size={20} color='#8B5CF6' />
+              <Text style={styles.sectionTitle}>
+                {t('setupGame.genre_section_title')}{' '}
+                {selectedGenres.length > 0 && `(${selectedGenres.length})`}
               </Text>
-            </>
-          ) : (
-            <>
-              <IconSymbol name='play.circle.fill' size={28} color='#FFFFFF' />
-              <Text style={styles.startGameText}>
-                {t('setupGame.start_game')}
-              </Text>
-            </>
-          )}
-        </TouchableOpacity>
+            </View>
 
-        {players.length < 2 && (
-          <Text style={styles.minPlayersText}>
-            {t('setupGame.min_players_warning')}
-          </Text>
-        )}
-      </View>
+            <Text style={styles.sectionSubtitle}>
+              {t('setupGame.genre_section_hint')}
+            </Text>
+
+            <FlatList
+              data={AVAILABLE_GENRES}
+              keyExtractor={(item) => item.id}
+              renderItem={renderGenreItem}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.filterList}
+            />
+          </View>
+
+          {/* 📅 Decades Section */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <IconSymbol name='calendar' size={20} color='#F59E0B' />
+              <Text style={styles.sectionTitle}>
+                {t('setupGame.decade_section_title')}{' '}
+                {selectedDecades.length > 0 && `(${selectedDecades.length})`}
+              </Text>
+            </View>
+
+            <Text style={styles.sectionSubtitle}>
+              {t('setupGame.decade_section_hint')}
+            </Text>
+
+            <FlatList
+              data={AVAILABLE_DECADES}
+              keyExtractor={(item) => item.id}
+              renderItem={renderDecadeItem}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.filterList}
+            />
+          </View>
+
+          {/* Selection summary */}
+          <View style={styles.filtersSummary}>
+            <Text style={styles.filtersSummaryTitle}>
+              {t('setupGame.selection_title')}
+            </Text>
+            <Text style={styles.filtersSummaryText}>
+              {selectedGenresLabel}
+              {' • '}
+              {selectedDecadesLabel}
+            </Text>
+          </View>
+
+          {/* Step 2 actions */}
+          <View style={styles.startGameContainer}>
+            <TouchableOpacity
+              style={[
+                styles.startGameButton,
+                (players.length < 2 || isCreatingSession) && styles.disabledStartButton,
+              ]}
+              onPress={() => handleStartGame()}
+              disabled={players.length < 2 || isCreatingSession}
+              activeOpacity={0.9}
+            >
+              {isCreatingSession ? (
+                <>
+                  <ActivityIndicator size='small' color='#FFFFFF' />
+                  <Text style={styles.startGameText}>
+                    {t('setupGame.connecting')}
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <IconSymbol name='play.circle.fill' size={28} color='#FFFFFF' />
+                  <Text style={styles.startGameText}>
+                    {t('setupGame.start_game')}
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.secondaryActionButton}
+              onPress={() => goToStep(1)}
+              disabled={isCreatingSession}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.secondaryActionTextMuted}>
+                ← {t('setupGame.back')}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </>
+      )}
     </ScrollView>
   );
 }
@@ -502,7 +559,7 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     paddingTop: 60,
-    paddingBottom: 40,
+    paddingBottom: 24,
     backgroundColor: 'rgba(15, 23, 42, 0.95)',
   },
   title: {
@@ -515,6 +572,40 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#64748B',
     fontWeight: '500',
+  },
+
+  // Stepper
+  stepper: {
+    paddingHorizontal: 24,
+    paddingBottom: 8,
+  },
+  stepperText: {
+    fontSize: 12,
+    color: '#94A3B8',
+    fontWeight: '600',
+    marginBottom: 8,
+    textAlign: 'center',
+    letterSpacing: 0.4,
+  },
+  stepperBars: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  stepperBar: {
+    flex: 1,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+  },
+  stepperBarActive: {
+    backgroundColor: '#3B82F6',
+  },
+  stepperLabel: {
+    marginTop: 10,
+    fontSize: 13,
+    color: '#CBD5E1',
+    fontWeight: '600',
+    textAlign: 'center',
   },
 
   section: {
@@ -688,27 +779,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(236, 72, 153, 0.18)',
   },
-  playModeName: {
+  playModeNameSelected: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#CBD5E1',
-    marginBottom: 6,
-    textAlign: 'center',
-  },
-  playModeNameSelected: {
     color: '#F9A8D4',
+    marginBottom: 6,
   },
   playModeDescription: {
     fontSize: 12,
     color: '#94A3B8',
-    textAlign: 'center',
     lineHeight: 17,
-  },
-  playModeRequired: {
-    marginTop: 12,
-    fontSize: 12,
-    color: '#F59E0B',
-    textAlign: 'center',
   },
 
   // Filters summary
@@ -732,22 +812,7 @@ const styles = StyleSheet.create({
     color: '#CBD5E1',
   },
 
-  // Rules
-  rulesContainer: {
-    backgroundColor: 'rgba(245, 158, 11, 0.05)',
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.2)',
-  },
-  ruleText: {
-    fontSize: 14,
-    color: '#CBD5E1',
-    lineHeight: 22,
-    marginBottom: 8,
-  },
-
-  // Start game
+  // Actions
   startGameContainer: {
     padding: 24,
     alignItems: 'center',
@@ -787,18 +852,27 @@ const styles = StyleSheet.create({
     color: '#EF4444',
     textAlign: 'center',
     fontWeight: '500',
-    marginBottom: 16,
+    marginTop: 4,
   },
-  testConnectionButton: {
-    backgroundColor: 'rgba(139, 92, 246, 0.2)',
-    paddingHorizontal: 20,
+  secondaryActionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingVertical: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(139, 92, 246, 0.3)',
+    paddingHorizontal: 16,
+    gap: 8,
   },
-  testConnectionText: {
+  disabledSecondaryButton: {
+    opacity: 0.4,
+  },
+  secondaryActionText: {
     color: '#A78BFA',
+    fontSize: 14,
+    fontWeight: '700',
+    textDecorationLine: 'underline',
+  },
+  secondaryActionTextMuted: {
+    color: '#94A3B8',
     fontSize: 14,
     fontWeight: '600',
   },
