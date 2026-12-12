@@ -459,6 +459,9 @@ export default function GameScreen() {
     !showRecordDealModal &&
     !showDuelModal &&
     !comboFlowState.isActive &&
+    !showBackstageModal &&
+    !pendingBackstageCard &&
+    !backstageTargetType &&
     reactionTarget === null &&
     !showGameEndModal;
 
@@ -510,10 +513,10 @@ export default function GameScreen() {
       !showDuelModal &&
       !showAllianceModal &&
       !showRecordDealModal &&
-      !bSideNotification?.visible &&
       reactionTarget === null &&
       !showGameEndModal
     ) {
+      // Prioridad: backstage antes que B-SIDE; B-SIDE se muestra al cerrar backstage.
       setBackstageBusy(false);
       setShowBackstageModal(true);
     }
@@ -530,7 +533,6 @@ export default function GameScreen() {
     showDuelModal,
     showAllianceModal,
     showRecordDealModal,
-    bSideNotification?.visible,
     reactionTarget,
     showGameEndModal,
   ]);
