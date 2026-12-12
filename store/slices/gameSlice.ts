@@ -9,6 +9,7 @@ import { GAME_DURATION } from '@/constants/Game';
 import { generateRoute } from '@/utils/worldtourUtils';
 import { BoardTile } from '@/types/worldTour.types';
 import type { BackstageCard, PlayMode } from '@/types/backstage.types';
+import { gameSessionService } from '@/services/GameSessionService';
 import type { GameSession } from '@/services/GameSessionService';
 import type { GameStore, Player } from '../types/gameStoreTypes';
 
@@ -277,10 +278,17 @@ export const createGameSlice = ((set, get, ..._rest) => ({
       featuringTargetId: featuring ? (backendIdToLocal.get(featuring.targetPlayerIds?.[0]) || featuring.targetPlayerIds?.[0] || null) : null,
     });
 
+    if (session.status === 'finished') {
+      get().stopTimer();
+      set({ isActive: false, showGameEndModal: true });
+      return;
+    }
+
     if (isPlaying && remainingSeconds > 0) {
       get().startTimer(remainingSeconds);
-    } else if (isPlaying && configuredDuration > 0) {
-      await get().endGame();
+    } else if (isPlaying && configuredDuration > 0 && remainingSeconds <= 0) {
+      // Timer expired while app was closed: finalize canonically on backend.
+      await get().finalizeGame('time');
     }
   },
 
@@ -320,6 +328,38 @@ export const createGameSlice = ((set, get, ..._rest) => ({
       showAnswer: false,
       showGameEndModal: true,
     });
+  },
+
+  finalizeGame: async (reason: 'time' | 'score' | 'manual' = 'manual') => {
+    // Idempotent guard: don't finalize twice locally.
+    if (!get().isActive && get().showGameEndModal) return;
+
+    try {
+      const result = await gameSessionService.finalizeSession(reason);
+      if (!result.success || !result.session) {
+        console.error('❌ Failed to finalize session on backend:', result.error);
+        set({ error: result.error || 'No se pudo finalizar la sesión en el servidor' });
+        return;
+      }
+
+      // Sync canonical players/winner from backend before showing end state.
+      get().syncPlayersFromBackend(result.session.players);
+      if (typeof (result.session as any).timeRemaining === 'number') {
+        set({ timeLeft: Math.max(0, (result.session as any).timeRemaining) });
+      }
+    } catch (error) {
+      console.error('❌ Error finalizing session on backend:', error);
+      set({
+        error:
+          error instanceof Error
+            ? error.message
+            : 'No se pudo finalizar la sesión en el servidor',
+      });
+      // Do not mark game as finished locally if backend finalize failed.
+      return;
+    }
+
+    await get().endGame();
   },
 
   // ─── nextTurn (advanceRound) ──────────────────────────────────────────────
@@ -398,7 +438,9 @@ export const createGameSlice = ((set, get, ..._rest) => ({
       const { timeLeft, isActive } = get();
       if (!isActive || timeLeft <= 0) {
         get().stopTimer();
-        if (timeLeft <= 0) get().endGame();
+        if (timeLeft <= 0 && isActive) {
+          void get().finalizeGame('time');
+        }
         return;
       }
       set((state: { timeLeft: number }) => ({ timeLeft: state.timeLeft - 1 }));
