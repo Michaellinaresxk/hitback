@@ -151,6 +151,7 @@ export default function GameScreen() {
     name: string;
     score: number;
   } | null>(null);
+  const isNextRoundBusyRef = useRef(false);
 
   // ── Turn Actions (must be before hooks that depend on advanceToNextTurn) ───
   const { advanceToNextTurn, resetProcessingRefs, isPowerCardProcessingRef } =
@@ -539,27 +540,35 @@ export default function GameScreen() {
 
   // ── Handlers ───────────────────────────────────────────────────────────────
   const handleNextRound = useCallback(async () => {
+    if (isNextRoundBusyRef.current) return;
+    isNextRoundBusyRef.current = true;
     console.log('🎵 Next Round button pressed');
-    if (useGameStore.getState().pendingBackstageCard) {
-      try {
-        await gameSessionService.discardBackstageCard(
-          useGameStore.getState().pendingBackstageCard?.playerId,
-        );
-      } catch (error) {
-        console.error('❌ Failed to discard pending backstage before next round:', error);
+    try {
+      const pending = useGameStore.getState().pendingBackstageCard;
+      if (pending) {
+        try {
+          await gameSessionService.discardBackstageCard(pending.playerId);
+        } catch (error) {
+          console.error('❌ Failed to discard pending backstage before next round:', error);
+          showError('Error', 'No se pudo descartar la carta backstage. Intenta de nuevo.');
+          return;
+        }
+        // Only clear local backstage state after backend confirmed discard.
+        setPendingBackstageCard(null);
+        setShowBackstageModal(false);
+        setBackstageTargetType(null);
       }
-      setPendingBackstageCard(null);
-      setShowBackstageModal(false);
-      setBackstageTargetType(null);
+      const success = await nextRound();
+      if (success && flowState.currentRound) {
+        showInfo(
+          'Nueva Ronda',
+          `Ronda ${flowState.currentRound.number} - ${flowState.currentRound.question.type.toUpperCase()}`,
+        );
+      }
+    } finally {
+      isNextRoundBusyRef.current = false;
     }
-    const success = await nextRound();
-    if (success && flowState.currentRound) {
-      showInfo(
-        'Nueva Ronda',
-        `Ronda ${flowState.currentRound.number} - ${flowState.currentRound.question.type.toUpperCase()}`,
-      );
-    }
-  }, [nextRound, flowState.currentRound, showInfo, setPendingBackstageCard]);
+  }, [nextRound, flowState.currentRound, showInfo, showError, setPendingBackstageCard]);
 
   const handleNewGame = useCallback(async () => {
     try {
@@ -947,17 +956,19 @@ export default function GameScreen() {
       setBackstageBusy(true);
       try {
         await gameSessionService.discardBackstageCard(pending.playerId);
-      } catch (error) {
-        console.error('❌ Backstage cancel discard failed:', error);
-      } finally {
+        // Only clear/advance after backend confirmed discard.
         setPendingBackstageCard(null);
         setShowBackstageModal(false);
         setBackstageTargetType(null);
-        setBackstageBusy(false);
         advanceToNextTurn();
+      } catch (error) {
+        console.error('❌ Backstage cancel discard failed:', error);
+        showError('Error', 'No se pudo descartar la carta backstage. Intenta de nuevo.');
+      } finally {
+        setBackstageBusy(false);
       }
     },
-    [setPendingBackstageCard, advanceToNextTurn],
+    [setPendingBackstageCard, advanceToNextTurn, showError],
   );
 
   const handleBackstageTargetSelect = useCallback(
