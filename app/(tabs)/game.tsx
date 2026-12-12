@@ -221,6 +221,18 @@ export default function GameScreen() {
     showInfo,
   });
 
+  // Backstage (reaction card) always has priority over betting to avoid modal overlap.
+  const handleStartBettingSafe = useCallback(() => {
+    if (useGameStore.getState().pendingBackstageCard || showBackstageModal) return;
+    handleStartBetting();
+  }, [handleStartBetting, showBackstageModal]);
+
+  useEffect(() => {
+    if (pendingBackstageCard && showBettingModal) {
+      setShowBettingModal(false);
+    }
+  }, [pendingBackstageCard, showBettingModal, setShowBettingModal]);
+
   const syncCanonicalResponse = useCallback((response: any) => {
     if (Array.isArray(response?.players)) {
       useGameStore.getState().syncPlayersFromBackend(response.players);
@@ -1112,7 +1124,7 @@ export default function GameScreen() {
           questionVisible={flowState.questionVisible}
           currentRound={flowState.currentRound}
           hasPlacedBet={flowState.hasPlacedBet}
-          onStartBetting={handleStartBetting}
+          onStartBetting={handleStartBettingSafe}
           onSkipBetting={handleSkipBetting}
           showBettingButton={bettingButtonVisible}
         />
