@@ -31,6 +31,7 @@ const AVAILABLE_GENRES = [
   { id: 'ROCK', icon: 'music-note' },
   { id: 'METAL', icon: 'bolt' },
   { id: 'POP', icon: 'mic' },
+  { id: 'DISCO', icon: 'album' },
   { id: 'LATIN', icon: 'public' },
   { id: 'BACHATA', icon: 'favorite' },
   { id: 'REGGAETON', icon: 'local-fire-department' },

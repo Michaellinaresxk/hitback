@@ -6,7 +6,7 @@
   },
   "home": {
     "subtitle": "Game Master Edition",
-    "description": "Scan music cards and compete with your friends",
+    "description": "Listen to music and compete with your friends",
     "new_game": {
       "title": "New Game",
       "subtitle": "2-8 players • 20 min"
@@ -22,7 +22,7 @@
     "how_works": {
       "title": "How it works?",
       "step1": "Add players",
-      "step2": "Scan QR cards",
+      "step2": "Listen to the music and guess",
       "step3": "Compete and have fun!"
     },
     "footer": "Beta Version • Made with ❤️ for friends",
@@ -62,6 +62,7 @@
       "ROCK": "Rock",
       "METAL": "Metal",
       "POP": "Pop",
+      "DISCO": "Disco",
       "LATIN": "Latin (Mix)",
       "BACHATA": "Bachata",
       "REGGAETON": "Reggaeton",

@@ -6,7 +6,7 @@
   },
   "home": {
     "subtitle": "Edycja Game Master",
-    "description": "Skanuj karty muzyczne i rywalizuj ze znajomymi",
+    "description": "Słuchaj muzyki i rywalizuj ze znajomymi",
     "new_game": {
       "title": "Nowa gra",
       "subtitle": "2-8 graczy • 20 min"
@@ -22,7 +22,7 @@
     "how_works": {
       "title": "Jak to działa?",
       "step1": "Dodaj graczy",
-      "step2": "Skanuj karty QR",
+      "step2": "Słuchaj muzyki i zgaduj",
       "step3": "Rywalizuj i baw się dobrze!"
     },
     "footer": "Wersja Beta • Stworzone z ❤️ dla przyjaciół",
@@ -62,6 +62,7 @@
       "ROCK": "Rock",
       "METAL": "Metal",
       "POP": "Pop",
+      "DISCO": "Disco",
       "LATIN": "Latynoska (Mix)",
       "BACHATA": "Bachata",
       "REGGAETON": "Reggaeton",

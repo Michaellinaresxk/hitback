@@ -6,7 +6,7 @@
   },
   "home": {
     "subtitle": "Edición Game Master",
-    "description": "Escanea cartas musicales y compite con tus amigos",
+    "description": "Escucha música y compite con tus amigos",
     "new_game": {
       "title": "Nueva Partida",
       "subtitle": "2-8 jugadores • 20 min"
@@ -22,7 +22,7 @@
     "how_works": {
       "title": "¿Cómo funciona?",
       "step1": "Agrega jugadores",
-      "step2": "Escanea cartas QR",
+      "step2": "Escucha la música y adivina",
       "step3": "¡Compite y diviértete!"
     },
     "hallOfFame": {
@@ -62,6 +62,7 @@
       "ROCK": "Rock",
       "METAL": "Metal",
       "POP": "Pop",
+      "DISCO": "Disco",
       "LATIN": "Latino (Mix)",
       "BACHATA": "Bachata",
       "REGGAETON": "Reggaetón",
