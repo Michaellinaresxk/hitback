@@ -1,7 +1,7 @@
 import { CurrentCard } from '@/types/game.types';
 import { BoardTile } from '@/types/worldTour.types';
 import type { BackstageCard, PlayMode } from '@/types/backstage.types';
-import type { GameSession } from '@/services/GameSessionService';
+import type { GameSession, GameAward } from '@/services/GameSessionService';
 
 export interface Player {
   id: string;
@@ -60,6 +60,7 @@ export interface GameState {
   showQuestion: boolean;
   showAnswer: boolean;
   showGameEndModal: boolean;
+  awards: GameAward[];
   battleModeActive: boolean;
   speedRoundActive: boolean;
   selectedBattlePlayers: { player1Id: string; player2Id: string } | null;

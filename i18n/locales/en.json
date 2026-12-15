@@ -804,5 +804,124 @@
     "choosePlayer": "choose who to sign:",
     "rule": "If the signed player answers correctly during the next 2 rounds, you get the same points they do (100%).",
     "committed": "Already signed"
+  },
+  "awards": {
+    "sectionTitle": "Tour Awards",
+    "HALL_OF_FAME": {
+      "title": "Hall of Fame",
+      "quote": "Your name is already engraved on the plaque."
+    },
+    "HOT_STREAK_LEGEND": {
+      "title": "Hot Streak Legend",
+      "quote": "You just couldn't stop."
+    },
+    "TOO_MUCH_ROCK_N_ROLL": {
+      "title": "Too Much Rock & Roll",
+      "quote": "Fame, parties... and the label dropped you."
+    },
+    "REVIVAL": {
+      "title": "Revival",
+      "quote": "They counted you out and you came back on a world tour."
+    },
+    "HEADLINER": {
+      "title": "Headliner",
+      "quote": "The whole stadium was chanting your name."
+    },
+    "DIAMOND_RECORD": {
+      "title": "Diamond Record",
+      "quote": "One hit bought you the mansion."
+    },
+    "SHADY_PRODUCER": {
+      "title": "Shady Producer",
+      "quote": "Your lawyer works harder than you do."
+    },
+    "SUED": {
+      "title": "Sued",
+      "quote": "They plagiarized even your guitar solo."
+    },
+    "HIGH_ROLLER": {
+      "title": "High Roller",
+      "quote": "You bet it all and the label applauded."
+    },
+    "BANKRUPT": {
+      "title": "Bankrupt",
+      "quote": "You signed the contract without reading it."
+    },
+    "DUEL_GLADIATOR": {
+      "title": "Duel Gladiator",
+      "quote": "Battle of the bands: undefeated."
+    },
+    "KING_OF_SILENCE": {
+      "title": "King of Silence",
+      "quote": "If you can't beat them, cut their mic."
+    },
+    "CENSORED": {
+      "title": "Censored",
+      "quote": "Your record never made it past censorship."
+    },
+    "PLAYBACK_EXPOSED": {
+      "title": "Playback Exposed",
+      "quote": "The backing track dropped mid-show."
+    },
+    "B_SIDE_HERO": {
+      "title": "B-Side Hero",
+      "quote": "Your B-side was better than your A-side."
+    },
+    "SERIAL_COLLABORATOR": {
+      "title": "Serial Collaborator",
+      "quote": "You've got more features than Pitbull."
+    },
+    "TRIBUTE_BAND": {
+      "title": "Tribute Band",
+      "quote": "You lived off other people's hits."
+    },
+    "ETERNAL_OPENER": {
+      "title": "Eternal Opener",
+      "quote": "Always opening someone else's show."
+    },
+    "ONE_HIT_WONDER": {
+      "title": "One-Hit Wonder",
+      "quote": "One song. Just one. And you still sing it at weddings."
+    },
+    "EXPLOITED_BY_MANAGER": {
+      "title": "Exploited by the Manager",
+      "quote": "You did all the work and got 10%."
+    },
+    "HATED_BY_CRITICS": {
+      "title": "Hated by the Critics",
+      "quote": "The critics gave you one star."
+    },
+    "BANNED_ARTIST": {
+      "title": "Banned Artist",
+      "quote": "You got banned from the festival gates."
+    },
+    "FESTIVAL_SOUL": {
+      "title": "Festival Soul",
+      "quote": "Points for everyone — the party is yours."
+    },
+    "CHARITY_SOUL": {
+      "title": "Charity Soul",
+      "quote": "You played for free for the cause."
+    },
+    "SOLD_OUT": {
+      "title": "Sold Out",
+      "quote": "You sold out tickets without breaking a sweat."
+    },
+    "CONTRACT_CANCELLED": {
+      "title": "Contract Cancelled",
+      "quote": "Your manager stopped answering your calls."
+    },
+    "BAR_GIGS": {
+      "title": "Bar Gigs",
+      "quote": "Great show, but the bar owner still hasn't paid you."
+    },
+    "FRONT_ROW_FAN": {
+      "title": "Front Row Fan",
+      "quote": "You knew them all... from the crowd."
+    },
+    "METRO_MUSICIAN": {
+      "title": "Subway Musician",
+      "quote": "You never got famous, but you never stopped playing."
+    }
   }
 }

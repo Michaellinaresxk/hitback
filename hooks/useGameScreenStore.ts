@@ -14,6 +14,7 @@ export function useGameScreenStore() {
   const isActive = useGameStore((state) => state.isActive);
   const timeLeft = useGameStore((state) => state.timeLeft);
   const showGameEndModal = useGameStore((state) => state.showGameEndModal);
+  const awards = useGameStore((state) => state.awards);
   const round = useGameStore((state) => state.round);
   const gamePot = useGameStore((state) => state.gamePot);
 
@@ -80,6 +81,7 @@ export function useGameScreenStore() {
     isActive,
     timeLeft,
     showGameEndModal,
+    awards,
     round,
     gamePot,
     featuringPlayerId,

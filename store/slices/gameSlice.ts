@@ -41,6 +41,7 @@ export const createGameSlice = ((set, get, ..._rest) => ({
   featuringTargetId: null,
   doublePlatinumActive: false,
   gameDurationMinutes: GAME_DURATION / 60,
+  awards: [],
 
   createNewGame: () => {
     audioService.stopAudio();
@@ -71,6 +72,7 @@ export const createGameSlice = ((set, get, ..._rest) => ({
       showQuestion: false,
       showAnswer: false,
       showGameEndModal: false,
+      awards: [],
       backendConnected: false,
       lastBackendCheck: null,
       featuringPlayerId: null,
@@ -161,6 +163,8 @@ export const createGameSlice = ((set, get, ..._rest) => ({
         round: 1,
         error: null,
         backendConnected,
+        awards: [],
+        showGameEndModal: false,
       });
 
       get().startTimer(durationSeconds);
@@ -267,6 +271,14 @@ export const createGameSlice = ((set, get, ..._rest) => ({
       showQuestion: false,
       showAnswer: false,
       showGameEndModal: session.status === 'finished',
+      awards: ((session as any).awards || []).map((a: any) => {
+        const bp = (session.players || []).find((p: any) => p.id === a.playerId);
+        const name = String(bp?.name || '').trim().toLowerCase();
+        const local = restoredPlayers.find(
+          (p: any) => String(p.name || '').trim().toLowerCase() === name,
+        );
+        return { playerId: local?.id || a.playerId, awardId: a.awardId };
+      }),
       backendConnected: true,
       doublePlatinumActive: Boolean(session.doublePlatinumActive),
       stopBlastActive: Boolean(stopBlast),
@@ -344,9 +356,28 @@ export const createGameSlice = ((set, get, ..._rest) => ({
 
       // Sync canonical players/winner from backend before showing end state.
       get().syncPlayersFromBackend(result.session.players);
-      if (typeof (result.session as any).timeRemaining === 'number') {
-        set({ timeLeft: Math.max(0, (result.session as any).timeRemaining) });
-      }
+      const rawAwards =
+        (result.session as any).awards ||
+        (result as any).awards ||
+        [];
+      const localPlayers = get().players;
+      const backendPlayers = (result.session as any).players || [];
+      const nameByBackendId = new Map(
+        backendPlayers.map((bp: any) => [bp.id, String(bp.name || '').trim().toLowerCase()]),
+      );
+      const awards = rawAwards.map((a: any) => {
+        const name = nameByBackendId.get(a.playerId);
+        const local = localPlayers.find(
+          (p: any) => p.name.trim().toLowerCase() === name,
+        );
+        return { playerId: local?.id || a.playerId, awardId: a.awardId };
+      });
+      set({
+        awards,
+        ...(typeof (result.session as any).timeRemaining === 'number'
+          ? { timeLeft: Math.max(0, (result.session as any).timeRemaining) }
+          : {}),
+      });
     } catch (error) {
       console.error('❌ Error finalizing session on backend:', error);
       set({
