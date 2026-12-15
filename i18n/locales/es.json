@@ -804,5 +804,124 @@
     "choosePlayer": "elige a quién firmar:",
     "rule": "Si el jugador firmado acierta durante las próximas 2 rondas, recibes los mismos puntos que él (100%).",
     "committed": "Ya tiene un contrato activo"
+  },
+  "awards": {
+    "sectionTitle": "Premios de la gira",
+    "HALL_OF_FAME": {
+      "title": "Salón de la Fama",
+      "quote": "Tu nombre ya está grabado en la placa."
+    },
+    "HOT_STREAK_LEGEND": {
+      "title": "Hot Streak Legend",
+      "quote": "No sabías parar."
+    },
+    "TOO_MUCH_ROCK_N_ROLL": {
+      "title": "Demasiado Rock & Roll",
+      "quote": "La fama, las fiestas... y la disquera te soltó."
+    },
+    "REVIVAL": {
+      "title": "Revival",
+      "quote": "Te dieron por muerto y volviste con gira mundial."
+    },
+    "HEADLINER": {
+      "title": "Headliner",
+      "quote": "El estadio entero coreaba tu nombre."
+    },
+    "DIAMOND_RECORD": {
+      "title": "Disco de Diamante",
+      "quote": "Un solo hit te compró la mansión."
+    },
+    "SHADY_PRODUCER": {
+      "title": "El Productor Tramposo",
+      "quote": "Tu abogado trabaja más que tú."
+    },
+    "SUED": {
+      "title": "Demandado",
+      "quote": "Te plagiaron hasta el solo de guitarra."
+    },
+    "HIGH_ROLLER": {
+      "title": "High Roller",
+      "quote": "Apostaste todo y la disquera te aplaudió."
+    },
+    "BANKRUPT": {
+      "title": "En Bancarrota",
+      "quote": "Firmaste un contrato sin leerlo."
+    },
+    "DUEL_GLADIATOR": {
+      "title": "Gladiador del Duelo",
+      "quote": "Batalla de bandas: invicto."
+    },
+    "KING_OF_SILENCE": {
+      "title": "Rey del Silencio",
+      "quote": "Si no puedes ganarles, apágales el micrófono."
+    },
+    "CENSORED": {
+      "title": "Censurado",
+      "quote": "Tu disco nunca pasó la censura."
+    },
+    "PLAYBACK_EXPOSED": {
+      "title": "Playback Descubierto",
+      "quote": "Se cayó la pista en pleno show."
+    },
+    "B_SIDE_HERO": {
+      "title": "B-Side Hero",
+      "quote": "Tu lado B era mejor que tu lado A."
+    },
+    "SERIAL_COLLABORATOR": {
+      "title": "Colaborador Serial",
+      "quote": "Tienes más feats que Pitbull."
+    },
+    "TRIBUTE_BAND": {
+      "title": "Banda Tributo",
+      "quote": "Viviste de los hits de otros."
+    },
+    "ETERNAL_OPENER": {
+      "title": "El Eterno Telonero",
+      "quote": "Siempre abriendo el show de otro."
+    },
+    "ONE_HIT_WONDER": {
+      "title": "One-Hit Wonder",
+      "quote": "Una canción. Solo una. Y la sigues cantando en bodas."
+    },
+    "EXPLOITED_BY_MANAGER": {
+      "title": "Explotado por su Manager",
+      "quote": "Hiciste todo y cobraste el 10%."
+    },
+    "HATED_BY_CRITICS": {
+      "title": "Odiado por la Crítica",
+      "quote": "La crítica te dio una estrella."
+    },
+    "BANNED_ARTIST": {
+      "title": "Artista Vetado",
+      "quote": "Te prohibieron la entrada al festival."
+    },
+    "FESTIVAL_SOUL": {
+      "title": "Alma del Festival",
+      "quote": "Puntos para todos, la fiesta es tuya."
+    },
+    "CHARITY_SOUL": {
+      "title": "Alma Caritativa",
+      "quote": "Tocaste gratis por la causa."
+    },
+    "SOLD_OUT": {
+      "title": "Sold Out",
+      "quote": "Agotaste boletas sin despeinarte."
+    },
+    "CONTRACT_CANCELLED": {
+      "title": "Contrato Cancelado",
+      "quote": "Tu manager ya no te contesta."
+    },
+    "BAR_GIGS": {
+      "title": "Tocando en Bares",
+      "quote": "Buen show, pero el dueño del bar sigue sin pagarte."
+    },
+    "FRONT_ROW_FAN": {
+      "title": "El Fan de Primera Fila",
+      "quote": "Te sabías todas... desde el público."
+    },
+    "METRO_MUSICIAN": {
+      "title": "Músico del Metro",
+      "quote": "Nunca fuiste famoso, pero nunca dejaste de tocar."
+    }
   }
 }

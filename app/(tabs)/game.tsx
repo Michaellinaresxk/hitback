@@ -62,6 +62,7 @@ export default function GameScreen() {
     isActive,
     timeLeft,
     showGameEndModal,
+    awards,
     round,
     gamePot,
     featuringPlayerId,
@@ -163,7 +164,11 @@ export default function GameScreen() {
     const pending = useGameStore.getState().pendingBackstageCard;
     if (pending) {
       setBackstageBusy(false);
-      setShowBackstageModal(true);
+      // Delay to avoid iOS freeze when another modal (e.g. TourLandingModal) is dismissing.
+      setTimeout(() => {
+        const stillPending = useGameStore.getState().pendingBackstageCard;
+        if (stillPending) setShowBackstageModal(true);
+      }, 350);
       return;
     }
     advanceToNextTurn();
@@ -308,7 +313,8 @@ export default function GameScreen() {
       if (useGameStore.getState().pendingBackstageCard?.cardType === 'RECORD_DEAL') {
         setPendingBackstageCard(null);
         setShowBackstageModal(false);
-        // RECORD_DEAL dura 2 rondas: no avanzar turno localmente.
+        // El efecto dura 2 rondas en backend; localmente igual avanzamos turno.
+        advanceToNextTurn();
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'No se pudo aplicar RECORD DEAL';
@@ -319,7 +325,7 @@ export default function GameScreen() {
       showError('Error', message);
       await reconcileCanonicalScores();
     }
-  }, [players, playerIdMap, syncCanonicalResponse, showError, reconcileCanonicalScores, setPendingBackstageCard]);
+  }, [players, playerIdMap, syncCanonicalResponse, showError, reconcileCanonicalScores, setPendingBackstageCard, advanceToNextTurn]);
 
   const handleServerDuel = useCallback(async (challengerId: string, opponentId: string) => {
     try {
@@ -336,11 +342,9 @@ export default function GameScreen() {
       if (wasBackstageDuel) {
         setPendingBackstageCard(null);
         setShowBackstageModal(false);
-        // DUEL must persist into the next round (backstage flow continues via game flow).
-      } else {
-        // DUEL triggered by board landing: advance so the game doesn't get stuck.
-        advanceToNextTurnWithBackstage();
       }
+      // Advance turn after duel is applied (local nextTurn no longer decrements freeze counters).
+      advanceToNextTurnWithBackstage();
     } catch (error) {
       const message = error instanceof Error ? error.message : 'No se pudo aplicar DUEL';
       const wasBackstageDuel =
@@ -399,7 +403,11 @@ export default function GameScreen() {
     activateCombo,
     onBackstageReady: () => {
       setBackstageBusy(false);
-      setShowBackstageModal(true);
+      setTimeout(() => {
+        if (useGameStore.getState().pendingBackstageCard) {
+          setShowBackstageModal(true);
+        }
+      }, 350);
     },
     showSuccess,
     showError,
@@ -520,6 +528,7 @@ export default function GameScreen() {
       playMode === 'digital' &&
       pendingBackstageCard &&
       !showBackstageModal &&
+      !backstageBusy &&
       !backstageTargetType &&
       !landingEvent &&
       !comboFlowState.isActive &&
@@ -533,13 +542,13 @@ export default function GameScreen() {
       !showGameEndModal
     ) {
       // Prioridad: backstage antes que B-SIDE; B-SIDE se muestra al cerrar backstage.
-      setBackstageBusy(false);
       setShowBackstageModal(true);
     }
   }, [
     playMode,
     pendingBackstageCard,
     showBackstageModal,
+    backstageBusy,
     backstageTargetType,
     landingEvent,
     comboFlowState.isActive,
@@ -803,17 +812,10 @@ export default function GameScreen() {
           if (pending && pending.cardType === cardType) {
             setPendingBackstageCard(null);
             setShowBackstageModal(false);
-            // Cards with round-lasting effects must persist; local advanceToNextTurn()
-            // would double-decrement server-synced freeze counters.
-            const ROUND_LASTING_CARDS: ReactionCardType[] = [
-              'STOP_BLAST',
-              'MUTE',
-              'ARTIST_HOLD',
-              'RECORD_DEAL',
-            ];
-            if (!ROUND_LASTING_CARDS.includes(cardType)) {
-              advanceToNextTurn();
-            }
+            // Backstage card resolved: advance turn. Freeze/stop-blast/duel counters
+            // are canonical in backend and synced via hydrateActiveEffects (nextTurn
+            // no longer decrements them locally).
+            advanceToNextTurn();
           }
         }
 
@@ -953,6 +955,9 @@ export default function GameScreen() {
     // Hide backstage first to avoid two RN Modals open at once (freeze), then run action.
     setShowBackstageModal(false);
     try {
+      // Let iOS modal dismiss animation finish before opening another modal
+      // (selection-first cards like FEATURING open the next modal immediately).
+      await new Promise((resolve) => setTimeout(resolve, 350));
       await handleReactionCard(pendingBackstageCard.cardType, localPlayerId);
       // If pending was cleared by the handler, keep backstage hidden.
       // If still pending (selection-first flow), selection modal is now in control.
@@ -1078,6 +1083,7 @@ export default function GameScreen() {
         <GameEndModal
           visible={true}
           players={players as any}
+          awards={awards}
           gameTimeElapsed={1200 - timeLeft}
           totalRounds={round}
           onNewGame={handleNewGame}
@@ -1216,6 +1222,7 @@ export default function GameScreen() {
                   if (useGameStore.getState().pendingBackstageCard?.cardType === 'ALLIANCE') {
                     setPendingBackstageCard(null);
                     setShowBackstageModal(false);
+                    advanceToNextTurn();
                   }
                 } catch (error) {
                   const message = error instanceof Error ? error.message : 'No se pudo crear la alianza';
@@ -1287,6 +1294,7 @@ export default function GameScreen() {
       <GameEndModal
         visible={showGameEndModal}
         players={players as any}
+        awards={awards}
         gameTimeElapsed={1200 - timeLeft}
         totalRounds={round}
         onNewGame={handleNewGame}
@@ -1358,7 +1366,7 @@ export default function GameScreen() {
       />
 
       <BackstageModal
-        visible={showBackstageModal && pendingBackstageCard !== null}
+        visible={showBackstageModal && pendingBackstageCard !== null && !landingEvent}
         card={pendingBackstageCard}
         cityName={pendingBackstageCityName}
         playMode={playMode}

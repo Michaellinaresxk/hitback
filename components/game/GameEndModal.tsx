@@ -19,14 +19,53 @@ const { width, height } = Dimensions.get('window');
 const comparePlayersByTourResult = (left: Player, right: Player) =>
   right.score - left.score || right.boardPosition - left.boardPosition;
 
+interface GameAward {
+  playerId: string;
+  awardId: string;
+}
+
 interface GameEndModalProps {
   visible: boolean;
   players: Player[];
+  awards?: GameAward[];
   gameTimeElapsed: number;
   totalRounds: number;
   onNewGame: () => void;
   onBackToMenu: () => void;
 }
+
+const AWARD_EMOJI: Record<string, string> = {
+  HALL_OF_FAME: '🌟',
+  HOT_STREAK_LEGEND: '🔥',
+  TOO_MUCH_ROCK_N_ROLL: '🥃',
+  REVIVAL: '🪩',
+  HEADLINER: '🎤',
+  DIAMOND_RECORD: '💿',
+  SHADY_PRODUCER: '🦹',
+  SUED: '⚖️',
+  HIGH_ROLLER: '🎲',
+  BANKRUPT: '💸',
+  DUEL_GLADIATOR: '⚔️',
+  KING_OF_SILENCE: '❄️',
+  CENSORED: '🥶',
+  PLAYBACK_EXPOSED: '🎙️',
+  B_SIDE_HERO: '🔄',
+  SERIAL_COLLABORATOR: '🤝',
+  TRIBUTE_BAND: '🎭',
+  ETERNAL_OPENER: '🎻',
+  ONE_HIT_WONDER: '📻',
+  EXPLOITED_BY_MANAGER: '🤵',
+  HATED_BY_CRITICS: '💔',
+  BANNED_ARTIST: '🚫',
+  FESTIVAL_SOUL: '🎪',
+  CHARITY_SOUL: '🎸',
+  SOLD_OUT: '🎟️',
+  CONTRACT_CANCELLED: '📉',
+  BAR_GIGS: '🍺',
+  FRONT_ROW_FAN: '🪑',
+  METRO_MUSICIAN: '🚇',
+};
+const FALLBACK_AWARD_ID = 'METRO_MUSICIAN';
 
 interface GameStats {
   winner: Player;
@@ -41,6 +80,7 @@ interface GameStats {
 export default function GameEndModal({
   visible,
   players,
+  awards = [],
   gameTimeElapsed,
   totalRounds,
   onNewGame,
@@ -338,6 +378,36 @@ export default function GameEndModal({
           </View>
         </View>
       </View>
+
+      {awards.length > 0 && (
+        <View style={styles.awardsSection}>
+          <Text style={styles.sectionTitle}>{t('awards.sectionTitle')}</Text>
+          {[...players]
+            .sort(comparePlayersByTourResult)
+            .map((player) => {
+              const award = awards.find((a) => a.playerId === player.id);
+              const rawId = award?.awardId || FALLBACK_AWARD_ID;
+              const safeId = AWARD_EMOJI[rawId] ? rawId : FALLBACK_AWARD_ID;
+              const emoji = AWARD_EMOJI[safeId];
+              const title = t(`awards.${safeId}.title`, {
+                defaultValue: t('awards.METRO_MUSICIAN.title'),
+              });
+              const quote = t(`awards.${safeId}.quote`, {
+                defaultValue: t('awards.METRO_MUSICIAN.quote'),
+              });
+              return (
+                <View key={player.id} style={styles.awardCard}>
+                  <Text style={styles.awardEmoji}>{emoji}</Text>
+                  <View style={styles.awardInfo}>
+                    <Text style={styles.awardPlayerName}>{player.name}</Text>
+                    <Text style={styles.awardTitle}>{title}</Text>
+                    <Text style={styles.awardQuote}>{`"${quote}"`}</Text>
+                  </View>
+                </View>
+              );
+            })}
+        </View>
+      )}
     </ScrollView>
   );
 
@@ -803,6 +873,43 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#94A3B8',
     fontWeight: '500',
+  },
+  awardsSection: {
+    marginBottom: 32,
+  },
+  awardCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(245, 158, 11, 0.2)',
+  },
+  awardEmoji: {
+    fontSize: 32,
+    marginRight: 14,
+  },
+  awardInfo: {
+    flex: 1,
+  },
+  awardPlayerName: {
+    fontSize: 12,
+    color: '#94A3B8',
+    fontWeight: '600',
+    marginBottom: 2,
+  },
+  awardTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#F8FAFC',
+    marginBottom: 2,
+  },
+  awardQuote: {
+    fontSize: 12,
+    color: '#F59E0B',
+    fontStyle: 'italic',
   },
 
   // Achievements View

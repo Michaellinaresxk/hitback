@@ -75,6 +75,11 @@ export interface SessionActiveEffect {
   status: 'active' | 'consumed' | 'expired';
 }
 
+export interface GameAward {
+  playerId: string;
+  awardId: string;
+}
+
 export interface GameSession {
   id: string;
   status: 'created' | 'playing' | 'paused' | 'finished';
@@ -93,6 +98,7 @@ export interface GameSession {
   backstageCard?: BackstageCard | null;
   doublePlatinumActive?: boolean;
   powerCardState?: any;
+  awards?: GameAward[];
   timer?: {
     durationMs: number;
     remainingMs: number;
