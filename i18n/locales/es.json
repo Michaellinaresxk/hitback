@@ -923,5 +923,53 @@
       "title": "Músico del Metro",
       "quote": "Nunca fuiste famoso, pero nunca dejaste de tocar."
     }
+  },
+  "appTabs": {
+    "home": "Inicio",
+    "setup": "Configurar",
+    "game": "Juego",
+    "settings": "Ajustes",
+    "help": "Ayuda"
+  },
+  "scanner": {
+    "title": "Escanear Carta QR",
+    "requestingPermission": "Solicitando permisos de cámara...",
+    "cameraRequired": "Cámara Requerida",
+    "cameraPermissionText": "Necesitamos acceso a tu cámara para escanear las cartas QR",
+    "allowCamera": "Permitir Cámara",
+    "cancel": "Cancelar",
+    "invalidQrTitle": "QR Inválido",
+    "invalidQrMessage": "Este QR no pertenece al juego HITBACK",
+    "processing": "Procesando...",
+    "startingCamera": "Iniciando cámara...",
+    "scanPrompt": "Apunta la cámara al código QR",
+    "instruction": "Busca el código QR en tu carta HITBACK"
+  },
+  "audioPlayer": {
+    "noAudio": "No hay URL de audio",
+    "error": "Error reproduciendo audio",
+    "seconds": "seg"
+  },
+  "gameScreen": {
+    "backendDisconnectedTitle": "Backend Desconectado",
+    "backendDisconnectedMessage": "El servidor no está disponible.",
+    "initErrorTitle": "Error",
+    "initErrorMessage": "No se pudo inicializar el juego",
+    "newRoundTitle": "Nueva Ronda",
+    "newRoundMessage": "Ronda {{number}} - {{type}}",
+    "discardBackstageError": "No se pudo descartar la carta backstage. Intenta de nuevo.",
+    "savedSessionDeleteError": "No se pudo borrar de forma segura la sesión guardada.",
+    "playerNotFound": "Jugador no encontrado",
+    "cardNotFound": "Carta no encontrada en el inventario",
+    "cardAlreadyUsed": "Esta carta ya fue usada",
+    "boostAlreadyActive": "Ya tienes un boost activo",
+    "cardActivated": "Carta activada",
+    "festivalToast": "{{player}} usó {{card}}. Todos los jugadores ganan +1 pt.",
+    "boostToast": "{{player}} activó {{card}}. Su próxima respuesta correcta vale x2 puntos.",
+    "cardActivateError": "No se pudo activar la carta",
+    "powerCardUseError": "No se pudo usar la carta",
+    "doublePlatinumError": "No se pudo activar Double Platinum en el servidor",
+    "listen": "Escucha...",
+    "reopenQuestion": "Ver pregunta"
   }
 }

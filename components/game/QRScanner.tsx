@@ -10,6 +10,7 @@ import {
   Modal,
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useTranslation } from 'react-i18next';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 
 const { width, height } = Dimensions.get('window');
@@ -25,9 +26,11 @@ export default function QRScanner({
   onScanSuccess,
   onClose,
   isVisible,
-  title = 'Escanear Carta QR',
+  title,
 }: RealQRScannerProps) {
+  const { t } = useTranslation();
   const [permission, requestPermission] = useCameraPermissions();
+  const resolvedTitle = title ?? t('scanner.title');
   const [scanned, setScanned] = useState(false);
   const [flashEnabled, setFlashEnabled] = useState(false);
   // ✅ CRITICAL: Estado para controlar si la cámara debe estar activa
@@ -103,7 +106,7 @@ export default function QRScanner({
         }, 100);
       } else {
         console.log('❌ Invalid QR code format');
-        Alert.alert('QR Inválido', 'Este QR no pertenece al juego HITBACK', [
+        Alert.alert(t('scanner.invalidQrTitle'), t('scanner.invalidQrMessage'), [
           {
             text: 'OK',
             onPress: () => {
@@ -117,7 +120,7 @@ export default function QRScanner({
         ]);
       }
     },
-    [scanned, cameraActive, onScanSuccess],
+    [scanned, cameraActive, onScanSuccess, t],
   );
 
   const handleClose = useCallback(() => {
@@ -151,7 +154,7 @@ export default function QRScanner({
         onRequestClose={handleClose}
       >
         <View style={styles.container}>
-          <Text style={styles.message}>Solicitando permisos de cámara...</Text>
+          <Text style={styles.message}>{t('scanner.requestingPermission')}</Text>
         </View>
       </Modal>
     );
@@ -169,18 +172,18 @@ export default function QRScanner({
         <View style={styles.container}>
           <View style={styles.permissionContainer}>
             <IconSymbol name='camera' size={48} color='#4ECDC4' />
-            <Text style={styles.permissionTitle}>Cámara Requerida</Text>
+            <Text style={styles.permissionTitle}>{t('scanner.cameraRequired')}</Text>
             <Text style={styles.permissionText}>
-              Necesitamos acceso a tu cámara para escanear las cartas QR
+              {t('scanner.cameraPermissionText')}
             </Text>
             <TouchableOpacity
               style={styles.permissionButton}
               onPress={requestPermission}
             >
-              <Text style={styles.permissionButtonText}>Permitir Cámara</Text>
+              <Text style={styles.permissionButtonText}>{t('scanner.allowCamera')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
-              <Text style={styles.closeButtonText}>Cancelar</Text>
+              <Text style={styles.closeButtonText}>{t('scanner.cancel')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -203,7 +206,7 @@ export default function QRScanner({
           <TouchableOpacity onPress={handleClose} style={styles.headerButton}>
             <IconSymbol name='xmark' size={24} color='#FFFFFF' />
           </TouchableOpacity>
-          <Text style={styles.title}>{title}</Text>
+          <Text style={styles.title}>{resolvedTitle}</Text>
           <TouchableOpacity
             style={styles.headerButton}
             onPress={() => setFlashEnabled(!flashEnabled)}
@@ -231,7 +234,7 @@ export default function QRScanner({
           ) : (
             <View style={[styles.camera, styles.cameraPlaceholder]}>
               <Text style={styles.cameraPlaceholderText}>
-                {scanned ? 'Procesando...' : 'Iniciando cámara...'}
+                {scanned ? t('scanner.processing') : t('scanner.startingCamera')}
               </Text>
             </View>
           )}
@@ -246,7 +249,7 @@ export default function QRScanner({
             </View>
 
             <Text style={styles.scanText}>
-              {scanned ? 'Procesando...' : 'Apunta la cámara al código QR'}
+              {scanned ? t('scanner.processing') : t('scanner.scanPrompt')}
             </Text>
           </View>
         </View>
@@ -254,7 +257,7 @@ export default function QRScanner({
         {/* Instructions */}
         <View style={styles.instructions}>
           <Text style={styles.instructionText}>
-            Busca el código QR en tu carta HITBACK
+            {t('scanner.instruction')}
           </Text>
           {scanned && (
             <TouchableOpacity

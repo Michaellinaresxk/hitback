@@ -923,5 +923,53 @@
       "title": "Muzyk z Metra",
       "quote": "Nigdy nie byłeś sławny, ale nigdy nie przestałeś grać."
     }
+  },
+  "appTabs": {
+    "home": "Start",
+    "setup": "Ustawienia gry",
+    "game": "Gra",
+    "settings": "Ustawienia",
+    "help": "Pomoc"
+  },
+  "scanner": {
+    "title": "Skanuj kartę QR",
+    "requestingPermission": "Prośba o dostęp do kamery...",
+    "cameraRequired": "Wymagana kamera",
+    "cameraPermissionText": "Potrzebujemy dostępu do kamery, aby skanować karty QR HITBACK",
+    "allowCamera": "Zezwól na kamerę",
+    "cancel": "Anuluj",
+    "invalidQrTitle": "Nieprawidłowy QR",
+    "invalidQrMessage": "Ten kod QR nie należy do gry HITBACK",
+    "processing": "Przetwarzanie...",
+    "startingCamera": "Uruchamianie kamery...",
+    "scanPrompt": "Skieruj kamerę na kod QR",
+    "instruction": "Znajdź kod QR na swojej karcie HITBACK"
+  },
+  "audioPlayer": {
+    "noAudio": "Brak adresu URL audio",
+    "error": "Błąd odtwarzania audio",
+    "seconds": "s"
+  },
+  "gameScreen": {
+    "backendDisconnectedTitle": "Backend odłączony",
+    "backendDisconnectedMessage": "Serwer jest niedostępny.",
+    "initErrorTitle": "Błąd",
+    "initErrorMessage": "Nie udało się zainicjalizować gry",
+    "newRoundTitle": "Nowa runda",
+    "newRoundMessage": "Runda {{number}} - {{type}}",
+    "discardBackstageError": "Nie udało się odrzucić karty backstage. Spróbuj ponownie.",
+    "savedSessionDeleteError": "Nie udało się bezpiecznie usunąć zapisanej sesji.",
+    "playerNotFound": "Nie znaleziono gracza",
+    "cardNotFound": "Nie znaleziono karty w ekwipunku",
+    "cardAlreadyUsed": "Ta karta została już użyta",
+    "boostAlreadyActive": "Masz już aktywny boost",
+    "cardActivated": "Karta aktywowana",
+    "festivalToast": "{{player}} użył(a) {{card}}. Wszyscy gracze zyskują +1 pkt.",
+    "boostToast": "{{player}} aktywował(a) {{card}}. Następna poprawna odpowiedź jest warta x2 punkty.",
+    "cardActivateError": "Nie udało się aktywować karty",
+    "powerCardUseError": "Nie udało się użyć karty",
+    "doublePlatinumError": "Nie udało się aktywować Double Platinum na serwerze",
+    "listen": "Słuchaj...",
+    "reopenQuestion": "Pokaż pytanie"
   }
 }
