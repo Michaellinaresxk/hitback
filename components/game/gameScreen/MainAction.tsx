@@ -20,6 +20,7 @@ interface MainActionProps {
   onStartBetting: () => void;
   onSkipBetting: () => void;
   showBettingButton: boolean;
+  onReopenQuestion?: () => void;
 }
 
 export const MainAction: React.FC<MainActionProps> = React.memo(
@@ -34,6 +35,7 @@ export const MainAction: React.FC<MainActionProps> = React.memo(
     onStartBetting,
     onSkipBetting,
     showBettingButton,
+    onReopenQuestion,
   }) => {
     const { t } = useTranslation();
     // ✅ NO console.log here - it was causing the freeze!
@@ -138,6 +140,18 @@ export const MainAction: React.FC<MainActionProps> = React.memo(
           <Text style={styles.answerSubtext}>
             {t('game.flow.select_correct_player')}
           </Text>
+          {onReopenQuestion && (
+            <TouchableOpacity
+              style={styles.reopenButton}
+              onPress={onReopenQuestion}
+              activeOpacity={0.8}
+            >
+              <IconSymbol name='questionmark.circle' size={20} color='#FFFFFF' />
+              <Text style={styles.reopenButtonText}>
+                {t('gameScreen.reopenQuestion')}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       );
     }
@@ -353,6 +367,21 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: 'rgba(139, 92, 246, 0.8)',
     fontWeight: '600',
+  },
+  reopenButton: {
+    marginTop: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#8B5CF6',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+  },
+  reopenButtonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '700',
   },
   defaultContainer: {
     marginHorizontal: 24,

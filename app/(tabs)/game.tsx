@@ -500,15 +500,18 @@ export default function GameScreen() {
       await soundEffects.initialize();
       const isConnected = await testConnection();
       if (!isConnected) {
-        showWarning('Backend Desconectado', 'El servidor no está disponible.');
+        showWarning(
+          t('gameScreen.backendDisconnectedTitle'),
+          t('gameScreen.backendDisconnectedMessage'),
+        );
       }
       setGameStarted(true);
       console.log('✅ Game initialized');
     } catch (error) {
       console.error('❌ Error initializing game:', error);
-      showError('Error', 'No se pudo inicializar el juego');
+      showError(t('gameScreen.initErrorTitle'), t('gameScreen.initErrorMessage'));
     }
-  }, [soundEffects, testConnection, showWarning, showError]);
+  }, [soundEffects, testConnection, showWarning, showError, t]);
 
   // ── Effects ────────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -574,7 +577,7 @@ export default function GameScreen() {
           await gameSessionService.discardBackstageCard(pending.playerId);
         } catch (error) {
           console.error('❌ Failed to discard pending backstage before next round:', error);
-          showError('Error', 'No se pudo descartar la carta backstage. Intenta de nuevo.');
+          showError(t('gameScreen.initErrorTitle'), t('gameScreen.discardBackstageError'));
           return;
         }
         // Only clear local backstage state after backend confirmed discard.
@@ -585,24 +588,24 @@ export default function GameScreen() {
       const success = await nextRound();
       if (success && flowState.currentRound) {
         showInfo(
-          'Nueva Ronda',
-          `Ronda ${flowState.currentRound.number} - ${flowState.currentRound.question.type.toUpperCase()}`,
+          t('gameScreen.newRoundTitle'),
+          t('gameScreen.newRoundMessage', {
+            number: flowState.currentRound.number,
+            type: String(flowState.currentRound.question.type).toUpperCase(),
+          }),
         );
       }
     } finally {
       isNextRoundBusyRef.current = false;
     }
-  }, [nextRound, flowState.currentRound, showInfo, showError, setPendingBackstageCard]);
+  }, [nextRound, flowState.currentRound, showInfo, showError, setPendingBackstageCard, t]);
 
   const handleNewGame = useCallback(async () => {
     try {
       await gameSessionService.clearCurrentSession();
     } catch (error) {
       console.error('Could not clear the saved session:', error);
-      showError(
-        'Error',
-        'No se pudo borrar de forma segura la sesión guardada.',
-      );
+      showError(t('gameScreen.initErrorTitle'), t('gameScreen.savedSessionDeleteError'));
       return;
     }
 
@@ -612,17 +615,14 @@ export default function GameScreen() {
     gameInitializedRef.current = false; // Reset ref for new game
     soundEffects.dispose();
     createNewGame();
-  }, [setShowGameEndModal, setGameActive, createNewGame, showError]);
+  }, [setShowGameEndModal, setGameActive, createNewGame, showError, t]);
 
   const handleBackToMenu = useCallback(async () => {
     try {
       await gameSessionService.clearCurrentSession();
     } catch (error) {
       console.error('Could not clear the saved session:', error);
-      showError(
-        'Error',
-        'No se pudo borrar de forma segura la sesión guardada.',
-      );
+      showError(t('gameScreen.initErrorTitle'), t('gameScreen.savedSessionDeleteError'));
       return;
     }
 
@@ -630,13 +630,13 @@ export default function GameScreen() {
     setGameActive(false);
     setGameStarted(false);
     createNewGame();
-  }, [setShowGameEndModal, setGameActive, createNewGame, showError]);
+  }, [setShowGameEndModal, setGameActive, createNewGame, showError, t]);
 
   const handleScoreboardUsePowerCard = useCallback(
     async (playerId: string, cardId: string) => {
       const player = players.find((p) => p.id === playerId);
       if (!player) {
-        showError('Error', 'Jugador no encontrado');
+        showError(t('gameScreen.initErrorTitle'), t('gameScreen.playerNotFound'));
         return;
       }
 
@@ -645,15 +645,15 @@ export default function GameScreen() {
         (pc: any) => pc.id === cardId,
       );
       if (!powerCard) {
-        showError('Error', 'Carta no encontrada en el inventario');
+        showError(t('gameScreen.initErrorTitle'), t('gameScreen.cardNotFound'));
         return;
       }
       if (powerCard.currentUses >= powerCard.usageLimit) {
-        showError('Error', 'Esta carta ya fue usada');
+        showError(t('gameScreen.initErrorTitle'), t('gameScreen.cardAlreadyUsed'));
         return;
       }
       if (storePlayer.boostActive) {
-        showError('Error', 'Ya tienes un boost activo');
+        showError(t('gameScreen.initErrorTitle'), t('gameScreen.boostAlreadyActive'));
         return;
       }
 
@@ -677,19 +677,22 @@ export default function GameScreen() {
           const cardTypeLower = ((powerCard as any).type || '').toLowerCase();
           const toastMessage =
             cardTypeLower === 'festival'
-              ? `${player.name} usó ${powerCard.name}. Todos los jugadores ganan +1 pt.`
-              : `${player.name} activó ${powerCard.name}. Su próxima respuesta correcta vale x2 puntos.`;
-          showSuccess('Carta activada', toastMessage);
+              ? t('gameScreen.festivalToast', { player: player.name, card: powerCard.name })
+              : t('gameScreen.boostToast', { player: player.name, card: powerCard.name });
+          showSuccess(t('gameScreen.cardActivated'), toastMessage);
           console.log(`✅ PowerCard used: ${powerCard.name}`);
         } else {
-          showError('Error', result.message || 'No se pudo activar la carta');
+          showError(t('gameScreen.initErrorTitle'), result.message || t('gameScreen.cardActivateError'));
         }
       } catch (error: any) {
         console.error('❌ Error using power card:', error);
-        showError('Error', error.message || 'No se pudo usar la carta');
+        showError(
+          t('gameScreen.initErrorTitle'),
+          error.message || t('gameScreen.powerCardUseError'),
+        );
       }
     },
-    [players, playerIdMap, showSuccess, showError],
+    [players, playerIdMap, showSuccess, showError, t],
   );
 
   const handleTourLandingContinue = useCallback(
@@ -720,10 +723,10 @@ export default function GameScreen() {
             advanceToNextTurnWithBackstage();
           } catch (error) {
             showError(
-              'Error',
+              t('gameScreen.initErrorTitle'),
               error instanceof Error
                 ? error.message
-                : 'No se pudo activar Double Platinum en el servidor',
+                : t('gameScreen.doublePlatinumError'),
             );
           }
           break;
@@ -739,6 +742,7 @@ export default function GameScreen() {
       openDuelModal,
       showError,
       players.length,
+      t,
     ],
   );
 
@@ -1112,7 +1116,7 @@ export default function GameScreen() {
           flowState.currentRound && (
             <AudioPlayer
               previewUrl={flowState.audioUrl}
-              trackTitle='Escucha...'
+              trackTitle={t('gameScreen.listen')}
               artist={`${flowState.currentRound.question.type.toUpperCase()}`}
               duration={REPRODUCTION_TIME_LIMIT}
               autoPlay={true}
@@ -1133,6 +1137,7 @@ export default function GameScreen() {
           onStartBetting={handleStartBettingSafe}
           onSkipBetting={handleSkipBetting}
           showBettingButton={bettingButtonVisible}
+          onReopenQuestion={() => setShowPointsModal(true)}
         />
 
         <PlayerScoreboard

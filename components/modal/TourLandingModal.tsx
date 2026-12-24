@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Modal,
   View,
@@ -7,9 +7,11 @@ import {
   StyleSheet,
   ScrollView,
 } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { useTranslation } from 'react-i18next';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
+  FadeIn,
   FadeInDown,
   FadeInUp,
   useReducedMotion,
@@ -18,12 +20,16 @@ import { BoardTile, MechanicTrigger, TileType } from '@/types/worldTour.types';
 import { useGameStore } from '@/store/gameStore';
 import { isBackstagePosition } from '@/utils/worldtourUtils';
 import { TILE_MECHANICS } from '@/constants/worldTour';
+import TravelTransitionScene from '@/components/modal/tour/TravelTransitionScene';
+import VenueArrivalReveal from '@/components/modal/tour/VenueArrivalReveal';
 
 export interface TourLandingEvent {
   tile: BoardTile;
   playerId: string;
   playerName: string;
   isActTransition: boolean;
+  fromCityId?: string;
+  fromEmoji?: string;
   newActId?: string;
 }
 
@@ -35,9 +41,7 @@ interface TourLandingModalProps {
   onContinue: (mechanicTrigger: MechanicTrigger | null) => void;
 }
 
-// ═══════════════════════════════════════════════════════════════════════════
-// TILE TYPE CONFIG
-// ═══════════════════════════════════════════════════════════════════════════
+type ArrivalPhase = 'travel' | 'arrival' | 'ready';
 
 const TILE_COLORS: Record<
   TileType,
@@ -65,10 +69,6 @@ const TILE_COLORS: Record<
   },
 };
 
-// ═══════════════════════════════════════════════════════════════════════════
-// COMPONENT
-// ═══════════════════════════════════════════════════════════════════════════
-
 export default function TourLandingModal({
   visible,
   event,
@@ -79,6 +79,17 @@ export default function TourLandingModal({
   const reduceMotion = useReducedMotion();
   const playMode = useGameStore((s) => s.playMode);
   const backstageInterval = useGameStore((s) => s.backstageInterval);
+  const [phase, setPhase] = useState<ArrivalPhase>('travel');
+
+  const sequenceKey = event ? `${event.playerId}-${event.tile.cityId}-${event.tile.position}` : 'none';
+
+  useEffect(() => {
+    if (!visible || !event) {
+      setPhase('travel');
+      return;
+    }
+    setPhase('travel');
+  }, [visible, sequenceKey]);
 
   if (!event) return null;
 
@@ -87,6 +98,9 @@ export default function TourLandingModal({
 
   const cityName = t(`tour.cities.${cityId}.city`, { defaultValue: cityId });
   const country = t(`tour.cities.${cityId}.country`, { defaultValue: '' });
+  const fromCityName = event.fromCityId
+    ? t(`tour.cities.${event.fromCityId}.city`, { defaultValue: event.fromCityId })
+    : undefined;
   const venueName = t(`tour.cities.${cityId}.venue`, { defaultValue: cityId });
   const story = t(`tour.cities.${cityId}.story`, { defaultValue: '' });
   const realFact = t(`tour.cities.${cityId}.realFact`, { defaultValue: '' });
@@ -100,134 +114,212 @@ export default function TourLandingModal({
   const mechanicTrigger = hideMechanic ? null : TILE_MECHANICS[tileType];
   const colors = mechanicTrigger ? TILE_COLORS[tileType] : TILE_COLORS.concert;
 
+  const haptic = async (style: Haptics.ImpactFeedbackStyle = Haptics.ImpactFeedbackStyle.Light) => {
+    try { await Haptics.impactAsync(style); } catch {}
+  };
+
   const handleContinue = () => {
+    void haptic(Haptics.ImpactFeedbackStyle.Medium);
     onContinue(mechanicTrigger);
   };
+
+  const handleSkip = () => {
+    void haptic();
+    setPhase('ready');
+  };
+
+  const handleNextFromTravel = () => {
+    void haptic();
+    setPhase('arrival');
+  };
+
+  const handleNextFromArrival = () => {
+    void haptic();
+    setPhase('ready');
+  };
+
+  const steps: Array<{ key: ArrivalPhase; label: string }> = [
+    { key: 'travel', label: t('tour.ui.stepTravel') },
+    { key: 'arrival', label: t('tour.ui.stepArrival') },
+    { key: 'ready', label: t('tour.ui.stepCity') },
+  ];
+  const activeStepIndex = steps.findIndex((s) => s.key === phase);
 
   return (
     <Modal
       visible={visible}
       transparent
       animationType='none'
-      onRequestClose={handleContinue}
+      onRequestClose={phase === 'ready' ? handleContinue : handleSkip}
     >
       <View style={styles.overlay}>
-        <Animated.View
-          key={`${cityId}-${position}`}
-          entering={reduceMotion ? undefined : FadeInDown.duration(420)}
-          style={styles.card}
-        >
-          <ScrollView
-            style={styles.scrollArea}
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-          >
-            {/* Act Transition Banner */}
-            {isActTransition && newActId && (
-              <View style={styles.actBanner}>
-                <Text style={styles.actBannerText}>
-                  {t('tour.ui.actTransition')}
-                </Text>
-                <Text style={styles.actBannerName}>
-                  {t(`tour.acts.${newActId}.name`)}
-                </Text>
-                <Text style={styles.actBannerSub}>
-                  {t(`tour.acts.${newActId}.subtitle`)}
-                </Text>
-              </View>
-            )}
-
-            {/* City Header */}
-            <LinearGradient
-              colors={['#312E81', '#6D28D9', '#BE185D']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.destinationHero}
-            >
-              <Animated.View
-                entering={reduceMotion ? undefined : FadeInUp.delay(80).duration(360)}
-                style={styles.heroContent}
-              >
-                <Text style={styles.position}>{position}/21</Text>
-                <Text style={styles.cityEmoji}>{emoji}</Text>
-                <Text style={styles.arrivalTitle}>
-                  {t('tour.ui.landingTitle', { city: cityName })}
-                </Text>
-                {isBackstage && (
-                  <View style={styles.backstageTagWrap}>
-                    <Text style={styles.backstageTag}>🎟️ {t('backstage.title')}</Text>
-                    <Text style={styles.backstageTagSub}>{t('backstage.tourScenario')}</Text>
+        <View style={styles.stepper}>
+          {steps.map((step, index) => {
+            const active = index === activeStepIndex;
+            const done = index < activeStepIndex;
+            return (
+              <React.Fragment key={step.key}>
+                <View style={styles.stepItem}>
+                  <View
+                    style={[
+                      styles.stepDot,
+                      active && styles.stepDotActive,
+                      done && styles.stepDotDone,
+                    ]}
+                  >
+                    <Text style={[styles.stepDotText, (active || done) && styles.stepDotTextActive]}>
+                      {done ? '✓' : index + 1}
+                    </Text>
                   </View>
+                  <Text style={[styles.stepLabel, active && styles.stepLabelActive]}>{step.label}</Text>
+                </View>
+                {index < steps.length - 1 && (
+                  <View style={[styles.stepLine, done && styles.stepLineDone]} />
                 )}
-                <Text style={styles.countryName}>{country}</Text>
-                <Text style={styles.venueName}>
-                  {t('tour.ui.landingVenue', { venue: venueName })}
-                </Text>
-              </Animated.View>
-            </LinearGradient>
-
-            {/* Tile Type Badge */}
-            <View
-              style={[
-                styles.tileTypeBadge,
-                { backgroundColor: colors.bg, borderColor: colors.border },
-              ]}
+              </React.Fragment>
+            );
+          })}
+        </View>
+        {phase === 'travel' ? (
+          <Animated.View
+            key={`${sequenceKey}-travel`}
+            entering={reduceMotion ? undefined : FadeIn.duration(220)}
+            style={styles.sceneCard}
+          >
+            <TravelTransitionScene
+              playerName={playerName}
+              fromCityName={fromCityName}
+              fromEmoji={event.fromEmoji}
+              cityName={cityName}
+              country={country}
+              venueName={venueName}
+              emoji={emoji}
+              position={position}
+              reduceMotion={!!reduceMotion}
+              onNext={handleNextFromTravel}
+              onSkip={handleSkip}
+            />
+          </Animated.View>
+        ) : phase === 'arrival' ? (
+          <Animated.View
+            key={`${sequenceKey}-arrival`}
+            entering={reduceMotion ? undefined : FadeIn.duration(220)}
+            style={styles.sceneCard}
+          >
+            <VenueArrivalReveal
+              cityName={cityName}
+              country={country}
+              venueName={venueName}
+              emoji={emoji}
+              position={position}
+              reduceMotion={!!reduceMotion}
+            />
+            <View style={styles.arrivalActions}>
+              <TouchableOpacity style={styles.primaryActionFull} onPress={handleNextFromArrival} activeOpacity={0.85}>
+                <Text style={styles.primaryActionText}>{t('tour.ui.showCity')}</Text>
+              </TouchableOpacity>
+            </View>
+          </Animated.View>
+        ) : (
+          <Animated.View
+            key={`${sequenceKey}-ready`}
+            entering={reduceMotion ? undefined : FadeInDown.duration(420)}
+            style={styles.card}
+          >
+            <ScrollView
+              style={styles.scrollArea}
+              contentContainerStyle={styles.scrollContent}
+              showsVerticalScrollIndicator={false}
             >
-              <Text style={[styles.tileTypeText, { color: colors.text }]}>
-                {tileTypeName}
-              </Text>
-            </View>
+              {isActTransition && newActId && (
+                <View style={styles.actBanner}>
+                  <Text style={styles.actBannerText}>{t('tour.ui.actTransition')}</Text>
+                  <Text style={styles.actBannerName}>{t(`tour.acts.${newActId}.name`)}</Text>
+                  <Text style={styles.actBannerSub}>{t(`tour.acts.${newActId}.subtitle`)}</Text>
+                </View>
+              )}
 
-            {/* Player indicator */}
-            <Text style={styles.playerLabel}>
-              {t('tour.ui.playerArrival', { player: playerName })}
-            </Text>
+              <LinearGradient
+                colors={['#312E81', '#6D28D9', '#BE185D']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.destinationHero}
+              >
+                <Animated.View
+                  entering={reduceMotion ? undefined : FadeInUp.delay(80).duration(360)}
+                  style={styles.heroContent}
+                >
+                  <Text style={styles.position}>{position}/21</Text>
+                  <Text style={styles.cityEmoji}>{emoji}</Text>
+                  <Text style={styles.arrivalTitle}>
+                    {t('tour.ui.landingTitle', { city: cityName })}
+                  </Text>
+                  {isBackstage && (
+                    <View style={styles.backstageTagWrap}>
+                      <Text style={styles.backstageTag}>🎟️ {t('backstage.title')}</Text>
+                      <Text style={styles.backstageTagSub}>{t('backstage.tourScenario')}</Text>
+                    </View>
+                  )}
+                  <Text style={styles.countryName}>{country}</Text>
+                  <Text style={styles.venueName}>
+                    {t('tour.ui.landingVenue', { venue: venueName })}
+                  </Text>
+                </Animated.View>
+              </LinearGradient>
 
-            {/* Story */}
-            <View style={styles.storyContainer}>
-              <Text style={styles.storyText}>{story}</Text>
-            </View>
-
-            {/* Real Fact */}
-            <View style={styles.factContainer}>
-              <Text style={styles.factLabel}>{t('tour.ui.factLabel')}</Text>
-              <Text style={styles.factText}>{realFact}</Text>
-            </View>
-
-            {/* Mechanic Preview */}
-            {mechanicTrigger && (
               <View
                 style={[
-                  styles.mechanicPreview,
+                  styles.tileTypeBadge,
                   { backgroundColor: colors.bg, borderColor: colors.border },
                 ]}
               >
-                <Text style={[styles.mechanicText, { color: colors.text }]}>
-                  {tileTypeDesc}
+                <Text style={[styles.tileTypeText, { color: colors.text }]}>
+                  {tileTypeName}
                 </Text>
               </View>
-            )}
-          </ScrollView>
 
-          {/* Continue Button */}
-          <TouchableOpacity
-            style={[styles.button, { backgroundColor: colors.text }]}
-            onPress={handleContinue}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.buttonText}>
-              {mechanicTrigger ? tileTypeDesc : t('tour.ui.continueButton')}
-            </Text>
-          </TouchableOpacity>
-        </Animated.View>
+              <Text style={styles.playerLabel}>
+                {t('tour.ui.playerArrival', { player: playerName })}
+              </Text>
+
+              <View style={styles.storyContainer}>
+                <Text style={styles.storyText}>{story}</Text>
+              </View>
+
+              <View style={styles.factContainer}>
+                <Text style={styles.factLabel}>{t('tour.ui.factLabel')}</Text>
+                <Text style={styles.factText}>{realFact}</Text>
+              </View>
+
+              {mechanicTrigger && (
+                <View
+                  style={[
+                    styles.mechanicPreview,
+                    { backgroundColor: colors.bg, borderColor: colors.border },
+                  ]}
+                >
+                  <Text style={[styles.mechanicText, { color: colors.text }]}>
+                    {tileTypeDesc}
+                  </Text>
+                </View>
+              )}
+            </ScrollView>
+
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: colors.text }]}
+              onPress={handleContinue}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.buttonText}>
+                {mechanicTrigger ? tileTypeDesc : t('tour.ui.continueButton')}
+              </Text>
+            </TouchableOpacity>
+          </Animated.View>
+        )}
       </View>
     </Modal>
   );
 }
-
-// ═══════════════════════════════════════════════════════════════════════════
-// STYLES
-// ═══════════════════════════════════════════════════════════════════════════
 
 const styles = StyleSheet.create({
   overlay: {
@@ -235,6 +327,63 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.85)',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  stepper: {
+    width: '92%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
+    paddingHorizontal: 8,
+  },
+  stepItem: {
+    alignItems: 'center',
+    minWidth: 72,
+  },
+  stepDot: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(148,163,184,0.35)',
+    backgroundColor: 'rgba(30,41,59,0.8)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  stepDotActive: {
+    borderColor: '#FDE68A',
+    backgroundColor: '#FDE68A',
+  },
+  stepDotDone: {
+    borderColor: '#86EFAC',
+    backgroundColor: 'rgba(34,197,94,0.25)',
+  },
+  stepDotText: {
+    color: '#94A3B8',
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  stepDotTextActive: {
+    color: '#1F2937',
+  },
+  stepLabel: {
+    color: '#94A3B8',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  stepLabelActive: {
+    color: '#F8FAFC',
+  },
+  stepLine: {
+    flex: 1,
+    height: 2,
+    backgroundColor: 'rgba(148,163,184,0.2)',
+    marginBottom: 18,
+    maxWidth: 40,
+  },
+  stepLineDone: {
+    backgroundColor: '#86EFAC',
   },
   card: {
     backgroundColor: '#0F172A',
@@ -245,6 +394,34 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(148, 163, 184, 0.2)',
   },
+  sceneCard: {
+    width: '92%',
+    borderRadius: 24,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(148, 163, 184, 0.2)',
+    backgroundColor: '#0F172A',
+  },
+  arrivalActions: {
+    flexDirection: 'row',
+    gap: 12,
+    padding: 16,
+    paddingTop: 8,
+    backgroundColor: '#0F172A',
+  },
+  primaryActionFull: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 14,
+    backgroundColor: '#FDE68A',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryActionText: {
+    color: '#1F2937',
+    fontSize: 15,
+    fontWeight: '800',
+  },
   scrollArea: {
     flexGrow: 0,
   },
@@ -253,8 +430,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-
-  // ── Act Transition ────────────────────────────────────────────────────
   actBanner: {
     width: '100%',
     backgroundColor: 'rgba(139, 92, 246, 0.15)',
@@ -283,8 +458,6 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
     marginTop: 2,
   },
-
-  // ── City Header ───────────────────────────────────────────────────────
   destinationHero: {
     width: '100%',
     minHeight: 230,
@@ -327,8 +500,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 4,
   },
-
-  // ── Tile Type Badge ───────────────────────────────────────────────────
   tileTypeBadge: {
     paddingHorizontal: 14,
     paddingVertical: 6,
@@ -342,16 +513,12 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     textTransform: 'uppercase',
   },
-
-  // ── Player ────────────────────────────────────────────────────────────
   playerLabel: {
     fontSize: 13,
     color: '#64748B',
     fontWeight: '500',
     marginTop: 4,
   },
-
-  // ── Story ─────────────────────────────────────────────────────────────
   storyContainer: {
     width: '100%',
     backgroundColor: 'rgba(30, 41, 59, 0.8)',
@@ -365,8 +532,6 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     textAlign: 'left',
   },
-
-  // ── Fact ──────────────────────────────────────────────────────────────
   factContainer: {
     width: '100%',
     backgroundColor: 'rgba(234, 179, 8, 0.06)',
@@ -386,8 +551,6 @@ const styles = StyleSheet.create({
     color: '#94A3B8',
     lineHeight: 20,
   },
-
-  // ── Mechanic Preview ──────────────────────────────────────────────────
   mechanicPreview: {
     width: '100%',
     borderRadius: 12,
@@ -421,8 +584,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 2,
   },
-
-  // ── Button ────────────────────────────────────────────────────────────
   button: {
     paddingVertical: 16,
     alignItems: 'center',

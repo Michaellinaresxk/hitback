@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View, Animated } from 'react-native';
 import { AudioPlayer as ExpoAudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
+import { useTranslation } from 'react-i18next';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 
 interface AudioPlayerProps {
@@ -20,6 +21,7 @@ export default function AudioPlayer({
   autoPlay = true,
   onAudioFinished,
 }: AudioPlayerProps) {
+  const { t } = useTranslation();
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -28,6 +30,8 @@ export default function AudioPlayer({
   const playerRef = useRef<ExpoAudioPlayer | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const stopTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const finishTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pulseLoopRef = useRef<Animated.CompositeAnimation | null>(null);
   const hasFinishedRef = useRef(false);
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
@@ -56,6 +60,11 @@ export default function AudioPlayer({
     hasFinishedRef.current = false;
 
     const cleanupPlayer = () => {
+      if (pulseLoopRef.current) {
+        pulseLoopRef.current.stop();
+        pulseLoopRef.current = null;
+      }
+      pulseAnim.setValue(1);
       if (timerRef.current) {
         clearInterval(timerRef.current);
         timerRef.current = null;
@@ -63,6 +72,10 @@ export default function AudioPlayer({
       if (stopTimeoutRef.current) {
         clearTimeout(stopTimeoutRef.current);
         stopTimeoutRef.current = null;
+      }
+      if (finishTimeoutRef.current) {
+        clearTimeout(finishTimeoutRef.current);
+        finishTimeoutRef.current = null;
       }
       if (playerRef.current) {
         try {
@@ -83,9 +96,9 @@ export default function AudioPlayer({
       cleanupPlayer();
 
       if (!previewUrl) {
-        setError('No hay URL de audio');
+        setError(t('audioPlayer.noAudio'));
         setIsLoading(false);
-        setTimeout(() => {
+        finishTimeoutRef.current = setTimeout(() => {
           if (isMounted) finishOnce();
         }, 2000);
         return;
@@ -134,6 +147,7 @@ export default function AudioPlayer({
             try { playerRef.current.pause(); } catch {}
           }
 
+          stopPulseAnimation();
           setIsPlaying(false);
           setTimeLeft(0);
           finishOnce();
@@ -141,9 +155,9 @@ export default function AudioPlayer({
       } catch (err) {
         console.error('❌ AudioPlayer error:', err);
         if (isMounted) {
-          setError('Error reproduciendo audio');
+          setError(t('audioPlayer.error'));
           setIsLoading(false);
-          setTimeout(() => {
+          finishTimeoutRef.current = setTimeout(() => {
             if (isMounted) finishOnce();
           }, 2000);
         }
@@ -152,6 +166,8 @@ export default function AudioPlayer({
 
     if (autoPlay) {
       loadAndPlay();
+    } else {
+      setIsLoading(false);
     }
 
     return () => {
@@ -162,7 +178,8 @@ export default function AudioPlayer({
 
   // 🎨 Pulse animation
   const startPulseAnimation = () => {
-    Animated.loop(
+    stopPulseAnimation();
+    const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulseAnim, {
           toValue: 1.1,
@@ -174,8 +191,18 @@ export default function AudioPlayer({
           duration: 500,
           useNativeDriver: true,
         }),
-      ])
-    ).start();
+      ]),
+    );
+    pulseLoopRef.current = loop;
+    loop.start();
+  };
+
+  const stopPulseAnimation = () => {
+    if (pulseLoopRef.current) {
+      pulseLoopRef.current.stop();
+      pulseLoopRef.current = null;
+    }
+    pulseAnim.setValue(1);
   };
 
   return (
@@ -223,7 +250,7 @@ export default function AudioPlayer({
         {isPlaying && (
           <View style={styles.countdownContainer}>
             <Text style={styles.countdownText}>{timeLeft}</Text>
-            <Text style={styles.countdownLabel}>seg</Text>
+            <Text style={styles.countdownLabel}>{t('audioPlayer.seconds')}</Text>
           </View>
         )}
       </Animated.View>

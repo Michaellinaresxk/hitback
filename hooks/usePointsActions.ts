@@ -312,12 +312,16 @@ export function usePointsActions({
             const currentAct = getActForPosition(tile.position);
             const isActTransition =
               currentAct !== previousAct && currentAct !== 'start';
+            const route = useGameStore.getState().worldTourRoutes?.[playerId];
+            const previousTile = route?.[tile.position - 1] ?? null;
 
             setLandingEvent({
               tile,
               playerId,
               playerName: player.name,
               isActTransition,
+              fromCityId: previousTile?.cityId,
+              fromEmoji: previousTile?.emoji,
               newActId:
                 isActTransition && currentAct !== 'finish'
                   ? currentAct
