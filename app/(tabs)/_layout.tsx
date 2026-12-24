@@ -1,12 +1,12 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
-import { useColorScheme as useRNColorScheme } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import FloatingDockTabBar from '@/components/tabs_components/FloatingDockTabBar';
 import { TabBarIcon } from '@/components/Tabbaricon';
 
 export default function TabLayout() {
-  const colorScheme = useRNColorScheme();
+  const { t } = useTranslation();
 
   return (
     <Tabs
@@ -18,7 +18,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name='index'
         options={{
-          title: 'Home',
+          title: t('appTabs.home'),
           tabBarIcon: ({ color, focused }) => (
             <TabBarIcon
               name={focused ? 'home' : 'home-outline'}
@@ -30,7 +30,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name='setup-game'
         options={{
-          title: 'Setup',
+          title: t('appTabs.setup'),
           tabBarIcon: ({ color, focused }) => (
             <TabBarIcon
               name={focused ? 'game-controller' : 'game-controller-outline'}
@@ -42,7 +42,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name='game'
         options={{
-          title: 'Game',
+          title: t('appTabs.game'),
           tabBarIcon: ({ color, focused }) => (
             <TabBarIcon
               name={focused ? 'musical-notes' : 'musical-notes-outline'}
@@ -54,7 +54,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name='settings'
         options={{
-          title: 'Settings',
+          title: t('appTabs.settings'),
           tabBarIcon: ({ color, focused }) => (
             <TabBarIcon
               name={focused ? 'settings' : 'settings-outline'}
@@ -66,7 +66,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name='help'
         options={{
-          title: 'Help',
+          title: t('appTabs.help'),
           tabBarIcon: ({ color, focused }) => (
             <TabBarIcon
               name={focused ? 'help-circle' : 'help-circle-outline'}

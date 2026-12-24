@@ -923,5 +923,53 @@
       "title": "Subway Musician",
       "quote": "You never got famous, but you never stopped playing."
     }
+  },
+  "appTabs": {
+    "home": "Home",
+    "setup": "Setup",
+    "game": "Game",
+    "settings": "Settings",
+    "help": "Help"
+  },
+  "scanner": {
+    "title": "Scan QR Card",
+    "requestingPermission": "Requesting camera permission...",
+    "cameraRequired": "Camera Required",
+    "cameraPermissionText": "We need camera access to scan HITBACK QR cards",
+    "allowCamera": "Allow Camera",
+    "cancel": "Cancel",
+    "invalidQrTitle": "Invalid QR",
+    "invalidQrMessage": "This QR code does not belong to HITBACK",
+    "processing": "Processing...",
+    "startingCamera": "Starting camera...",
+    "scanPrompt": "Point the camera at the QR code",
+    "instruction": "Find the QR code on your HITBACK card"
+  },
+  "audioPlayer": {
+    "noAudio": "No audio URL available",
+    "error": "Error playing audio",
+    "seconds": "sec"
+  },
+  "gameScreen": {
+    "backendDisconnectedTitle": "Backend Disconnected",
+    "backendDisconnectedMessage": "The server is not available.",
+    "initErrorTitle": "Error",
+    "initErrorMessage": "Could not initialize the game",
+    "newRoundTitle": "New Round",
+    "newRoundMessage": "Round {{number}} - {{type}}",
+    "discardBackstageError": "Could not discard the backstage card. Try again.",
+    "savedSessionDeleteError": "Could not safely delete the saved session.",
+    "playerNotFound": "Player not found",
+    "cardNotFound": "Card not found in inventory",
+    "cardAlreadyUsed": "This card was already used",
+    "boostAlreadyActive": "You already have an active boost",
+    "cardActivated": "Card activated",
+    "festivalToast": "{{player}} used {{card}}. All players get +1 pt.",
+    "boostToast": "{{player}} activated {{card}}. Their next correct answer is worth x2 points.",
+    "cardActivateError": "Could not activate the card",
+    "powerCardUseError": "Could not use the card",
+    "doublePlatinumError": "Could not activate Double Platinum on the server",
+    "listen": "Listen...",
+    "reopenQuestion": "Show question"
   }
 }

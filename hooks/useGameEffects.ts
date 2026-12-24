@@ -19,13 +19,13 @@ export const useGameEffects = ({
       checkBackendConnection();
       soundEffects.initialize();
     }
-  }, [isActive]);
+  }, [isActive, checkBackendConnection]);
 
   useEffect(() => {
     if (error) {
       showError('Error', error);
       setError(null);
     }
-  }, [error]);
+  }, [error, setError, showError]);
 
 };
