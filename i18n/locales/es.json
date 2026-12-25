@@ -970,6 +970,7 @@
     "powerCardUseError": "No se pudo usar la carta",
     "doublePlatinumError": "No se pudo activar Double Platinum en el servidor",
     "listen": "Escucha...",
-    "reopenQuestion": "Ver pregunta"
+    "reopenQuestion": "Ver pregunta",
+    "reactionPickerSubtitle": "{{score}} pts · Elige una reaction card"
   }
 }
