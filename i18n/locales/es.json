@@ -121,11 +121,12 @@
   },
   "settingPage": {
     "sections": {
-      "game_config": "CONFIGURACIÓN DE JUEGO",
+      "game_config": "Idioma y preferencias",
       "features": "CARACTERÍSTICAS",
       "preferences": "PREFERENCIAS",
       "advanced": "AVANZADO",
-      "selected_language": "Lenguaje Seleccionado:"
+      "selected_language": "Lenguaje Seleccionado:",
+      "language_hint": "Idioma y preferencias"
     },
     "units": {
       "min": "{{count}} min",
@@ -138,7 +139,8 @@
     },
     "duration": {
       "title": "Duración de Partida",
-      "desc": "Tiempo máximo por juego"
+      "desc": "Tiempo máximo por juego",
+      "hint": "Duración de la partida"
     },
     "winning_score": {
       "title": "Puntos para Ganar",
@@ -184,28 +186,32 @@
   },
   "help": {
     "objective": {
-      "title": "🎯 OBJETIVO",
-      "text": "Ser el primer jugador en alcanzar <1>{{score}} puntos</1> o tener la mayor puntuación después de <1>{{time}} minutos</1> de juego."
+      "title": "🎯 Objetivo",
+      "text": "Recorre el <1>World Tour</1> musical: acierta canciones, gana <1>fans</1> y avanza por ciudades. Gana quien llegue a <1>{{score}} fans</1> o complete las <1>21 paradas</1>."
     },
     "setup": {
-      "title": "📱 CONFIGURACIÓN",
-      "step1": "Game Master abre la app y crea nueva partida",
-      "step2": "Agrega jugadores manualmente (2-8 personas)",
-      "step3": "Distribuye 5 cartas físicas a cada jugador",
-      "step4": "¡Inicia el juego!"
+      "title": "⚙️ Preparación",
+      "step1": "Agrega 2-8 jugadores (tu banda).",
+      "step2": "Elige el estilo musical (opcional): Pop, Rock, Latino, Hip Hop, Disco o 80s.",
+      "step3": "Inicia la gira. La app controla la partida (sin QR).",
+      "step4": "El Game Master reproduce el audio y valida quién acertó."
     },
     "flow": {
-      "title": "⚡ FLUJO DE JUEGO",
-      "normal_round": "Ronda Normal:",
-      "normal_steps": "• Jugador escanea su carta QR\n• Audio reproduce en dispositivo del Game Master (5 segundos)\n• Pregunta aparece en pantalla del Game Master\n• Todos compiten gritando la respuesta\n• Game Master selecciona al ganador\n• Puntos se suman automáticamente",
-      "rotation": "Rotación:",
-      "rotation_steps": "• El ganador se convierte en el próximo DJ\n• Si hay empate, el Game Master decide quién sigue"
+      "title": "🎮 Cómo se juega",
+      "normal_round": "Ronda musical",
+      "normal_steps": "1. Abre una ronda\n2. Suena la canción\n3. Todos pueden responder\n4. El GM marca el ganador y se suman fans",
+      "rotation": "Tour y ciudades",
+      "rotation_steps": "• Cada acierto = +fans y avanzas 1 ciudad\n• En ciudades puedes decidir Hype: 🎧 Teaser o 💿 Lanzar disco\n• En Streaming hay paradas Backstage con sorpresas\n• Algunas casillas activan duelos o bonus"
     },
     "card_types_title": "🃏 TIPOS DE CARTAS",
     "special_modes_title": "🎮 MODOS ESPECIALES",
     "tips": {
-      "title": "💡 CONSEJOS",
-      "list": "• Mantén el volumen alto para que todos escuchen\n• Como Game Master, sé justo pero rápido en las decisiones\n• ¡La diversión es más importante que ganar!\n• Si hay dudas, el Game Master tiene la palabra final"
+      "title": "💡 Tips",
+      "list": "• Fans = puntos de la gira (meta {{score}}).\n• El Hype se convierte en fans cuando lanzas el disco.\n• Si nadie acierta, nadie avanza.\n• Gana quien llegue primero a {{score}} fans o al final del tour."
+    },
+    "hero": {
+      "eyebrow": "WORLD TOUR · REGLAS",
+      "subtitle": "Aprende lo básico y sal a tocar."
     }
   },
   "game": {
@@ -1036,5 +1042,6 @@
     "cooled": "El Hype de {{player}} se enfrió",
     "coolingWarning": "A {{player}} le queda 1 ronda para lanzar su disco",
     "explain": "Hype = expectativa por tu próximo disco. Guárdalo o conviértelo en fans."
-  }
+  },
+  "settings": "Configuración"
 }

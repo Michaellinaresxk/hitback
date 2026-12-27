@@ -121,11 +121,12 @@
   },
   "settingPage": {
     "sections": {
-      "game_config": "GAME SETTINGS",
+      "game_config": "Language and preferences",
       "features": "FEATURES",
       "preferences": "PREFERENCES",
       "advanced": "ADVANCED",
-      "selected_language": "SELECTED LANGUAGE"
+      "selected_language": "SELECTED LANGUAGE",
+      "language_hint": "Language and preferences"
     },
     "units": {
       "min": "{{count}} min",
@@ -138,7 +139,8 @@
     },
     "duration": {
       "title": "Game Duration",
-      "desc": "Maximum time per game"
+      "desc": "Maximum time per game",
+      "hint": "Game duration"
     },
     "winning_score": {
       "title": "Winning Score",
@@ -184,28 +186,32 @@
   },
   "help": {
     "objective": {
-      "title": "🎯 OBJECTIVE",
-      "text": "Be the first player to reach <1>{{score}} points</1> or have the highest score after <1>{{time}} minutes</1> of play."
+      "title": "🎯 Objective",
+      "text": "Travel the musical <1>World Tour</1>: guess songs, earn <1>fans</1>, and move through cities. Win by reaching <1>{{score}} fans</1> or completing all <1>21 stops</1>."
     },
     "setup": {
-      "title": "📱 SETUP",
-      "step1": "Game Master opens the app and creates a new game",
-      "step2": "Add players manually (2-8 people)",
-      "step3": "Distribute 5 physical cards to each player",
-      "step4": "Start the game!"
+      "title": "⚙️ Setup",
+      "step1": "Add 2-8 players (your band).",
+      "step2": "Pick a music style (optional): Pop, Rock, Latin, Hip Hop, Disco or 80s.",
+      "step3": "Start the tour. The app runs the game (no QR).",
+      "step4": "The Game Master plays audio and confirms who got it right."
     },
     "flow": {
-      "title": "⚡ GAME FLOW",
-      "normal_round": "Normal Round:",
-      "normal_steps": "•Player scans their QR card\n• Audio plays on Game Master's device (5 seconds)\n• Question appears on Game Master's screen\n• Everyone competes by shouting the answer\n• Game Master selects the winner\n• Points are added automatically",
-      "rotation": "Rotation:",
-      "rotation_steps": "• The winner becomes the next DJ\n• In case of a tie, the Game Master decides who goes next"
+      "title": "🎮 How to play",
+      "normal_round": "Music round",
+      "normal_steps": "1. Open a round\n2. The song plays\n3. Everyone can answer\n4. The GM picks the winner and fans are awarded",
+      "rotation": "Tour & cities",
+      "rotation_steps": "• Each correct answer = +fans and move 1 city forward\n• In cities choose Hype: 🎧 Teaser or 💿 Release album\n• Streaming has Backstage stops with surprises\n• Some tiles trigger duels or bonuses"
     },
     "card_types_title": "🃏 CARD TYPES",
     "special_modes_title": "🎮 SPECIAL MODES",
     "tips": {
-      "title": "💡 TIPS",
-      "list": "• Keep the volume up so everyone can hear\n• As Game Master, be fair but quick with decisions\n• Fun is more important than winning!\n• If in doubt, the Game Master has the final say"
+      "title": "💡 Tips",
+      "list": "• Fans = tour points (goal {{score}}).\n• Hype turns into fans when you release the album.\n• If nobody gets it right, nobody moves.\n• First to {{score}} fans or the end of the tour wins."
+    },
+    "hero": {
+      "eyebrow": "WORLD TOUR · RULES",
+      "subtitle": "Learn the basics and hit the stage."
     }
   },
   "game": {
@@ -1036,5 +1042,6 @@
     "cooled": "{{player}}'s Hype cooled off",
     "coolingWarning": "{{player}} has 1 round left to release their album",
     "explain": "Hype = buzz for your next album. Save it or turn it into fans."
-  }
+  },
+  "settings": "Settings"
 }

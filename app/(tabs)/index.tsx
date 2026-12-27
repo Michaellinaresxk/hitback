@@ -110,12 +110,12 @@ export default function HomeScreen() {
         <View style={styles.hero}>
           <Image source={{ uri: HERO_IMAGE }} style={StyleSheet.absoluteFill} contentFit="cover" transition={500} />
           <LinearGradient
-            colors={['rgba(5,8,22,0.25)', 'rgba(15,23,42,0.35)', 'rgba(15,23,42,0.98)']}
-            locations={[0, 0.45, 1]}
+            colors={['rgba(5,8,22,0.45)', 'rgba(15,23,42,0.55)', 'rgba(11,17,32,0.98)']}
+            locations={[0, 0.4, 1]}
             style={StyleSheet.absoluteFill}
           />
           <LinearGradient
-            colors={['rgba(244,114,182,0.25)', 'transparent', 'rgba(59,130,246,0.18)']}
+            colors={['rgba(245,158,11,0.18)', 'transparent', 'rgba(56,189,248,0.12)']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={StyleSheet.absoluteFill}
@@ -179,7 +179,7 @@ export default function HomeScreen() {
           <Animated.View style={ctaPulseStyle}>
             <TouchableOpacity style={styles.newGameButton} onPress={() => router.push('/setup-game')} activeOpacity={0.9}>
               <LinearGradient
-                colors={['#F472B6', '#EC4899', '#DB2777']}
+                colors={['#F59E0B', '#F97316', '#EA580C']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.newGameGradient}
@@ -299,9 +299,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 999,
-    backgroundColor: 'rgba(15,23,42,0.55)',
+    backgroundColor: 'rgba(15,23,42,0.62)',
     borderWidth: 1,
-    borderColor: 'rgba(244,114,182,0.4)',
+    borderColor: 'rgba(251,191,36,0.35)',
     marginBottom: 14,
   },
   tourBadgeDot: {
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#34D399',
   },
   tourBadgeText: {
-    color: '#FBCFE8',
+    color: '#FDE68A',
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 1.8,
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   },
   appSubtitle: {
     fontSize: 16,
-    color: '#F9A8D4',
+    color: '#FDE68A',
     fontWeight: '700',
     marginTop: 4,
     marginBottom: 10,
@@ -444,9 +444,9 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     overflow: 'hidden',
     marginBottom: 24,
-    shadowColor: '#EC4899',
+    shadowColor: '#F97316',
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.35,
+    shadowOpacity: 0.32,
     shadowRadius: 18,
     elevation: 10,
   },
@@ -566,13 +566,13 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     justifyContent: 'flex-end',
     borderWidth: 1,
-    borderColor: 'rgba(244,114,182,0.2)',
+    borderColor: 'rgba(251,191,36,0.2)',
   },
   vibeContent: {
     padding: 18,
   },
   vibeEyebrow: {
-    color: '#F9A8D4',
+    color: '#FDE68A',
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 1.5,

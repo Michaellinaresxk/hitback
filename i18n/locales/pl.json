@@ -121,11 +121,12 @@
   },
   "settingPage": {
     "sections": {
-      "game_config": "USTAWIENIA GRY",
+      "game_config": "Język i preferencje",
       "features": "FUNKCJE",
       "preferences": "PREFERENCJE",
       "advanced": "ZAAWANSOWANE",
-      "selected_language": "Wybrany język:"
+      "selected_language": "Wybrany język:",
+      "language_hint": "Język i preferencje"
     },
     "units": {
       "min": "{{count}} min",
@@ -138,7 +139,8 @@
     },
     "duration": {
       "title": "Czas trwania gry",
-      "desc": "Maksymalny czas na grę"
+      "desc": "Maksymalny czas na grę",
+      "hint": "Czas trwania gry"
     },
     "winning_score": {
       "title": "Punkty do wygrania",
@@ -184,28 +186,32 @@
   },
   "help": {
     "objective": {
-      "title": "🎯 CEL",
-      "text": "Bądź pierwszym graczem, który zdobędzie <1>{{score}} punktów</1> lub zdobędzie najwyższy wynik po <1>{{time}} minutach</1> gry."
+      "title": "🎯 Cel",
+      "text": "Przejdź muzyczne <1>World Tour</1>: zgaduj piosenki, zdobywaj <1>fanów</1> i przemieszczaj się po miastach. Wygraj, zdobywając <1>{{score}} fanów</1> albo kończąc <1>21 przystanków</1>."
     },
     "setup": {
-      "title": "📱 KONFIGURACJA",
-      "step1": "Game Master otwiera aplikację i tworzy nową grę",
-      "step2": "Dodaj graczy ręcznie (2-8 osób)",
-      "step3": "Rozdaj po 5 fizycznych kart każdemu graczowi",
-      "step4": "Rozpocznij grę!"
+      "title": "⚙️ Przygotowanie",
+      "step1": "Dodaj 2-8 graczy (Twój zespół).",
+      "step2": "Wybierz styl muzyczny (opcjonalnie): Pop, Rock, Latino, Hip Hop, Disco lub lata 80.",
+      "step3": "Rozpocznij trasę. Aplikacja prowadzi grę (bez QR).",
+      "step4": "Game Master odtwarza audio i potwierdza, kto odpowiedział dobrze."
     },
     "flow": {
-      "title": "⚡ PRZEBIEG GRY",
-      "normal_round": "Normalna runda:",
-      "normal_steps": "• Gracz skanuje swoją kartę QR\n• Dźwięk jest odtwarzany na urządzeniu Game Mastera (5 sekund)\n• Pytanie pojawia się na ekranie Game Mastera\n• Wszyscy rywalizują wykrzykując odpowiedź\n• Game Master wybiera zwycięzcę\n• Punkty są dodawane automatycznie",
-      "rotation": "Rotacja:",
-      "rotation_steps": "• Zwycięzca zostaje kolejnym DJ-em\n• W przypadku remisu Game Master decyduje, kto będzie następny"
+      "title": "🎮 Jak grać",
+      "normal_round": "Runda muzyczna",
+      "normal_steps": "1. Otwórz rundę\n2. Leć piosenka\n3. Wszyscy mogą odpowiadać\n4. GM wybiera zwycięzcę i przyznawane są fany",
+      "rotation": "Trasa i miasta",
+      "rotation_steps": "• Każda poprawna odpowiedź = +fani i ruch o 1 miasto\n• W miastach wybierz Hype: 🎧 Teaser lub 💿 Wydaj album\n• W trybie Streaming są przystanki Backstage z niespodziankami\n• Niektóre pola uruchamiają pojedynki lub bonusy"
     },
     "card_types_title": "🃏 TYPY KART",
     "special_modes_title": "🎮 TRYBY SPECJALNE",
     "tips": {
-      "title": "💡 WSKAZÓWKI",
-      "list": "• Utrzymuj wysoki poziom głośności, aby wszyscy słyszeli\n• Jako Game Master bądź sprawiedliwy, ale szybki w podejmowaniu decyzji\n• Zabawa jest ważniejsza niż wygrana!\n• W razie wątpliwości Game Master ma ostateczne zdanie"
+      "title": "💡 Wskazówki",
+      "list": "• Fani = punkty trasy (cel {{score}}).\n• Hype zamienia się w fanów, gdy wydasz album.\n• Jeśli nikt nie trafi, nikt się nie przesuwa.\n• Wygrywa ten, kto pierwszy zdobędzie {{score}} fanów albo dotrze do końca trasy."
+    },
+    "hero": {
+      "eyebrow": "WORLD TOUR · ZASADY",
+      "subtitle": "Poznaj podstawy i wyjdź na scenę."
     }
   },
   "game": {
@@ -1036,5 +1042,6 @@
     "cooled": "Hype gracza {{player}} ostygł",
     "coolingWarning": "{{player}} ma 1 rundę, aby wydać płytę",
     "explain": "Hype = oczekiwanie na Twój następny album. Zbieraj go albo zamień na fanów."
-  }
+  },
+  "settings": "Ustawienia"
 }

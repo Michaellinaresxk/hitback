@@ -4,8 +4,8 @@ import { GAME_DURATION_OPTIONS } from '@/constants/Game';
 import { useGameStore } from '@/store/gameStore';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
-  Platform,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -18,84 +18,76 @@ export default function SettingsScreen() {
   const { t } = useTranslation();
   const { gameDurationMinutes, setGameDuration } = useGameStore();
 
-  const renderSectionHeader = (
-    title: string,
-    icon: React.ComponentProps<typeof IconSymbol>['name'],
-  ) => (
-    <View style={styles.sectionHeader}>
-      <IconSymbol name={icon} size={20} color='#F59E0B' />
-      <Text style={styles.sectionTitle}>{title}</Text>
-    </View>
-  );
-
   return (
     <View style={styles.container}>
       <StatusBar barStyle='light-content' />
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+        <LinearGradient
+          colors={['#1E1B4B', '#312E81', '#0B1120']}
+          style={styles.hero}
+        >
+          <Text style={styles.heroEyebrow}>SETUP</Text>
+          <Text style={styles.heroTitle}>{t('settings')}</Text>
+          <Text style={styles.heroSubtitle}>{t('home.subtitle')}</Text>
+        </LinearGradient>
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* 🌍 LANGUAGE SECTION */}
-        <View style={styles.section}>
-          {renderSectionHeader(
-            t('settingPage.sections.game_config').toUpperCase(),
-            'globe',
-          )}
-
-          {/* Language Selector Component */}
-          <View style={styles.languageSelectorContainer}>
-            <LanguageSelector />
-          </View>
-        </View>
-
-        <View style={styles.section}>
-          {renderSectionHeader(
-            t('settingPage.duration.title').toUpperCase(),
-            'clock',
-          )}
-
-          <View style={styles.durationSelector}>
-            {GAME_DURATION_OPTIONS.map((minutes) => (
-              <TouchableOpacity
-                key={minutes}
-                style={[
-                  styles.durationOption,
-                  gameDurationMinutes === minutes &&
-                    styles.durationOptionSelected,
-                ]}
-                onPress={() => setGameDuration(minutes)}
-              >
-                <Text
-                  style={[
-                    styles.durationLabel,
-                    gameDurationMinutes === minutes &&
-                      styles.durationLabelSelected,
-                  ]}
-                >
-                  {t('settingPage.units.min', { count: minutes })}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-
-        {/* Info Section */}
-        <View style={styles.infoSection}>
-          <View style={styles.infoCard}>
-            <IconSymbol name='info.circle' size={24} color='#3B82F6' />
-            <View style={styles.infoContent}>
-              <Text style={styles.infoTitle}>
-                {t('settingPage.info.dev_title')}
-              </Text>
-              <Text style={styles.infoText}>
-                {t('settingPage.info.dev_text')}
-              </Text>
+        <View style={styles.content}>
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View style={styles.sectionIcon}><IconSymbol name='globe' size={18} color='#38BDF8' /></View>
+              <View>
+                <Text style={styles.sectionTitle}>{t('settingPage.sections.game_config')}</Text>
+                <Text style={styles.sectionHint}>{t('settingPage.sections.language_hint')}</Text>
+              </View>
+            </View>
+            <View style={styles.card}>
+              <LanguageSelector />
             </View>
           </View>
-        </View>
 
-        {/* Version Info */}
-        <View style={styles.versionSection}>
-          <Text style={styles.versionText}>HITBACK v1.0.0 Beta</Text>
-          <Text style={styles.versionSubtext}> {t('home.subtitle')}</Text>
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View style={[styles.sectionIcon, { backgroundColor: 'rgba(245,158,11,0.14)' }]}><IconSymbol name='clock' size={18} color='#FBBF24' /></View>
+              <View>
+                <Text style={styles.sectionTitle}>{t('settingPage.duration.title')}</Text>
+                <Text style={styles.sectionHint}>{t('settingPage.duration.hint')}</Text>
+              </View>
+            </View>
+            <View style={styles.card}>
+              <View style={styles.durationSelector}>
+                {GAME_DURATION_OPTIONS.map((minutes) => {
+                  const selected = gameDurationMinutes === minutes;
+                  return (
+                    <TouchableOpacity
+                      key={minutes}
+                      style={[styles.durationOption, selected && styles.durationOptionSelected]}
+                      onPress={() => setGameDuration(minutes)}
+                      activeOpacity={0.85}
+                    >
+                      <Text style={[styles.durationLabel, selected && styles.durationLabelSelected]}>
+                        {t('settingPage.units.min', { count: minutes })}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.infoCard}>
+            <View style={styles.infoIconWrap}>
+              <IconSymbol name='info.circle' size={22} color='#60A5FA' />
+            </View>
+            <View style={styles.infoContent}>
+              <Text style={styles.infoTitle}>{t('settingPage.info.dev_title')}</Text>
+              <Text style={styles.infoText}>{t('settingPage.info.dev_text')}</Text>
+            </View>
+          </View>
+
+          <View style={styles.versionSection}>
+            <Text style={styles.versionText}>HITBACK v1.0.0 Beta</Text>
+            <Text style={styles.versionSubtext}>{t('home.subtitle')}</Text>
+          </View>
         </View>
       </ScrollView>
     </View>
@@ -103,204 +95,52 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#0F172A',
+  container: { flex: 1, backgroundColor: '#0B1120' },
+  scroll: { paddingBottom: 40 },
+  hero: {
+    paddingTop: 64,
+    paddingHorizontal: 22,
+    paddingBottom: 28,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
   },
-
-  // Header
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingTop: Platform.OS === 'ios' ? 60 : 40,
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+  heroEyebrow: { color: '#A5B4FC', fontSize: 11, fontWeight: '800', letterSpacing: 1.6, marginBottom: 8 },
+  heroTitle: { color: '#F8FAFC', fontSize: 34, fontWeight: '900' },
+  heroSubtitle: { color: '#C7D2FE', fontSize: 14, marginTop: 6, fontWeight: '600' },
+  content: { paddingHorizontal: 18, paddingTop: 20 },
+  section: { marginBottom: 20 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 12, gap: 12 },
+  sectionIcon: {
+    width: 38, height: 38, borderRadius: 12, backgroundColor: 'rgba(56,189,248,0.12)',
+    alignItems: 'center', justifyContent: 'center',
   },
-
-  backButton: {
-    padding: 8,
-  },
-
-  headerTitle: {
-    flex: 1,
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#F8FAFC',
-    textAlign: 'center',
-  },
-
-  headerSpacer: {
-    width: 40,
-  },
-
-  // Content
-  content: {
-    flex: 1,
-    paddingHorizontal: 20,
-  },
-
-  section: {
-    marginVertical: 16,
-  },
-
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#F8FAFC',
-    marginLeft: 8,
-    letterSpacing: 0.5,
-  },
-
-  // Language Selector Container
-  languageSelectorContainer: {
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    borderRadius: 16,
+  sectionTitle: { fontSize: 16, fontWeight: '800', color: '#F8FAFC' },
+  sectionHint: { fontSize: 12, color: '#94A3B8', marginTop: 2 },
+  card: {
+    backgroundColor: 'rgba(30,41,59,0.72)',
+    borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: 'rgba(148,163,184,0.12)',
   },
-
-  // Setting Items
-  settingItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-  },
-
-  settingLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-
-  settingIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-
-  settingInfo: {
-    flex: 1,
-  },
-
-  settingTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#F8FAFC',
-    marginBottom: 2,
-  },
-
-  settingSubtitle: {
-    fontSize: 13,
-    color: '#94A3B8',
-    lineHeight: 18,
-  },
-
-  settingRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginLeft: 12,
-  },
-
-  settingValue: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#3B82F6',
-    marginRight: 8,
-  },
-
-  // Info Section
-  infoSection: {
-    marginVertical: 24,
-  },
-
-  infoCard: {
-    flexDirection: 'row',
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.2)',
-  },
-
-  infoContent: {
-    flex: 1,
-    marginLeft: 12,
-  },
-
-  infoTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#3B82F6',
-    marginBottom: 4,
-  },
-
-  infoText: {
-    fontSize: 13,
-    color: '#94A3B8',
-    lineHeight: 18,
-  },
-
-  // Version Section
-  versionSection: {
-    alignItems: 'center',
-    paddingVertical: 24,
-    marginBottom: 40,
-  },
-
-  versionText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#64748B',
-    marginBottom: 4,
-  },
-
-  versionSubtext: {
-    fontSize: 12,
-    color: '#475569',
-  },
-
-  durationSelector: {
-    flexDirection: 'row',
-    gap: 12,
-  },
+  durationSelector: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   durationOption: {
-    flex: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: 'transparent',
+    paddingVertical: 12, paddingHorizontal: 16, borderRadius: 14,
+    backgroundColor: 'rgba(15,23,42,0.55)', borderWidth: 1, borderColor: 'rgba(148,163,184,0.16)',
+    minWidth: 84, alignItems: 'center',
   },
-  durationOptionSelected: {
-    backgroundColor: 'rgba(59, 130, 246, 0.2)',
-    borderColor: '#3B82F6',
+  durationOptionSelected: { backgroundColor: 'rgba(245,158,11,0.16)', borderColor: 'rgba(245,158,11,0.45)' },
+  durationLabel: { color: '#CBD5E1', fontSize: 14, fontWeight: '700' },
+  durationLabelSelected: { color: '#FDE68A' },
+  infoCard: {
+    flexDirection: 'row', gap: 12, backgroundColor: 'rgba(59,130,246,0.08)',
+    borderRadius: 18, padding: 16, borderWidth: 1, borderColor: 'rgba(59,130,246,0.16)', marginTop: 4,
   },
-  durationLabel: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#94A3B8',
-  },
-  durationLabelSelected: {
-    color: '#3B82F6',
-  },
+  infoIconWrap: { marginTop: 2 },
+  infoContent: { flex: 1 },
+  infoTitle: { fontSize: 15, fontWeight: '800', color: '#F8FAFC', marginBottom: 4 },
+  infoText: { fontSize: 13, color: '#CBD5E1', lineHeight: 20 },
+  versionSection: { alignItems: 'center', paddingVertical: 26 },
+  versionText: { fontSize: 13, color: '#64748B', fontWeight: '700' },
+  versionSubtext: { fontSize: 12, color: '#64748B', marginTop: 4 },
 });
