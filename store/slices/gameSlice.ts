@@ -20,6 +20,8 @@ export const createGameSlice = ((set, get, ..._rest) => ({
   playMode: null as PlayMode | null,
   backstageInterval: null as number | null,
   pendingBackstageCard: null as BackstageCard | null,
+  pendingCityDecision: null,
+  hypeRewards: null as number[] | null,
   gameMode: 'normal',
   timeLeft: 0,
   isActive: false,
@@ -57,6 +59,8 @@ export const createGameSlice = ((set, get, ..._rest) => ({
       playMode: null,
       backstageInterval: null,
       pendingBackstageCard: null,
+      pendingCityDecision: null,
+      hypeRewards: null,
       currentTurn: 0,
       gameMode: 'normal',
       timeLeft: 0,
@@ -135,6 +139,8 @@ export const createGameSlice = ((set, get, ..._rest) => ({
         score: 0,
         availableTokens: [1, 2, 3],
         boardPosition: 0,
+        hype: 0,
+        hypeRoundsLeft: null,
         powerCards: [],
         currentBet: 0,
         consecutiveWins: 0,
@@ -156,6 +162,8 @@ export const createGameSlice = ((set, get, ..._rest) => ({
         playMode,
         backstageInterval,
         pendingBackstageCard: null,
+        pendingCityDecision: null,
+        hypeRewards: null,
         isActive: true,
         currentTurn: 0,
         timeLeft: durationSeconds,
@@ -201,6 +209,11 @@ export const createGameSlice = ((set, get, ..._rest) => ({
           difficultyStreaks: {},
           isFrozen: Boolean(effects.isFrozen),
           boardPosition: backendPlayer.boardPosition,
+          hype: Math.max(0, Number(backendPlayer.hype) || 0),
+          hypeRoundsLeft:
+            backendPlayer.hypeRoundsLeft == null
+              ? null
+              : Math.max(0, Number(backendPlayer.hypeRoundsLeft) || 0),
           frozenForRound: effects.frozenForRound ?? null,
           artistHoldRoundsLeft: Math.max(0, Number(effects.frozenRoundsLeft) || 0),
           lossStreak: Math.max(0, Number(effects.lossStreak) || 0),
@@ -259,6 +272,8 @@ export const createGameSlice = ((set, get, ..._rest) => ({
           ? session.config.backstageInterval ?? 3
           : null,
       pendingBackstageCard: session.backstageCard ?? null,
+      pendingCityDecision: (session as any).pendingCityDecision ?? null,
+      hypeRewards: session.config?.hypeRewards ?? null,
       alliances: restoredAlliances,
       isActive: isPlaying,
       currentTurn: 0,
@@ -572,6 +587,10 @@ export const createGameSlice = ((set, get, ..._rest) => ({
 
   setPendingBackstageCard: (card: BackstageCard | null) => {
     set({ pendingBackstageCard: card });
+  },
+
+  setPendingCityDecision: (decision: any) => {
+    set({ pendingCityDecision: decision });
   },
 
   setGameDuration: (minutes: number) => {

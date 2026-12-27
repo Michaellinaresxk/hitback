@@ -39,7 +39,7 @@
     "how_to_play": "HOW TO PLAY",
     "rule_1": "Scan QR cards to play audio",
     "rule_2": "Compete by shouting out the answers",
-    "rule_3": "First player to reach 22 points wins",
+    "rule_3": "First player to reach 30 points wins",
     "rule_4": "Each game lasts 20 minutes max",
     "start_game": "START GAME",
     "min_players_warning": "You need at least 2 players",
@@ -62,7 +62,7 @@
       "ROCK": "Rock",
       "METAL": "Metal",
       "POP": "Pop",
-      "LATIN": "Latin (Mix)",
+      "LATIN": "Latin",
       "BACHATA": "Bachata",
       "REGGAETON": "Reggaeton",
       "MERENGUE": "Merengue",
@@ -70,7 +70,10 @@
       "ELECTRONIC": "Electronic",
       "R&B": "R&B",
       "COUNTRY": "Country",
-      "JAZZ": "Jazz"
+      "JAZZ": "Jazz",
+      "DISCO": "Disco",
+      "EIGHTIES": "80s (Pop & Rock)",
+      "SALSA": "Salsa"
     },
     "current_rules": {
       "next_song": "Press “Next Song” to start each round",
@@ -249,6 +252,10 @@
       "normal": "Normal",
       "battle": "Battle",
       "speed": "Speed"
+    },
+    "scoreboard": {
+      "title": "Puntuaciones",
+      "target": "Goal: {{score}} points"
     }
   },
   "rewards": {
@@ -732,7 +739,20 @@
       "hallOfFame": {
         "candidate": "🌟 Hall of Fame Candidate",
         "legend": "🏆 You're a Musical Legend!"
-      }
+      },
+      "onTheWay": "ON THE WAY",
+      "travelingTo": "Traveling to {{city}}",
+      "arrivingAtVenue": "Landing at {{venue}}",
+      "tourPass": "TOUR PASS",
+      "landHere": "Land here",
+      "skip": "Skip",
+      "stepTravel": "Travel",
+      "stepCity": "City",
+      "landed": "YOU LANDED IN",
+      "nowPlaying": "DESTINATION",
+      "stop": "STOP",
+      "live": "LIVE",
+      "worldTourTag": "WORLD TOUR"
     },
     "noCitiesVisited": "No cities visited yet"
   },
@@ -972,5 +992,21 @@
     "listen": "Listen...",
     "reopenQuestion": "Show question",
     "reactionPickerSubtitle": "{{score}} pts · Choose a reaction card"
+  },
+  "hype": {
+    "label": "Hype",
+    "current": "You have Hype {{flames}}",
+    "teaser": {
+      "title": "Drop a teaser",
+      "desc": "Your Hype rises to {{next}}. Your next album will be worth {{fans}} fans."
+    },
+    "release": {
+      "title": "Release the album",
+      "desc": "You gain {{fans}} fans now. Your Hype resets to 0.",
+      "disabled": "You need Hype to release an album"
+    },
+    "maxed": "Max Hype",
+    "cooled": "{{player}}'s Hype cooled off",
+    "coolingWarning": "{{player}} has 1 round left to release their album"
   }
 }

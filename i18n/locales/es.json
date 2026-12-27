@@ -39,7 +39,7 @@
     "how_to_play": "CÓMO JUGAR",
     "rule_1": "Escanea cartas QR para reproducir audio",
     "rule_2": "Compite gritando las respuestas",
-    "rule_3": "Primer jugador en llegar a 22 puntos gana",
+    "rule_3": "Primer jugador en llegar a 30 puntos gana",
     "rule_4": "Cada partida dura 20 minutos máximo",
     "start_game": "EMPEZAR JUEGO",
     "min_players_warning": "Necesitas al menos 2 jugadores",
@@ -62,7 +62,7 @@
       "ROCK": "Rock",
       "METAL": "Metal",
       "POP": "Pop",
-      "LATIN": "Latino (Mix)",
+      "LATIN": "Latino",
       "BACHATA": "Bachata",
       "REGGAETON": "Reggaetón",
       "MERENGUE": "Merengue",
@@ -70,7 +70,10 @@
       "ELECTRONIC": "Electrónica",
       "R&B": "R&B",
       "COUNTRY": "Country",
-      "JAZZ": "Jazz"
+      "JAZZ": "Jazz",
+      "DISCO": "Disco",
+      "EIGHTIES": "80s (Pop & Rock)",
+      "SALSA": "Salsa"
     },
     "current_rules": {
       "next_song": "Presiona «Siguiente canción» para empezar cada ronda",
@@ -249,6 +252,10 @@
       "normal": "Normal",
       "battle": "Batalla",
       "speed": "Velocidad"
+    },
+    "scoreboard": {
+      "title": "Puntuaciones",
+      "target": "Meta: {{score}} puntos"
     }
   },
   "rewards": {
@@ -732,7 +739,20 @@
       "hallOfFame": {
         "candidate": "🌟 Candidato al Hall of Fame Musical",
         "legend": "🏆 ¡ES UNA LEYNA MUSICAL!"
-      }
+      },
+      "onTheWay": "EN CAMINO",
+      "travelingTo": "Viajando a {{city}}",
+      "arrivingAtVenue": "Aterrizando en {{venue}}",
+      "tourPass": "PASE DE TOUR",
+      "landHere": "Aterrizar aquí",
+      "skip": "Saltar",
+      "stepTravel": "Viaje",
+      "stepCity": "Ciudad",
+      "landed": "HAS ATERRIZADO EN",
+      "nowPlaying": "DESTINO",
+      "stop": "PARADA",
+      "live": "EN VIVO",
+      "worldTourTag": "WORLD TOUR"
     },
     "noCitiesVisited": "Aún no hay ciudades visitadas"
   },
@@ -972,5 +992,21 @@
     "listen": "Escucha...",
     "reopenQuestion": "Ver pregunta",
     "reactionPickerSubtitle": "{{score}} pts · Elige una reaction card"
+  },
+  "hype": {
+    "label": "Hype",
+    "current": "Tienes Hype {{flames}}",
+    "teaser": {
+      "title": "Sacar un teaser",
+      "desc": "Tu Hype sube a {{next}}. Tu próximo disco valdrá {{fans}} fans."
+    },
+    "release": {
+      "title": "Lanzar el disco",
+      "desc": "Ganas {{fans}} fans ahora. Tu Hype vuelve a 0.",
+      "disabled": "Necesitas Hype para lanzar un disco"
+    },
+    "maxed": "Hype al máximo",
+    "cooled": "El Hype de {{player}} se enfrió",
+    "coolingWarning": "A {{player}} le queda 1 ronda para lanzar su disco"
   }
 }

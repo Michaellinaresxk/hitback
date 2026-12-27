@@ -72,12 +72,12 @@ El script `validate` todavía contiene comprobaciones heredadas de QR de cancion
 
 ## Git workflow (obligatorio)
 
+- **Nunca trabajar en `master`/`main`.** Toda task empieza creando una rama nueva antes de tocar cualquier archivo.
+- Antes de empezar cualquier tarea: `git branch --show-current`; si estás en `master`/`main`, crear y cambiar a rama (`git checkout -b feature/<task-corta>`). Mostrar la rama actual antes de editar.
+- Si hay cambios sin guardar en `master`/`main`, **detenerse** y avisar antes de moverlos.
 - **Nunca** hacer commit ni push directo a `master` o `main`.
-- Antes de empezar cualquier tarea, crear y cambiar a una rama:
-  - `git checkout -b feature/<task-corta>` (ej. `feature/fix-bside-modal-freeze`)
-- Hacer commits y push solo en esa rama: `git push -u origin feature/<task-corta>`.
+- Hacer commits y push solo en la rama de trabajo: `git push -u origin feature/<task-corta>`.
 - Integrar a `master` solo vía PR/revisión (no push directo).
-- Si al iniciar una tarea el repo está en `master`, detenerse y crear la rama primero.
 - Hook local recomendado: `.git/hooks/pre-push` bloqueando push a `master`/`main`.
 
 ## Flujo de trabajo con specs y agentes
@@ -103,7 +103,7 @@ El script `validate` todavía contiene comprobaciones heredadas de QR de cancion
 - El aterrizaje `festival` no dispara mecánica automática; las Reaction Cards llegan por backstage (Streaming/MVP digital-only). `rival_band` abre el duelo solo con al menos 3 jugadores (con 2 continúa sin aviso); `sold_out` activa Double Platinum para la próxima respuesta. No existe mecánica de dados.
 - Las reglas vigentes de Reaction Cards están en [`../ReactionCardRules.md`](../ReactionCardRules.md): todas las preguntas valen 1 punto, ALLIANCE es pacto mutuo de +1, COPYRIGHTS roba todos los puntos de la última ronda y MUTE en Streaming se aplica al current player.
 - ARTIST HOLD dura `ARTIST_HOLD_ROUND = 2`; `nextTurn()` reduce el contador de congelación una vez por ronda.
-- La condición de victoria Expo está definida por `SCORE_TO_WIN = 22` y `setup-game.tsx` envía ese valor al crear la sesión. El backend conserva el `targetScore` recibido y usa 22 como default para otros clientes; mantener ambos lados y sus tests alineados al cambiar la regla.
+- La condición de victoria Expo está definida por `SCORE_TO_WIN = 30` y `setup-game.tsx` envía ese valor al crear la sesión. El backend conserva el `targetScore` recibido y usa 30 como default para sesiones nuevas; las sesiones antiguas sin `targetScore` guardado se normalizan a 22 (legado). Mantener ambos lados y sus tests alineados al cambiar la regla.
 
 ## Documentación
 

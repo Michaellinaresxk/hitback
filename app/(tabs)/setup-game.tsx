@@ -26,42 +26,29 @@ import {
 
 import { SCORE_TO_WIN } from '@/constants/Points';
 
-// 🎵 Géneros disponibles
+// 🎵 Géneros disponibles (simplificado)
 const AVAILABLE_GENRES = [
-  { id: 'ROCK', icon: 'music-note' },
-  { id: 'METAL', icon: 'bolt' },
   { id: 'POP', icon: 'mic' },
+  { id: 'ROCK', icon: 'music-note' },
   { id: 'LATIN', icon: 'public' },
-  { id: 'BACHATA', icon: 'favorite' },
-  { id: 'REGGAETON', icon: 'local-fire-department' },
-  { id: 'MERENGUE', icon: 'celebration' },
   { id: 'HIP_HOP', icon: 'headphones' },
-  { id: 'ELECTRONIC', icon: 'graphic-eq' },
-  { id: 'R&B', icon: 'piano' },
-  { id: 'COUNTRY', icon: 'landscape' },
-  { id: 'JAZZ', icon: 'nightlife' },
+  { id: 'DISCO', icon: 'nightlife' },
+  { id: 'EIGHTIES', icon: 'auto-awesome' },
 ] as const;
 
-const LATIN_SUBGENRES = ['BACHATA', 'REGGAETON', 'MERENGUE'] as const;
+// LATIN engloba toda la música latina (reggaetón, salsa, merengue, bachata, etc.)
+const LATIN_GENRES = ['LATIN', 'REGGAETON', 'BACHATA', 'MERENGUE', 'SALSA'] as const;
+// "80s" engloba pop y rock de los 80s
+const EIGHTIES_GENRES = ['POP', 'ROCK'] as const;
+const EIGHTIES_DECADES = ['1980s'] as const;
 
-// Default mix when no genre is selected (European + Latin market focus)
-const DEFAULT_GENRES = ['POP', 'ROCK'];
-
-// 📅 Décadas disponibles
-const AVAILABLE_DECADES = [
-  { id: '1970s', label: '70s' },
-  { id: '1980s', label: '80s' },
-  { id: '1990s', label: '90s' },
-  { id: '2000s', label: '2000s' },
-  { id: '2010s', label: '2010s' },
-  { id: '2020s', label: '2020s' },
-] as const;
+// Default mix when no genre is selected
+const DEFAULT_GENRES = ['POP', 'ROCK', 'LATIN'];
 
 export default function GameSetupScreen() {
   const { players, addPlayer, removePlayer, startGame } = useGameStore();
   const [playerName, setPlayerName] = useState('');
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
-  const [selectedDecades, setSelectedDecades] = useState<string[]>([]);
   const [step, setStep] = useState<1 | 2>(1);
   // MVP: solo modo digital (Streaming). Se mantiene el tipo/contrato por compatibilidad.
   const playMode: PlayMode = 'digital';
@@ -94,36 +81,10 @@ export default function GameSetupScreen() {
   };
 
   const toggleGenre = (genreId: string) => {
-    setSelectedGenres((prev) => {
-      const has = prev.includes(genreId);
-
-      if (genreId === 'LATIN') {
-        const allLatin = ['LATIN', ...LATIN_SUBGENRES];
-        const isFullySelected = allLatin.every((g) => prev.includes(g));
-        if (isFullySelected) return prev.filter((g) => !allLatin.includes(g as any));
-        const next = new Set(prev);
-        allLatin.forEach((g) => next.add(g));
-        return Array.from(next);
-      }
-
-      if ((LATIN_SUBGENRES as readonly string[]).includes(genreId)) {
-        let next = has ? prev.filter((g) => g !== genreId) : [...prev, genreId];
-        const allSubsSelected = LATIN_SUBGENRES.every((g) => next.includes(g));
-        const hasLatin = next.includes('LATIN');
-        if (allSubsSelected && !hasLatin) next = [...next, 'LATIN'];
-        if (!allSubsSelected && hasLatin) next = next.filter((g) => g !== 'LATIN');
-        return next;
-      }
-
-      return has ? prev.filter((g) => g !== genreId) : [...prev, genreId];
-    });
-  };
-
-  const toggleDecade = (decadeId: string) => {
-    setSelectedDecades((prev) =>
-      prev.includes(decadeId)
-        ? prev.filter((d) => d !== decadeId)
-        : [...prev, decadeId],
+    setSelectedGenres((prev) =>
+      prev.includes(genreId)
+        ? prev.filter((g) => g !== genreId)
+        : [...prev, genreId],
     );
   };
 
@@ -133,17 +94,25 @@ export default function GameSetupScreen() {
       return;
     }
 
-    // Defaults: Pop & Rock (enfoque EU/Latino) y todas las décadas
+    // Defaults: mezcla simple (pop/rock/latino) y sin filtro de décadas en UI
     const forceDefaults = options?.forceDefaults === true;
-    const genres = forceDefaults
-      ? DEFAULT_GENRES
-      : selectedGenres.length > 0
-        ? selectedGenres
-        : DEFAULT_GENRES;
-    const decades = forceDefaults
-      ? ['ANY']
-      : selectedDecades.length > 0
-        ? selectedDecades
+    const selected = forceDefaults ? DEFAULT_GENRES : (selectedGenres.length > 0 ? selectedGenres : DEFAULT_GENRES);
+
+    const genresSet = new Set<string>();
+    for (const g of selected) {
+      if (g === 'LATIN') {
+        LATIN_GENRES.forEach((x) => genresSet.add(x));
+      } else if (g === 'EIGHTIES') {
+        EIGHTIES_GENRES.forEach((x) => genresSet.add(x));
+      } else {
+        genresSet.add(g);
+      }
+    }
+    const genres = Array.from(genresSet);
+
+    const decades =
+      !forceDefaults && selected.includes('EIGHTIES')
+        ? [...EIGHTIES_DECADES]
         : ['ANY'];
     let backendSessionId: string | null = null;
     const worldTourRoutes = Object.fromEntries(
@@ -168,6 +137,7 @@ export default function GameSetupScreen() {
         targetScore: SCORE_TO_WIN,
         timeLimit: gameDurationMinutes * 60,
         playMode,
+        hypeEnabled: true,
         worldTourRoutes: backendWorldTourRoutes,
       });
 
@@ -275,39 +245,13 @@ export default function GameSetupScreen() {
     );
   };
 
-  const renderDecadeItem = ({
-    item,
-  }: {
-    item: { id: string; label: string };
-  }) => {
-    const isSelected = selectedDecades.includes(item.id);
-    return (
-      <TouchableOpacity
-        style={[styles.filterItem, isSelected && styles.filterItemSelected]}
-        onPress={() => toggleDecade(item.id)}
-        activeOpacity={0.7}
-      >
-        <View style={[styles.filterIconWrap, isSelected && styles.filterIconWrapSelected]}>
-          <Text style={[styles.filterDecadeText, isSelected && styles.filterDecadeTextSelected]}>
-            {item.label.replace('s', '')}
-          </Text>
-        </View>
-        <Text
-          style={[styles.filterLabel, isSelected && styles.filterLabelSelected]}
-        >
-          {item.label}
-        </Text>
-      </TouchableOpacity>
-    );
-  };
+  // Décadas removidas de la UI: se usa ANY por defecto (o 1980s si eligen "80s").
 
   const canStart = players.length >= 2 && !isCreatingSession;
   const selectedGenresLabel =
     selectedGenres.length > 0
       ? selectedGenres.map((genre) => t(`setupGame.genres.${genre}`)).join(', ')
       : t('setupGame.all_genres');
-  const selectedDecadesLabel =
-    selectedDecades.length > 0 ? selectedDecades.join(', ') : t('setupGame.all_decades');
 
   return (
     <ScrollView style={styles.container} ref={scrollRef as any}>
@@ -469,30 +413,6 @@ export default function GameSetupScreen() {
             />
           </View>
 
-          {/* 📅 Decades Section */}
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <IconSymbol name='calendar' size={20} color='#F59E0B' />
-              <Text style={styles.sectionTitle}>
-                {t('setupGame.decade_section_title')}{' '}
-                {selectedDecades.length > 0 && `(${selectedDecades.length})`}
-              </Text>
-            </View>
-
-            <Text style={styles.sectionSubtitle}>
-              {t('setupGame.decade_section_hint')}
-            </Text>
-
-            <FlatList
-              data={AVAILABLE_DECADES}
-              keyExtractor={(item) => item.id}
-              renderItem={renderDecadeItem}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.filterList}
-            />
-          </View>
-
           {/* Selection summary */}
           <View style={styles.filtersSummary}>
             <Text style={styles.filtersSummaryTitle}>
@@ -500,8 +420,6 @@ export default function GameSetupScreen() {
             </Text>
             <Text style={styles.filtersSummaryText}>
               {selectedGenresLabel}
-              {' • '}
-              {selectedDecadesLabel}
             </Text>
           </View>
 
