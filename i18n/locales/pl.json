@@ -111,7 +111,8 @@
     "tour_goal_title": "Jak wygrać",
     "tour_goal_1": "Zgaduj piosenki → zdobywaj fanów i przejdź o 1 miasto",
     "tour_goal_2": "Wygraj z 30 fanami albo docierając do przystanku 21",
-    "tour_goal_3": "W miastach zdecyduj: teaser (zwiększa Hype) lub album (zamienia Hype na fanów)"
+    "tour_goal_3": "W miastach zdecyduj: teaser (zwiększa Hype) lub album (zamienia Hype na fanów)",
+    "tour_goal_subtitle": "Wszystko, co musisz wiedzieć przed wyjściem na scenę."
   },
   "settingPage": {
     "sections": {

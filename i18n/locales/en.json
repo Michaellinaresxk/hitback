@@ -111,7 +111,8 @@
     "tour_goal_title": "How to win",
     "tour_goal_1": "Guess songs → gain fans and move 1 city forward",
     "tour_goal_2": "Win with 30 fans or by reaching stop 21",
-    "tour_goal_3": "In cities decide: teaser (raises Hype) or album (turns Hype into fans)"
+    "tour_goal_3": "In cities decide: teaser (raises Hype) or album (turns Hype into fans)",
+    "tour_goal_subtitle": "Everything you need to know before hitting the stage."
   },
   "settingPage": {
     "sections": {

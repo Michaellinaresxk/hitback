@@ -11,6 +11,7 @@ import type { PlayMode } from '@/types/backstage.types';
 import { router } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   Alert,
   FlatList,
@@ -328,35 +329,42 @@ export default function GameSetupScreen() {
             )}
           </View>
 
-          {/* Play Mode (MVP: digital only) */}
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <IconSymbol name='gamecontroller' size={20} color='#EC4899' />
-              <Text style={styles.sectionTitle}>
-                {t('setupGame.playMode.title')}
-              </Text>
-            </View>
-            <View style={styles.playModeFixedCard}>
-              <View style={styles.playModeIconWrap}>
-                <IconSymbol name='wifi' size={24} color='#F9A8D4' />
-              </View>
-              <View style={styles.playModeFixedTextWrap}>
-                <Text style={styles.playModeNameSelected}>
-                  {t('setupGame.playMode.digital.name')}
-                </Text>
-                <Text style={styles.playModeDescription}>
-                  {t('setupGame.playMode.digital.description')}
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Tour goal (simple, non-blocking) */}
+          {/* Cómo se gana */}
           <View style={styles.goalCard}>
-            <Text style={styles.goalCardTitle}>🗺️ {t('setupGame.tour_goal_title')}</Text>
-            <Text style={styles.goalCardLine}>🎯 {t('setupGame.tour_goal_1')}</Text>
-            <Text style={styles.goalCardLine}>🏁 {t('setupGame.tour_goal_2')}</Text>
-            <Text style={styles.goalCardLine}>🔥 {t('setupGame.tour_goal_3')}</Text>
+            <LinearGradient
+              colors={['rgba(99,102,241,0.28)', 'rgba(236,72,153,0.18)', 'rgba(15,23,42,0.0)']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.goalCardGlow}
+            />
+            <View style={styles.goalCardHeader}>
+              <View style={styles.goalCardBadge}>
+                <Text style={styles.goalCardBadgeText}>WORLD TOUR</Text>
+              </View>
+              <Text style={styles.goalCardTitle}>{t('setupGame.tour_goal_title')}</Text>
+              <Text style={styles.goalCardSubtitle}>{t('setupGame.tour_goal_subtitle')}</Text>
+            </View>
+
+            <View style={styles.goalRowItem}>
+              <View style={[styles.goalIconWrap, { backgroundColor: 'rgba(52,211,153,0.16)' }]}>
+                <Text style={styles.goalIcon}>🎯</Text>
+              </View>
+              <Text style={styles.goalCardLine}>{t('setupGame.tour_goal_1')}</Text>
+            </View>
+
+            <View style={styles.goalRowItem}>
+              <View style={[styles.goalIconWrap, { backgroundColor: 'rgba(251,191,36,0.16)' }]}>
+                <Text style={styles.goalIcon}>🏁</Text>
+              </View>
+              <Text style={styles.goalCardLine}>{t('setupGame.tour_goal_2')}</Text>
+            </View>
+
+            <View style={styles.goalRowItem}>
+              <View style={[styles.goalIconWrap, { backgroundColor: 'rgba(249,115,22,0.16)' }]}>
+                <Text style={styles.goalIcon}>🔥</Text>
+              </View>
+              <Text style={styles.goalCardLine}>{t('setupGame.tour_goal_3')}</Text>
+            </View>
           </View>
 
           {/* Step 1 actions */}
@@ -722,15 +730,56 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     marginTop: 8,
     marginBottom: 4,
-    backgroundColor: 'rgba(30, 41, 59, 0.7)',
-    padding: 14,
-    borderRadius: 14,
+    backgroundColor: '#111B31',
+    padding: 18,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(148, 163, 184, 0.16)',
-    gap: 6,
+    borderColor: 'rgba(129, 140, 248, 0.28)',
+    overflow: 'hidden',
   },
-  goalCardTitle: { fontSize: 13, fontWeight: '800', color: '#F8FAFC', marginBottom: 2 },
-  goalCardLine: { fontSize: 12, color: '#CBD5E1', lineHeight: 18 },
+  goalCardGlow: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 120,
+  },
+  goalCardHeader: {
+    marginBottom: 14,
+  },
+  goalCardBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(244,114,182,0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(244,114,182,0.35)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    marginBottom: 10,
+  },
+  goalCardBadgeText: {
+    color: '#F9A8D4',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+  },
+  goalCardTitle: { fontSize: 22, fontWeight: '900', color: '#F8FAFC', marginBottom: 4 },
+  goalCardSubtitle: { fontSize: 13, color: '#94A3B8', lineHeight: 18 },
+  goalRowItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    marginBottom: 10,
+  },
+  goalIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  goalIcon: { fontSize: 18 },
+  goalCardLine: { flex: 1, fontSize: 13, color: '#E2E8F0', lineHeight: 19, paddingTop: 2 },
 
   // Filters summary
   filtersSummary: {
