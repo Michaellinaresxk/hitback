@@ -83,6 +83,11 @@ export default function HomeScreen() {
           <Text style={styles.appTitle}>🎵 HITBACK</Text>
           <Text style={styles.appSubtitle}> {t('home.subtitle')}</Text>
           <Text style={styles.description}>{t('home.description')}</Text>
+          <View style={styles.goalRow}>
+            <View style={styles.goalChip}><Text style={styles.goalChipText}>🎯 {t('home.goal.fans')}</Text></View>
+            <View style={styles.goalChip}><Text style={styles.goalChipText}>🗺️ {t('home.goal.stops')}</Text></View>
+            <View style={styles.goalChip}><Text style={styles.goalChipText}>🔥 {t('home.goal.hype')}</Text></View>
+          </View>
         </View>
 
         {/* Main Content */}
@@ -260,6 +265,26 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 24,
     maxWidth: 280,
+  },
+  goalRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 16,
+  },
+  goalChip: {
+    backgroundColor: 'rgba(30,41,59,0.8)',
+    borderWidth: 1,
+    borderColor: 'rgba(148,163,184,0.2)',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  goalChipText: {
+    color: '#CBD5E1',
+    fontSize: 11,
+    fontWeight: '700',
   },
 
   // Main Content

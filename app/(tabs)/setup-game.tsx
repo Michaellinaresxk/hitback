@@ -351,6 +351,14 @@ export default function GameSetupScreen() {
             </View>
           </View>
 
+          {/* Tour goal (simple, non-blocking) */}
+          <View style={styles.goalCard}>
+            <Text style={styles.goalCardTitle}>🗺️ {t('setupGame.tour_goal_title')}</Text>
+            <Text style={styles.goalCardLine}>🎯 {t('setupGame.tour_goal_1')}</Text>
+            <Text style={styles.goalCardLine}>🏁 {t('setupGame.tour_goal_2')}</Text>
+            <Text style={styles.goalCardLine}>🔥 {t('setupGame.tour_goal_3')}</Text>
+          </View>
+
           {/* Step 1 actions */}
           <View style={styles.startGameContainer}>
             <TouchableOpacity
@@ -708,6 +716,21 @@ const styles = StyleSheet.create({
     color: '#94A3B8',
     lineHeight: 17,
   },
+
+  // Tour goal
+  goalCard: {
+    marginHorizontal: 20,
+    marginTop: 8,
+    marginBottom: 4,
+    backgroundColor: 'rgba(30, 41, 59, 0.7)',
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(148, 163, 184, 0.16)',
+    gap: 6,
+  },
+  goalCardTitle: { fontSize: 13, fontWeight: '800', color: '#F8FAFC', marginBottom: 2 },
+  goalCardLine: { fontSize: 12, color: '#CBD5E1', lineHeight: 18 },
 
   // Filters summary
   filtersSummary: {

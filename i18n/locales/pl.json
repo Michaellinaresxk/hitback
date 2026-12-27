@@ -5,34 +5,39 @@
     "error": "Wystąpił błąd"
   },
   "home": {
-    "subtitle": "Edycja Game Master",
-    "description": "Skanuj karty muzyczne i rywalizuj ze znajomymi",
+    "subtitle": "Muzyczne World Tour",
+    "description": "Zgaduj piosenki, zdobywaj fanów i podbijaj miasta na trasie.",
     "new_game": {
-      "title": "Nowa gra",
-      "subtitle": "2-8 graczy • 20 min"
+      "title": "Nowa Trasa",
+      "subtitle": "2-8 graczy • 21 przystanków"
     },
     "resume_tour": {
-      "title": "Wznów trasę",
-      "subtitle": "Kontynuuj zapisaną trasę World Tour"
+      "title": "Kontynuuj Trasę",
+      "subtitle": "Wznów zapisane World Tour"
     },
     "resume_error": "Nie udało się odzyskać zapisanej trasy. Sprawdź połączenie i spróbuj ponownie.",
     "resume_unavailable": "Ta zapisana trasa nie jest już dostępna.",
     "rules": "Zasady",
     "settings": "Ustawienia",
     "how_works": {
-      "title": "Jak to działa?",
-      "step1": "Dodaj graczy",
-      "step2": "Skanuj karty QR",
-      "step3": "Rywalizuj i baw się dobrze!"
+      "title": "Jak grać?",
+      "step1": "Zbierz zespół",
+      "step2": "Zgaduj piosenki i zdobywaj fanów",
+      "step3": "Podróżuj po miastach aż do finału"
     },
-    "footer": "Wersja Beta • Stworzone z ❤️ dla przyjaciół",
+    "footer": "Wersja beta • Zrobione z ❤️ dla fanów muzyki",
     "hallOfFame": {
       "candidate": "🌟 Kandydat do Muzycznej Galerii Sław",
       "legend": "🏆 MUZYCZNA LEGENDA!"
+    },
+    "goal": {
+      "fans": "Cel: 30 fanów",
+      "stops": "21 przystanków",
+      "hype": "Hype w miastach"
     }
   },
   "setupGame": {
-    "config_game": "Skonfiguruj swoją grę",
+    "config_game": "Przygotuj swoją trasę",
     "players_count": "GRACZE",
     "player_placeholder": "Nazwa gracza",
     "empty_players": "Dodaj graczy, aby rozpocząć",
@@ -47,17 +52,17 @@
     "genre_section_hint": "Wybierz jeden lub więcej gatunków. Jeśli nie wybierzesz, użyjemy miksu Pop i Rock.",
     "decade_section_title": "Dekady (opcjonalnie)",
     "decade_section_hint": "Domyślnie mieszane są wszystkie epoki. Wybierz dekady tylko, jeśli chcesz zawęzić wybór.",
-    "selection_title": "Twój wybór:",
+    "selection_title": "Twoja trasa",
     "all_genres": "Pop & Rock (mix)",
     "all_decades": "Wszystkie dekady",
     "connecting": "Łączenie...",
     "step_indicator": "Krok {{current}} z {{total}}",
-    "step_players_title": "Gracze",
-    "step_music_title": "Muzyka",
-    "step_music_optional": "opcjonalnie",
+    "step_players_title": "Zbierz zespół",
+    "step_music_title": "Wybierz brzmienie trasy",
+    "step_music_optional": "opcjonalne",
     "continue": "DALEJ",
     "back": "Wstecz",
-    "start_with_defaults": "Zacznij z Pop & Rock",
+    "start_with_defaults": "Zacznij z polecaną mieszanką",
     "genres": {
       "ROCK": "Rock",
       "METAL": "Metal",
@@ -102,7 +107,11 @@
         "name": "📡 Streaming",
         "description": "Trasa decyduje: każde backstage ujawnia w aplikacji kartę-niespodziankę."
       }
-    }
+    },
+    "tour_goal_title": "Jak wygrać",
+    "tour_goal_1": "Zgaduj piosenki → zdobywaj fanów i przejdź o 1 miasto",
+    "tour_goal_2": "Wygraj z 30 fanami albo docierając do przystanku 21",
+    "tour_goal_3": "W miastach zdecyduj: teaser (zwiększa Hype) lub album (zamienia Hype na fanów)"
   },
   "settingPage": {
     "sections": {
@@ -254,8 +263,19 @@
       "speed": "Szybkość"
     },
     "scoreboard": {
-      "title": "Puntuaciones",
-      "target": "Cel: {{score}} punktów"
+      "title": "Tabela Trasy",
+      "target": "Cel: {{score}} fanów · 21 przystanków",
+      "fans": "fanów",
+      "stop": "Przystanek {{pos}}/{{total}}"
+    },
+    "kickoff": {
+      "title": "Twoja trasa zaczyna się",
+      "subtitle": "Zaraz wejdziesz na scenę",
+      "start": "Przystanek 0/21 · gotowi do startu",
+      "goal": "Wygraj z 30 fanami albo przechodząc 21 przystanków",
+      "rule": "Każda poprawna odpowiedź = fani i przejście do następnego miasta",
+      "hype": "W miastach możesz budować Hype albo wydać album",
+      "cta": "Rozpocznij show"
     }
   },
   "rewards": {
@@ -752,7 +772,8 @@
       "nowPlaying": "CEL",
       "stop": "PRZYSTANEK",
       "live": "NA ŻYWO",
-      "worldTourTag": "WORLD TOUR"
+      "worldTourTag": "WORLD TOUR",
+      "advanceReason": "Odpowiedziałeś poprawnie i Twój zespół jedzie do następnego przystanku."
     },
     "noCitiesVisited": "Brak odwiedzonych miast"
   },
@@ -1007,6 +1028,7 @@
     },
     "maxed": "Maksymalny Hype",
     "cooled": "Hype gracza {{player}} ostygł",
-    "coolingWarning": "{{player}} ma 1 rundę, aby wydać płytę"
+    "coolingWarning": "{{player}} ma 1 rundę, aby wydać płytę",
+    "explain": "Hype = oczekiwanie na Twój następny album. Zbieraj go albo zamień na fanów."
   }
 }

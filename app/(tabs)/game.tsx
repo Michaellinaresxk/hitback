@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { View, ScrollView, StatusBar } from 'react-native';
+import { View, ScrollView, StatusBar, Modal, Text, TouchableOpacity } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
 // External Components
 import AudioPlayer from '@/components/game/AudioPlayer';
@@ -113,6 +114,19 @@ export default function GameScreen() {
     prepareNextRound,
     testConnection,
   } = useGameFlow();
+
+  // ── Tour kickoff (one-time onboarding) ────────────────────────────────────
+  const [showKickoff, setShowKickoff] = useState(false);
+  const kickoffDismissedRef = useRef(false);
+  useEffect(() => {
+    if (isActive && round === 0 && !flowState.currentRound && !kickoffDismissedRef.current) {
+      setShowKickoff(true);
+    }
+  }, [isActive, round, flowState.currentRound]);
+  const dismissKickoff = useCallback(() => {
+    kickoffDismissedRef.current = true;
+    setShowKickoff(false);
+  }, []);
 
   // ── Feedback ───────────────────────────────────────────────────────────────
   const {
@@ -1552,6 +1566,29 @@ export default function GameScreen() {
         onSelectTarget={handleBackstageTargetSelect}
         onClose={() => void handleBackstageTargetCancel()}
       />
+
+      <Modal visible={showKickoff} transparent animationType="fade" onRequestClose={dismissKickoff}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(2,6,23,0.82)', justifyContent: 'center', alignItems: 'center', padding: 20 }}>
+          <View style={{ width: '100%', maxWidth: 420, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(167,139,250,0.35)', backgroundColor: '#0F172A' }}>
+            <LinearGradient colors={['#312E81', '#6D28D9', '#BE185D']} start={{x:0,y:0}} end={{x:1,y:1}} style={{ padding: 22, alignItems: 'center' }}>
+              <Text style={{ fontSize: 44, marginBottom: 8 }}>🚌🌍</Text>
+              <Text style={{ color: '#F9A8D4', fontSize: 11, fontWeight: '800', letterSpacing: 2 }}>{t('game.kickoff.subtitle')}</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 30, fontWeight: '900', textAlign: 'center', marginTop: 6 }}>{t('game.kickoff.title')}</Text>
+            </LinearGradient>
+            <View style={{ padding: 18, gap: 10 }}>
+              <Text style={{ color: '#E2E8F0', fontSize: 14, lineHeight: 20 }}>📍 {t('game.kickoff.start')}</Text>
+              <Text style={{ color: '#E2E8F0', fontSize: 14, lineHeight: 20 }}>🎯 {t('game.kickoff.goal')}</Text>
+              <Text style={{ color: '#E2E8F0', fontSize: 14, lineHeight: 20 }}>🎵 {t('game.kickoff.rule')}</Text>
+              <Text style={{ color: '#CBD5E1', fontSize: 13, lineHeight: 19 }}>🔥 {t('game.kickoff.hype')}</Text>
+              <TouchableOpacity onPress={dismissKickoff} activeOpacity={0.9} style={{ marginTop: 8, borderRadius: 14, overflow: 'hidden' }}>
+                <LinearGradient colors={['#FDE68A', '#F59E0B']} start={{x:0,y:0}} end={{x:1,y:1}} style={{ paddingVertical: 14, alignItems: 'center' }}>
+                  <Text style={{ color: '#1F2937', fontSize: 16, fontWeight: '900' }}>{t('game.kickoff.cta')}</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       <TourLandingModal
         visible={landingEvent !== null && !comboFlowState.isActive && !showBackstageModal}

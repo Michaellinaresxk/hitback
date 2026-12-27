@@ -5,14 +5,14 @@
     "error": "Ocurrió un error"
   },
   "home": {
-    "subtitle": "Edición Game Master",
-    "description": "Escanea cartas musicales y compite con tus amigos",
+    "subtitle": "World Tour Musical",
+    "description": "Acierta canciones, gana fans y conquista ciudades en tu gira.",
     "new_game": {
-      "title": "Nueva Partida",
-      "subtitle": "2-8 jugadores • 20 min"
+      "title": "Nueva Gira",
+      "subtitle": "2-8 jugadores • 21 paradas"
     },
     "resume_tour": {
-      "title": "Continuar Tour",
+      "title": "Continuar Gira",
       "subtitle": "Retoma tu World Tour guardado"
     },
     "resume_error": "No se pudo recuperar el tour guardado. Comprueba tu conexión e inténtalo de nuevo.",
@@ -20,19 +20,24 @@
     "rules": "Reglas",
     "settings": "Configuración",
     "how_works": {
-      "title": "¿Cómo funciona?",
-      "step1": "Agrega jugadores",
-      "step2": "Escanea cartas QR",
-      "step3": "¡Compite y diviértete!"
+      "title": "¿Cómo se juega?",
+      "step1": "Arma tu banda",
+      "step2": "Acierta canciones y gana fans",
+      "step3": "Viaja por ciudades hasta el show final"
     },
     "hallOfFame": {
       "candidate": "🌟 Candidato al Hall of Fame Musical",
       "legend": "🏆 ¡ES UNA LEYNA MUSICAL!"
     },
-    "footer": "Versión Beta • Hecho con ❤️ para amigos"
+    "footer": "Versión Beta • Hecho con ❤️ para amantes de la música",
+    "goal": {
+      "fans": "Meta: 30 fans",
+      "stops": "21 paradas",
+      "hype": "Hype en ciudades"
+    }
   },
   "setupGame": {
-    "config_game": "Configura tu partida",
+    "config_game": "Prepara tu gira",
     "players_count": "JUGADORES",
     "player_placeholder": "Nombre del jugador",
     "empty_players": "Agrega jugadores para empezar",
@@ -47,17 +52,17 @@
     "genre_section_hint": "Elige uno o varios géneros. Si no eliges ninguno, usaremos un mix de Pop y Rock.",
     "decade_section_title": "Décadas (opcional)",
     "decade_section_hint": "Por defecto se mezclan todas las épocas. Elige décadas solo si quieres limitar.",
-    "selection_title": "Tu selección:",
+    "selection_title": "Tu gira",
     "all_genres": "Pop & Rock (mix)",
     "all_decades": "Todas las décadas",
     "connecting": "Conectando...",
     "step_indicator": "Paso {{current}} de {{total}}",
-    "step_players_title": "Jugadores",
-    "step_music_title": "Música",
+    "step_players_title": "Arma tu banda",
+    "step_music_title": "Elige el sonido del tour",
     "step_music_optional": "opcional",
     "continue": "CONTINUAR",
     "back": "Atrás",
-    "start_with_defaults": "Empezar con Pop & Rock",
+    "start_with_defaults": "Empezar con mezcla recomendada",
     "genres": {
       "ROCK": "Rock",
       "METAL": "Metal",
@@ -102,7 +107,11 @@
         "name": "📡 Streaming",
         "description": "La ruta decide: cada backstage revela una carta sorpresa en la app."
       }
-    }
+    },
+    "tour_goal_title": "Cómo se gana",
+    "tour_goal_1": "Acierta canciones → ganas fans y avanzas 1 ciudad",
+    "tour_goal_2": "Gana con 30 fans o llegando a la parada 21",
+    "tour_goal_3": "En ciudades decidirás: teaser (sube Hype) o disco (convierte Hype en fans)"
   },
   "settingPage": {
     "sections": {
@@ -254,8 +263,19 @@
       "speed": "Velocidad"
     },
     "scoreboard": {
-      "title": "Puntuaciones",
-      "target": "Meta: {{score}} puntos"
+      "title": "Tabla del Tour",
+      "target": "Meta: {{score}} fans · 21 paradas",
+      "fans": "fans",
+      "stop": "Parada {{pos}}/{{total}}"
+    },
+    "kickoff": {
+      "title": "Tu gira comienza",
+      "subtitle": "Estás a punto de salir al escenario",
+      "start": "Parada 0/21 · listos para salir",
+      "goal": "Gana con 30 fans o completando las 21 paradas",
+      "rule": "Cada acierto = ganas fans y avanzas a la siguiente ciudad",
+      "hype": "En ciudades podrás guardar Hype o lanzar tu disco",
+      "cta": "Empezar el show"
     }
   },
   "rewards": {
@@ -752,7 +772,8 @@
       "nowPlaying": "DESTINO",
       "stop": "PARADA",
       "live": "EN VIVO",
-      "worldTourTag": "WORLD TOUR"
+      "worldTourTag": "WORLD TOUR",
+      "advanceReason": "Acertaste la ronda y tu banda avanza a la siguiente parada."
     },
     "noCitiesVisited": "Aún no hay ciudades visitadas"
   },
@@ -1007,6 +1028,7 @@
     },
     "maxed": "Hype al máximo",
     "cooled": "El Hype de {{player}} se enfrió",
-    "coolingWarning": "A {{player}} le queda 1 ronda para lanzar su disco"
+    "coolingWarning": "A {{player}} le queda 1 ronda para lanzar su disco",
+    "explain": "Hype = expectativa por tu próximo disco. Guárdalo o conviértelo en fans."
   }
 }

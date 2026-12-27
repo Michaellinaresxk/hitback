@@ -332,9 +332,10 @@ export default function TravelTransitionScene({
         </View>
 
         <View style={styles.arrivalHintRow}>
-          <Text style={styles.arrivalHintIcon}>📍</Text>
-          <Text style={styles.arrivalHint}>{t('tour.ui.arrivingAtVenue', { venue: venueName })}</Text>
+          <Text style={styles.arrivalHintIcon}>🎸</Text>
+          <Text style={styles.arrivalHint}>{t('tour.ui.advanceReason')}</Text>
         </View>
+        <Text style={styles.arrivalSubHint}>📍 {t('tour.ui.arrivingAtVenue', { venue: venueName })}</Text>
 
         <View style={styles.actions}>
           <TouchableOpacity style={styles.skipButton} onPress={onSkip} activeOpacity={0.8}>
@@ -555,10 +556,18 @@ const styles = StyleSheet.create({
   },
   arrivalHintIcon: { fontSize: 14 },
   arrivalHint: {
-    color: 'rgba(226, 232, 240, 0.78)',
+    color: 'rgba(226, 232, 240, 0.9)',
     fontSize: 13,
     textAlign: 'center',
     flexShrink: 1,
+    fontWeight: '600',
+  },
+  arrivalSubHint: {
+    color: 'rgba(226, 232, 240, 0.7)',
+    fontSize: 12,
+    textAlign: 'center',
+    marginTop: -8,
+    marginBottom: 14,
   },
   actions: {
     flexDirection: 'row',

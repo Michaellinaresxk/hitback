@@ -5,34 +5,39 @@
     "error": "An error occurred"
   },
   "home": {
-    "subtitle": "Game Master Edition",
-    "description": "Scan music cards and compete with your friends",
+    "subtitle": "Music World Tour",
+    "description": "Guess songs, gain fans, and conquer cities on your tour.",
     "new_game": {
-      "title": "New Game",
-      "subtitle": "2-8 players • 20 min"
+      "title": "New Tour",
+      "subtitle": "2-8 players • 21 stops"
     },
     "resume_tour": {
-      "title": "Resume Tour",
-      "subtitle": "Continue your saved World Tour"
+      "title": "Continue Tour",
+      "subtitle": "Resume your saved World Tour"
     },
     "resume_error": "Could not recover the saved tour. Check your connection and try again.",
     "resume_unavailable": "This saved tour is no longer available.",
     "rules": "Rules",
     "settings": "Settings",
     "how_works": {
-      "title": "How it works?",
-      "step1": "Add players",
-      "step2": "Scan QR cards",
-      "step3": "Compete and have fun!"
+      "title": "How does it work?",
+      "step1": "Build your band",
+      "step2": "Guess songs and gain fans",
+      "step3": "Travel cities to the final show"
     },
-    "footer": "Beta Version • Made with ❤️ for friends",
+    "footer": "Beta Version • Made with ❤️ for music lovers",
     "hallOfFame": {
       "candidate": "🌟 Musical Hall of Fame Candidate",
       "legend": "🏆 A MUSICAL LEGEND!"
+    },
+    "goal": {
+      "fans": "Goal: 30 fans",
+      "stops": "21 stops",
+      "hype": "Hype in cities"
     }
   },
   "setupGame": {
-    "config_game": "Set up your game",
+    "config_game": "Set up your tour",
     "players_count": "PLAYERS ",
     "player_placeholder": "Player name",
     "empty_players": "Add players to start",
@@ -47,17 +52,17 @@
     "genre_section_hint": "Choose one or more genres. If you pick none, we'll use a Pop & Rock mix.",
     "decade_section_title": "Decades (optional)",
     "decade_section_hint": "All eras are mixed by default. Pick decades only if you want to narrow it down.",
-    "selection_title": "Your selection:",
+    "selection_title": "Your tour",
     "all_genres": "Pop & Rock (mix)",
     "all_decades": "All decades",
     "connecting": "Connecting...",
     "step_indicator": "Step {{current}} of {{total}}",
-    "step_players_title": "Players",
-    "step_music_title": "Music",
+    "step_players_title": "Build your band",
+    "step_music_title": "Choose the tour sound",
     "step_music_optional": "optional",
     "continue": "CONTINUE",
     "back": "Back",
-    "start_with_defaults": "Start with Pop & Rock",
+    "start_with_defaults": "Start with recommended mix",
     "genres": {
       "ROCK": "Rock",
       "METAL": "Metal",
@@ -102,7 +107,11 @@
         "name": "📡 Streaming",
         "description": "The route decides: each backstage reveals a surprise card in the app."
       }
-    }
+    },
+    "tour_goal_title": "How to win",
+    "tour_goal_1": "Guess songs → gain fans and move 1 city forward",
+    "tour_goal_2": "Win with 30 fans or by reaching stop 21",
+    "tour_goal_3": "In cities decide: teaser (raises Hype) or album (turns Hype into fans)"
   },
   "settingPage": {
     "sections": {
@@ -254,8 +263,19 @@
       "speed": "Speed"
     },
     "scoreboard": {
-      "title": "Puntuaciones",
-      "target": "Goal: {{score}} points"
+      "title": "Tour Leaderboard",
+      "target": "Goal: {{score}} fans · 21 stops",
+      "fans": "fans",
+      "stop": "Stop {{pos}}/{{total}}"
+    },
+    "kickoff": {
+      "title": "Your tour begins",
+      "subtitle": "You are about to hit the stage",
+      "start": "Stop 0/21 · ready to go",
+      "goal": "Win with 30 fans or by completing all 21 stops",
+      "rule": "Each correct answer = gain fans and move to the next city",
+      "hype": "In cities you can build Hype or release your album",
+      "cta": "Start the show"
     }
   },
   "rewards": {
@@ -752,7 +772,8 @@
       "nowPlaying": "DESTINATION",
       "stop": "STOP",
       "live": "LIVE",
-      "worldTourTag": "WORLD TOUR"
+      "worldTourTag": "WORLD TOUR",
+      "advanceReason": "You got the round right and your band moves to the next stop."
     },
     "noCitiesVisited": "No cities visited yet"
   },
@@ -1007,6 +1028,7 @@
     },
     "maxed": "Max Hype",
     "cooled": "{{player}}'s Hype cooled off",
-    "coolingWarning": "{{player}} has 1 round left to release their album"
+    "coolingWarning": "{{player}} has 1 round left to release their album",
+    "explain": "Hype = buzz for your next album. Save it or turn it into fans."
   }
 }
