@@ -34,6 +34,11 @@
       "fans": "Meta: 30 fans",
       "stops": "21 paradas",
       "hype": "Hype en ciudades"
+    },
+    "vibe": {
+      "eyebrow": "🎶 VIVE LA MÚSICA",
+      "title": "Del primer acorde al show final",
+      "text": "21 ciudades. 30 fans. Una sola gira."
     }
   },
   "setupGame": {

@@ -34,6 +34,11 @@
       "fans": "Goal: 30 fans",
       "stops": "21 stops",
       "hype": "Hype in cities"
+    },
+    "vibe": {
+      "eyebrow": "🎶 LIVE THE MUSIC",
+      "title": "From the first chord to the final show",
+      "text": "21 cities. 30 fans. One tour."
     }
   },
   "setupGame": {

@@ -34,6 +34,11 @@
       "fans": "Cel: 30 fanów",
       "stops": "21 przystanków",
       "hype": "Hype w miastach"
+    },
+    "vibe": {
+      "eyebrow": "🎶 ŻYJ MUZYKĄ",
+      "title": "Od pierwszego akordu do finałowego show",
+      "text": "21 miast. 30 fanów. Jedna trasa."
     }
   },
   "setupGame": {
