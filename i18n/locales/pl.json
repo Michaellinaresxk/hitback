@@ -39,7 +39,7 @@
     "how_to_play": "JAK GRAĆ",
     "rule_1": "Skanuj karty QR, aby odtwarzać dźwięk",
     "rule_2": "Rywalizuj wykrzykując odpowiedzi",
-    "rule_3": "Pierwszy gracz, który zdobędzie 22 punkty, wygrywa",
+    "rule_3": "Pierwszy gracz, który zdobędzie 30 punktów, wygrywa",
     "rule_4": "Każda gra trwa maksymalnie 20 minut",
     "start_game": "ROZPOCZNIJ GRĘ",
     "min_players_warning": "Potrzebujesz co najmniej 2 graczy",
@@ -62,7 +62,7 @@
       "ROCK": "Rock",
       "METAL": "Metal",
       "POP": "Pop",
-      "LATIN": "Latynoska (Mix)",
+      "LATIN": "Latino",
       "BACHATA": "Bachata",
       "REGGAETON": "Reggaeton",
       "MERENGUE": "Merengue",
@@ -70,7 +70,10 @@
       "ELECTRONIC": "Elektroniczna",
       "R&B": "R&B",
       "COUNTRY": "Country",
-      "JAZZ": "Jazz"
+      "JAZZ": "Jazz",
+      "DISCO": "Disco",
+      "EIGHTIES": "Lata 80. (Pop & Rock)",
+      "SALSA": "Salsa"
     },
     "current_rules": {
       "next_song": "Naciśnij „Następny utwór”, aby rozpocząć rundę",
@@ -249,6 +252,10 @@
       "normal": "Normalna",
       "battle": "Bitwa",
       "speed": "Szybkość"
+    },
+    "scoreboard": {
+      "title": "Puntuaciones",
+      "target": "Cel: {{score}} punktów"
     }
   },
   "rewards": {
@@ -732,7 +739,20 @@
       "hallOfFame": {
         "candidate": "🌟 Kandidat do Hall of Fame",
         "legend": "🏆 Jesteś Legendą Muzyczną!"
-      }
+      },
+      "onTheWay": "W DRODZE",
+      "travelingTo": "Podróż do {{city}}",
+      "arrivingAtVenue": "Lądowanie w {{venue}}",
+      "tourPass": "KARNET TRASY",
+      "landHere": "Ląduj tutaj",
+      "skip": "Pomiń",
+      "stepTravel": "Podróż",
+      "stepCity": "Miasto",
+      "landed": "WYLĄDOWAŁEŚ W",
+      "nowPlaying": "CEL",
+      "stop": "PRZYSTANEK",
+      "live": "NA ŻYWO",
+      "worldTourTag": "WORLD TOUR"
     },
     "noCitiesVisited": "Brak odwiedzonych miast"
   },
@@ -972,5 +992,21 @@
     "listen": "Słuchaj...",
     "reopenQuestion": "Pokaż pytanie",
     "reactionPickerSubtitle": "{{score}} pkt · Wybierz kartę reakcji"
+  },
+  "hype": {
+    "label": "Hype",
+    "current": "Masz Hype {{flames}}",
+    "teaser": {
+      "title": "Wypuść teaser",
+      "desc": "Twój Hype wzrośnie do {{next}}. Twoja następna płyta będzie warta {{fans}} fanów."
+    },
+    "release": {
+      "title": "Wydaj płytę",
+      "desc": "Zyskujesz teraz {{fans}} fanów. Twój Hype wraca do 0.",
+      "disabled": "Potrzebujesz Hype, aby wydać płytę"
+    },
+    "maxed": "Maksymalny Hype",
+    "cooled": "Hype gracza {{player}} ostygł",
+    "coolingWarning": "{{player}} ma 1 rundę, aby wydać płytę"
   }
 }

@@ -23,6 +23,8 @@ export interface SessionConfig {
   powerCardsPerPlayer: number;
   playMode: PlayMode;
   backstageInterval?: number;
+  hypeEnabled?: boolean;
+  hypeRewards?: number[];
   worldTourRoutes: Record<string, BoardTile[]>;
 }
 
@@ -43,6 +45,8 @@ export interface SessionPlayer {
   name: string;
   score: number;
   boardPosition: number;
+  hype?: number;
+  hypeRoundsLeft?: number | null;
   availableTokens: number[];
   tokens?: number;
   powerCards: PowerCard[];
@@ -80,6 +84,20 @@ export interface GameAward {
   awardId: string;
 }
 
+export interface PendingCityDecision {
+  playerId: string;
+  position: number;
+}
+
+export interface CityDecisionResult {
+  playerId: string;
+  position?: number;
+  choice: 'teaser' | 'release';
+  fansAwarded: number;
+  hype: number;
+  hypeRoundsLeft?: number | null;
+}
+
 export interface GameSession {
   id: string;
   status: 'created' | 'playing' | 'paused' | 'finished';
@@ -96,6 +114,7 @@ export interface GameSession {
   alliances?: SessionAlliance[];
   activeEffects?: SessionActiveEffect[];
   backstageCard?: BackstageCard | null;
+  pendingCityDecision?: PendingCityDecision | null;
   doublePlatinumActive?: boolean;
   powerCardState?: any;
   awards?: GameAward[];
@@ -160,6 +179,8 @@ export interface RoundResult {
   tokenBonus?: number;
   basePoints?: number;
   backstage?: BackstageCard | null;
+  cityDecision?: PendingCityDecision | null;
+  hypeCooled?: string[];
   bSideActivatedPlayerIds?: string[];
   isCandidate?: boolean;
   candidatePlayerId?: string;
@@ -730,6 +751,27 @@ class GameSessionService {
     return this.fetchAPI(`/session/${id}/backstage/discard`, {
       method: 'POST',
       body: JSON.stringify(playerId ? { playerId } : {}),
+    });
+  }
+
+  async submitCityDecision(command: {
+    playerId: string;
+    position: number;
+    choice: 'teaser' | 'release';
+  }): Promise<{
+    success: boolean;
+    result?: CityDecisionResult;
+    players?: SessionPlayer[];
+    gameOver?: boolean;
+    gameWinner?: { id: string; name: string; score: number } | null;
+    session?: GameSession;
+    error?: string;
+  }> {
+    const id = this.currentSessionId;
+    if (!id) throw new Error('No hay sesión activa');
+    return this.fetchAPI(`/session/${id}/city-decision`, {
+      method: 'POST',
+      body: JSON.stringify(command),
     });
   }
 

@@ -4,4 +4,4 @@ export const POINTS_BASE = {
   CHALLENGE: 2,
 };
 
-export const SCORE_TO_WIN = 22;
+export const SCORE_TO_WIN = 30;

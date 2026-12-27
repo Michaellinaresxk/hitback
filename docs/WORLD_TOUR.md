@@ -36,7 +36,7 @@ World Tour tiene una ruta aleatoria independiente de 22 posiciones por jugador: 
 
 `generateRoute()` baraja cada pool y toma cinco ciudades; su orden también cambia. Con los pools actuales hay exactamente **3,169,613,931,076,624,711,680,000 secuencias ordenadas posibles por jugador**. El número depende del contenido de `worldTourCities.json`; no mantener cifras manuales antiguas. Dos jugadores generan rutas independientemente y pueden repetir ciudades.
 
-La forma de la ciudad usada por la ruta es `id`, `emoji`, `tileType`, `country` y `yearFact`. Los pools también conservan campos editoriales históricos, pero la interfaz no los usa. El landing resuelve `city`, `country`, `venue`, `story` y `realFact` desde `i18n/locales/tour-cities.{es,en,pl}.json`, según el idioma activo. Todos los IDs de los pools deben existir en los tres recursos; la prueba `npm run test:tour-locales` verifica cobertura y paridad de claves.
+La forma de la ciudad usada por la ruta es `id`, `emoji`, `tileType`, `country` y `yearFact`. Los pools también conservan campos editoriales históricos, pero la interfaz no los usa. El landing resuelve `city`, `country`, `venue`, `story` y `realFact` desde `i18n/locales/tour-cities.{es,en,pl}.json`, según el idioma activo (la UI de llegada muestra un solo **dato curioso** / `realFact` para mantener el flujo rápido). Todos los IDs de los pools deben existir en los tres recursos; la prueba `npm run test:tour-locales` verifica cobertura y paridad de claves.
 
 Para agregar una ciudad, añádela al array del acto en `constants/worldTourCities.json` y usa uno de los `tileType` declarados en `types/worldTour.types.ts`. Mantén IDs únicos.
 
@@ -52,9 +52,17 @@ Para agregar una ciudad, añádela al array del acto en `constants/worldTourCiti
 
 La posición no se acepta desde el cliente como una escritura autoritativa. Solo el ganador del reveal avanza. Las rutas/posiciones se recuperan desde el backend al reanudar; la copia Expo es de presentación.
 
+## Hype en las ciudades (digital/vinilo)
+
+- Al aterrizar en una ciudad normal (1–20) sin Backstage, el jugador decide en la pantalla de ciudad: **Sacar un teaser** (+1 Hype, máx. 3) o **Lanzar el disco** (convierte Hype en fans: 1→+1, 2→+3, 3→+6).
+- El backend es canónico: guarda `pendingCityDecision` en la sesión y aplica la decisión vía `POST /api/v2/game/session/:id/city-decision`.
+- El Hype se enfría si pasan tantas rondas resueltas como jugadores hay sin que el jugador acierte. Acertar reinicia la cuenta. Backstage conserva el Hype y reinicia la cuenta.
+- En Backstage no hay decisión de Hype (se muestra la carta). Con Hype desactivado o en sesiones legacy, el flujo sigue con "Continuar".
+- UI: transición de viaje (avión) → pantalla de ciudad con foto/venue y un dato curioso; la decisión de Hype aparece ahí mismo cuando `pendingCityDecision` existe.
+
 ## Final del tour y recuperación
 
-- La partida termina cuando un jugador llega a la posición 21 de su ruta o alcanza el `targetScore` (22 por defecto).
+- La partida termina cuando un jugador llega a la posición 21 de su ruta o alcanza el `targetScore` (30 por defecto; sesiones antiguas sin `targetScore` guardado conservan 22).
 - `_checkWinner()` declara ganador a quien alcanza primero alguna de esas condiciones; la otra métrica no se usa como desempate.
 - El botón **Continuar Tour** del inicio recupera sesión ID/capability desde SecureStore, consulta el estado autenticado y reconstruye jugadores, rutas, posiciones y fans.
 - PostgreSQL almacena snapshots JSONB en `game_session_snapshots`; se conserva el hash de la capability, no el token en claro.
@@ -77,7 +85,7 @@ La existencia de `MechanicTrigger` o de `TILE_MECHANICS` por sí sola no signifi
 
 ## Modal de aterrizaje
 
-`TourLandingModal` recibe `visible`, `event` y `onContinue`. Muestra posición, emoji, ciudad, país, venue, tipo, jugador, historia y dato real en el idioma activo. El evento incluye el tile, jugador, transición de acto y nuevo acto opcional. El modal deriva el trigger a partir de `TILE_MECHANICS` y lo entrega al callback. La llegada usa una entrada breve con Reanimated; el botón de continuar permanece disponible de inmediato y `useReducedMotion` desactiva las transiciones cuando el sistema solicita reducir movimiento.
+`TourLandingModal` recibe `visible`, `event` y `onContinue` (más props de decisión Hype). Flujo en 2 pasos: **viaje** (`TravelTransitionScene`, avión/ruta animada) y **ciudad** (foto, venue, dato curioso y decisión 🎧/💿 cuando aplica). El evento incluye el tile, jugador, transición de acto y nuevo acto opcional. El modal deriva el trigger a partir de `TILE_MECHANICS` y lo entrega al callback. Las animaciones usan Reanimated; `useReducedMotion` desactiva transiciones cuando el sistema lo solicita.
 
 ## Límites y trabajo pendiente
 

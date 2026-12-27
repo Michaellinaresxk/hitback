@@ -51,6 +51,7 @@ import GameSetupScreen from './setup-game';
 import CityHistoryModal from '@/components/modal/CityHistoryModal';
 import TourLandingModal from '@/components/modal/TourLandingModal';
 import { MechanicTrigger } from '@/types/worldTour.types';
+import { TILE_MECHANICS } from '@/constants/worldTour';
 
 const PARTNER_REQUIRED_CARDS: ReactionCardType[] = ['FEATURING', 'DUEL', 'ALLIANCE', 'RECORD_DEAL'];
 
@@ -70,6 +71,8 @@ export default function GameScreen() {
     playMode,
     backstageInterval,
     pendingBackstageCard,
+    pendingCityDecision,
+    hypeRewards,
     duelActive,
     duelPlayer1Id,
     duelPlayer2Id,
@@ -87,10 +90,14 @@ export default function GameScreen() {
     advancePlayerBoard,
     activateDoublePlatinum,
     setPendingBackstageCard,
+    setPendingCityDecision,
   } = useGameScreenStore();
 
   // ── City History Modal ────────────────────────────────────────────────
   const [showCityHistory, setShowCityHistory] = useState(false);
+
+  const [cityDecisionBusy, setCityDecisionBusy] = useState(false);
+  const [cityDecisionError, setCityDecisionError] = useState<string | null>(null);
   const selectedPlayerId = showCityHistory ? players[0]?.id : undefined;
   const handleCloseCityHistory = useCallback(() => setShowCityHistory(false), []);
   const handleOpenCityHistory = useCallback(() => setShowCityHistory(true), []);
@@ -156,11 +163,14 @@ export default function GameScreen() {
     score: number;
   } | null>(null);
   const isNextRoundBusyRef = useRef(false);
+  const landingEventRef = useRef<any>(null);
+  const restoredDecisionKeyRef = useRef<string | null>(null);
 
   // ── Turn Actions (must be before hooks that depend on advanceToNextTurn) ───
   const { advanceToNextTurn, resetProcessingRefs, isPowerCardProcessingRef } =
     useGameTurnActions({ nextTurn, prepareNextRound });
   const advanceToNextTurnWithBackstage = useCallback(() => {
+    if (landingEventRef.current) return;
     const pending = useGameStore.getState().pendingBackstageCard;
     if (pending) {
       setBackstageBusy(false);
@@ -521,6 +531,46 @@ export default function GameScreen() {
   }, [isActive, players.length, gameStarted]);
 
   useEffect(() => {
+    landingEventRef.current = landingEvent;
+  }, [landingEvent]);
+
+  // Mark active decision as already shown so restore effect doesn't reopen it.
+  useEffect(() => {
+    if (pendingCityDecision && landingEvent) {
+      restoredDecisionKeyRef.current = `${pendingCityDecision.playerId}:${pendingCityDecision.position}`;
+    }
+  }, [pendingCityDecision, landingEvent]);
+
+  // Restore: if session has pending city decision, reconstruct landing modal.
+  useEffect(() => {
+    if (!pendingCityDecision) {
+      restoredDecisionKeyRef.current = null;
+      return;
+    }
+    const key = `${pendingCityDecision.playerId}:${pendingCityDecision.position}`;
+    if (restoredDecisionKeyRef.current === key) return;
+    if (landingEventRef.current || landingEvent || showPointsModal || showBettingModal || comboFlowState.isActive || showBackstageModal) return;
+    const routes = useGameStore.getState().worldTourRoutes;
+    const localPlayerId = Object.keys(playerIdMap).find(
+      (id) => playerIdMap[id] === pendingCityDecision.playerId,
+    );
+    if (!localPlayerId || !routes) return;
+    const route = routes[localPlayerId];
+    const tile = route?.[pendingCityDecision.position];
+    const player = players.find((p) => p.id === localPlayerId);
+    if (!tile || !player) return;
+    restoredDecisionKeyRef.current = key;
+    const restored = {
+      tile,
+      playerId: localPlayerId,
+      playerName: player.name,
+      isActTransition: false,
+    };
+    landingEventRef.current = restored as any;
+    setLandingEvent(restored);
+  }, [pendingCityDecision, showPointsModal, showBettingModal, comboFlowState.isActive, showBackstageModal, playerIdMap, players, setLandingEvent]);
+
+  useEffect(() => {
     if (flowState.phase === 'question' && flowState.currentRound) {
       setShowPointsModal(true);
     }
@@ -695,8 +745,106 @@ export default function GameScreen() {
     [players, playerIdMap, showSuccess, showError, t],
   );
 
+  const landingBackendPlayerId = landingEvent
+    ? getBackendPlayerId(landingEvent.playerId, players, playerIdMap)
+    : null;
+  const landingCityDecisionPending = Boolean(
+    landingEvent &&
+      pendingCityDecision &&
+      landingBackendPlayerId &&
+      pendingCityDecision.playerId === landingBackendPlayerId &&
+      pendingCityDecision.position === landingEvent.tile.position
+  );
+  const landingPlayer = landingEvent ? players.find((p) => p.id === landingEvent.playerId) : null;
+
+  const handleResolveCityDecision = useCallback(
+    async (choice: 'teaser' | 'release') => {
+      if (!landingEvent || !landingCityDecisionPending || cityDecisionBusy) return;
+      const backendPlayerId = getBackendPlayerId(landingEvent.playerId, players, playerIdMap);
+      setCityDecisionBusy(true);
+      setCityDecisionError(null);
+      try {
+        const res = await gameSessionService.submitCityDecision({
+          playerId: backendPlayerId,
+          position: landingEvent.tile.position,
+          choice,
+        });
+        if (!res?.success) throw new Error((res as any)?.error || 'No se pudo aplicar la decisión');
+        if (Array.isArray(res.players)) {
+          useGameStore.getState().syncPlayersFromBackend(res.players);
+        }
+        setPendingCityDecision(null);
+        restoredDecisionKeyRef.current = null;
+        setCityDecisionError(null);
+
+        if (res.gameOver && (res as any).gameWinner) {
+          landingEventRef.current = null;
+          setLandingEvent(null);
+          setTimeout(async () => {
+            await useGameStore.getState().endGame().catch(() => {});
+          }, 800);
+          return;
+        }
+
+        // After decision: continue with tile mechanic then next round/backstage.
+        const mechanicTrigger = (players.length < 3 && landingEvent.tile.tileType === 'rival_band')
+          ? null
+          : TILE_MECHANICS[landingEvent.tile.tileType];
+        landingEventRef.current = null;
+        setLandingEvent(null);
+        if (!mechanicTrigger) {
+          advanceToNextTurnWithBackstage();
+          return;
+        }
+        switch (mechanicTrigger) {
+          case 'reaction_card':
+            advanceToNextTurnWithBackstage();
+            break;
+          case 'duel':
+            if (players.length >= 3) openDuelModal(landingEvent.playerId);
+            else advanceToNextTurnWithBackstage();
+            break;
+          case 'double_points':
+            try {
+              await gameSessionService.activateDoublePlatinum();
+              activateDoublePlatinum();
+            } catch (error) {
+              showError(
+                t('gameScreen.initErrorTitle'),
+                error instanceof Error ? error.message : t('gameScreen.doublePlatinumError'),
+              );
+            }
+            advanceToNextTurnWithBackstage();
+            break;
+          default:
+            advanceToNextTurnWithBackstage();
+        }
+      } catch (e: any) {
+        setCityDecisionError(e?.message || t('errors.generic', { defaultValue: 'Error' }));
+      } finally {
+        setCityDecisionBusy(false);
+      }
+    },
+    [
+      landingEvent,
+      landingCityDecisionPending,
+      cityDecisionBusy,
+      players,
+      playerIdMap,
+      setPendingCityDecision,
+      setLandingEvent,
+      advanceToNextTurnWithBackstage,
+      activateDoublePlatinum,
+      openDuelModal,
+      showError,
+      t,
+    ],
+  );
+
   const handleTourLandingContinue = useCallback(
     async (mechanicTrigger: MechanicTrigger | null) => {
+      if (landingCityDecisionPending) return;
+      landingEventRef.current = null;
       setLandingEvent(null);
 
       if (!mechanicTrigger) {
@@ -743,6 +891,7 @@ export default function GameScreen() {
       showError,
       players.length,
       t,
+      landingCityDecisionPending,
     ],
   );
 
@@ -1405,12 +1554,18 @@ export default function GameScreen() {
       />
 
       <TourLandingModal
-        visible={landingEvent !== null}
+        visible={landingEvent !== null && !comboFlowState.isActive && !showBackstageModal}
         event={landingEvent}
         hideMechanic={
           players.length < 3 && landingEvent?.tile.tileType === 'rival_band'
         }
         onContinue={handleTourLandingContinue}
+        cityDecisionPending={landingCityDecisionPending}
+        hypeLevel={landingPlayer?.hype ?? 0}
+        hypeRewards={hypeRewards}
+        onResolveCityDecision={handleResolveCityDecision}
+        cityDecisionBusy={cityDecisionBusy}
+        cityDecisionError={cityDecisionError}
 />
 
       <CityHistoryModal

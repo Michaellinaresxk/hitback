@@ -146,6 +146,11 @@ export default function PlayerScoreboard({
                   {player.name}
                 </Text>
                 <Text style={styles.compactScore}>{player.score}</Text>
+                {(player.hype ?? 0) > 0 && (
+                  <Text style={styles.compactHype}>
+                    {'🔥'.repeat(player.hype ?? 0)}{player.hypeRoundsLeft === 1 ? '!' : ''}
+                  </Text>
+                )}
                 {nextBackstage === 1 && (
                   <Text style={styles.compactBackstage}>🎟️</Text>
                 )}
@@ -184,8 +189,8 @@ export default function PlayerScoreboard({
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>🏆 Puntuaciones</Text>
-        <Text style={styles.headerSubtitle}>Meta: {SCORE_TO_WIN} puntos</Text>
+        <Text style={styles.headerTitle}>🏆 {t('game.scoreboard.title', { defaultValue: 'Puntuaciones' })}</Text>
+        <Text style={styles.headerSubtitle}>{t('game.scoreboard.target', { score: SCORE_TO_WIN, defaultValue: `Meta: ${SCORE_TO_WIN} puntos` })}</Text>
       </View>
 
       {/* Banner STOP-BLAST activo */}
@@ -506,6 +511,12 @@ export default function PlayerScoreboard({
                     {player.score}
                   </Text>
                   <Text style={styles.scoreLabel}>pts</Text>
+                  {(player.hype ?? 0) > 0 && (
+                    <Text style={styles.hypeText}>
+                      {'🔥'.repeat(player.hype ?? 0)}
+                      {player.hypeRoundsLeft === 1 ? ' · 1' : ''}
+                    </Text>
+                  )}
                 </View>
                 <View style={styles.tokensBox}>
                   <IconSymbol
@@ -872,6 +883,12 @@ const styles = StyleSheet.create({
     marginLeft: 2,
     fontWeight: '500',
   },
+  hypeText: {
+    fontSize: 10,
+    color: '#F97316',
+    marginLeft: 6,
+    fontWeight: '700',
+  },
   tokensBox: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   tokensValue: { fontSize: 13, fontWeight: '600', color: '#F59E0B' },
   tokensValueFrozen: { color: '#475569' },
@@ -933,6 +950,7 @@ const styles = StyleSheet.create({
   compactFrozenText: { fontSize: 12 },
   compactBSideText: { fontSize: 12 },
   compactBackstage: { fontSize: 12 },
+  compactHype: { fontSize: 10, marginTop: 2 },
 
   duelBanner: {
     backgroundColor: 'rgba(249, 115, 22, 0.1)',

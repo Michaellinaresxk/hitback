@@ -1,20 +1,35 @@
-// services/soundEffectsService.ts - HITBACK Sound Effects Service
+// services/SoundEffectsService.ts - HITBACK Sound Effects Service
 // 🔊 Maneja efectos de sonido del juego (SFX)
 
 import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 
-export type SoundEffect = 'correct' | 'wrong' | 'victory';
+export type SoundEffect =
+  | 'correct'
+  | 'wrong'
+  | 'victory'
+  | 'whoosh'
+  | 'stamp'
+  | 'crowd'
+  | 'reveal';
 
 const SOUND_FILES: Record<SoundEffect, any> = {
   correct: require('@/assets/sounds/correct.mp3'),
   wrong: require('@/assets/sounds/wrong.mp3'),
   victory: require('@/assets/sounds/victory.mp3'),
+  whoosh: require('@/assets/sounds/whoosh.wav'),
+  stamp: require('@/assets/sounds/stamp.wav'),
+  crowd: require('@/assets/sounds/crowd.wav'),
+  reveal: require('@/assets/sounds/reveal.wav'),
 };
 
 const DEFAULT_VOLUMES: Record<SoundEffect, number> = {
   correct: 0.8,
   wrong: 0.7,
   victory: 1.0,
+  whoosh: 0.55,
+  stamp: 0.7,
+  crowd: 0.6,
+  reveal: 0.75,
 };
 
 interface SoundCache {
@@ -59,7 +74,15 @@ class SoundEffectsService {
   }
 
   private async preloadAllSounds(): Promise<void> {
-    const effects: SoundEffect[] = ['correct', 'wrong', 'victory'];
+    const effects: SoundEffect[] = [
+      'correct',
+      'wrong',
+      'victory',
+      'whoosh',
+      'stamp',
+      'crowd',
+      'reveal',
+    ];
 
     for (const effect of effects) {
       try {
@@ -93,7 +116,9 @@ class SoundEffectsService {
         player.play();
         // Best-effort cleanup after a short delay
         setTimeout(() => {
-          try { player.remove(); } catch {}
+          try {
+            player.remove();
+          } catch {}
         }, 4000);
       }
     } catch (error) {
@@ -101,14 +126,41 @@ class SoundEffectsService {
     }
   }
 
-  async playCorrect(): Promise<void> { await this.play('correct'); }
-  async playWrong(): Promise<void> { await this.play('wrong'); }
-  async playVictory(): Promise<void> { await this.play('victory'); }
+  async playCorrect(): Promise<void> {
+    await this.play('correct');
+  }
+  async playWrong(): Promise<void> {
+    await this.play('wrong');
+  }
+  async playVictory(): Promise<void> {
+    await this.play('victory');
+  }
+  async playWhoosh(): Promise<void> {
+    await this.play('whoosh');
+  }
+  async playStamp(): Promise<void> {
+    await this.play('stamp');
+  }
+  async playCrowd(): Promise<void> {
+    await this.play('crowd');
+  }
+  async playReveal(): Promise<void> {
+    await this.play('reveal');
+  }
 
-  setMuted(muted: boolean): void { this.isMuted = muted; }
-  toggleMute(): boolean { this.isMuted = !this.isMuted; return this.isMuted; }
-  isSoundMuted(): boolean { return this.isMuted; }
-  setMasterVolume(volume: number): void { this.masterVolume = Math.max(0, Math.min(1, volume)); }
+  setMuted(muted: boolean): void {
+    this.isMuted = muted;
+  }
+  toggleMute(): boolean {
+    this.isMuted = !this.isMuted;
+    return this.isMuted;
+  }
+  isSoundMuted(): boolean {
+    return this.isMuted;
+  }
+  setMasterVolume(volume: number): void {
+    this.masterVolume = Math.max(0, Math.min(1, volume));
+  }
 
   async dispose(): Promise<void> {
     for (const [, cached] of this.soundCache.entries()) {

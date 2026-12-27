@@ -26,6 +26,8 @@ export function useGameScreenStore() {
   const pendingBackstageCard = useGameStore(
     (state) => state.pendingBackstageCard,
   );
+  const pendingCityDecision = useGameStore((state) => state.pendingCityDecision);
+  const hypeRewards = useGameStore((state) => state.hypeRewards);
 
   // Duel
   const duelActive = useGameStore((state) => state.duelActive);
@@ -74,6 +76,7 @@ export function useGameScreenStore() {
   const setPendingBackstageCard = useGameStore(
     (state) => state.setPendingBackstageCard,
   );
+  const setPendingCityDecision = useGameStore((state) => state.setPendingCityDecision);
 
   return {
     // State
@@ -89,6 +92,8 @@ export function useGameScreenStore() {
     playMode,
     backstageInterval,
     pendingBackstageCard,
+    pendingCityDecision,
+    hypeRewards,
     duelActive,
     duelPlayer1Id,
     duelPlayer2Id,
@@ -121,5 +126,6 @@ export function useGameScreenStore() {
     advancePlayerBoard,
     activateDoublePlatinum,
     setPendingBackstageCard,
+    setPendingCityDecision,
   };
 }

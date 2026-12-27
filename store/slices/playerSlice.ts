@@ -24,6 +24,8 @@ export const createPlayerSlice = ((set, get, ..._rest) => ({
       isCurrentTurn: false,
       availableTokens: [1, 2, 3],
       boardPosition: 0,
+      hype: 0,
+      hypeRoundsLeft: null,
       powerCards: [],
       currentBet: 0,
       isImmune: false,
@@ -531,6 +533,8 @@ export const createPlayerSlice = ((set, get, ..._rest) => ({
       name: string;
       score: number;
       boardPosition?: number;
+      hype?: number;
+      hypeRoundsLeft?: number | null;
       availableTokens: number[];
       stats?: {
         correctAnswers?: number;
@@ -563,6 +567,11 @@ export const createPlayerSlice = ((set, get, ..._rest) => ({
             score: backendPlayer.score,
             boardPosition:
               backendPlayer.boardPosition ?? localPlayer.boardPosition,
+            hype: Math.max(0, Number(backendPlayer.hype) || 0),
+            hypeRoundsLeft:
+              backendPlayer.hypeRoundsLeft == null
+                ? null
+                : Math.max(0, Number(backendPlayer.hypeRoundsLeft) || 0),
             correctAnswers:
               backendPlayer.stats?.correctAnswers ?? localPlayer.correctAnswers,
             availableTokens:

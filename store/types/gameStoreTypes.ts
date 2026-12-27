@@ -1,7 +1,7 @@
 import { CurrentCard } from '@/types/game.types';
 import { BoardTile } from '@/types/worldTour.types';
 import type { BackstageCard, PlayMode } from '@/types/backstage.types';
-import type { GameSession, GameAward } from '@/services/GameSessionService';
+import type { GameSession, GameAward, PendingCityDecision } from '@/services/GameSessionService';
 
 export interface Player {
   id: string;
@@ -20,6 +20,8 @@ export interface Player {
   difficultyStreaks: Record<string, number>;
   isFrozen: boolean; // ❄️ true = su próximo turno será saltado
   boardPosition: number; // 🗺️ World Tour: 0-21
+  hype: number; // 0-3
+  hypeRoundsLeft: number | null;
   frozenForRound: number | null;
   artistHoldRoundsLeft: number;
   lossStreak: number;
@@ -39,6 +41,8 @@ export interface GameState {
   playMode: PlayMode | null;
   backstageInterval: number | null;
   pendingBackstageCard: BackstageCard | null;
+  pendingCityDecision: PendingCityDecision | null;
+  hypeRewards: number[] | null;
   currentTurn: number;
   gameMode: 'normal' | 'battle' | 'speed' | 'viral';
   timeLeft: number;
@@ -135,6 +139,8 @@ export interface GameStore extends GameState {
       name: string;
       score: number;
       boardPosition?: number;
+      hype?: number;
+      hypeRoundsLeft?: number | null;
       availableTokens: number[];
       stats?: {
         correctAnswers?: number;
@@ -176,6 +182,7 @@ export interface GameStore extends GameState {
     backendPlayers?: Parameters<GameStore['syncPlayersFromBackend']>[0],
   ) => void;
   setPendingBackstageCard: (card: BackstageCard | null) => void;
+  setPendingCityDecision: (decision: PendingCityDecision | null) => void;
   setGameDuration: (minutes: number) => void;
   startTimer: (duration: number) => void;
   stopTimer: () => void;

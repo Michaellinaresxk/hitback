@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useVisitedCities } from '@/hooks/useVisitedCities';
 import type { GameFlow } from '@/hooks/useGameFlow';
 import type { Player } from '@/store/types/gameStoreTypes';
@@ -72,6 +73,7 @@ export function usePointsActions({
   showInfo,
   showWarning,
 }: UsePointsActionsParams) {
+  const { t } = useTranslation();
   const [showPointsModal, setShowPointsModal] = useState(false);
   const [bSideNotification, setBSideNotification] =
     useState<BSideNotification | null>(null);
@@ -253,11 +255,44 @@ export function usePointsActions({
             if (names.length > 0) setBSideNotification({ visible: true, playerNames: names });
           }
 
+          if (Array.isArray(result.hypeCooled) && result.hypeCooled.length > 0) {
+            const names = result.hypeCooled
+              .map((bid: string) => players.find((p) => getBackendPlayerId(p.id, players, playerIdMap) === bid)?.name)
+              .filter((name: any): name is string => !!name);
+            names.forEach((name: string) => {
+              showInfo('🧊 Hype', t('hype.cooled', { player: name, defaultValue: `${name}'s Hype cooled off` }));
+            });
+          }
+
+          // Warn when a player has only 1 round left to use hype.
+          const playersAfter = Array.isArray(result.players) ? result.players : [];
+          playersAfter.forEach((bp: any) => {
+            if ((bp?.hype ?? 0) > 0 && bp?.hypeRoundsLeft === 1) {
+              const local = players.find((p) => getBackendPlayerId(p.id, players, playerIdMap) === bp.id);
+              if (local) {
+                showWarning('🔥 Hype', t('hype.coolingWarning', { player: local.name, defaultValue: `${local.name} has 1 round left to release their album` }));
+              }
+            }
+          });
+
           // 5️⃣ World Tour: always advance the correct player's board tile
           const tile = advancePlayerBoard(playerId);
           if (Array.isArray(result.players)) {
             useGameStore.getState().syncPlayersFromBackend(result.players);
           }
+
+          // Use server-authoritative position for the landing event (backend is canonical).
+          const backendPlayerId = getBackendPlayerId(playerId, players, playerIdMap);
+          const backendPlayer = Array.isArray(result.players)
+            ? result.players.find((bp: any) => bp?.id === backendPlayerId)
+            : null;
+          const serverPosition =
+            (typeof backendPlayer?.boardPosition === 'number' ? backendPlayer.boardPosition : null) ??
+            (typeof result.cityDecision?.position === 'number' ? result.cityDecision.position : null) ??
+            tile?.position;
+          const route = useGameStore.getState().worldTourRoutes?.[playerId];
+          const landingTile =
+            route && typeof serverPosition === 'number' ? (route[serverPosition] ?? tile) : tile;
 
           const backstageCard = (result.backstage ?? null) as BackstageCard | null;
           if (backstageCard) {
@@ -269,6 +304,7 @@ export function usePointsActions({
             if (backstageCard) {
               useGameStore.getState().setPendingBackstageCard(null);
             }
+            useGameStore.getState().setPendingCityDecision(null);
             // Determinar mensaje final basado en si fue candidato o leyenda
             let finalMessage = '';
             if (result.isCandidate && !candidateAdmittedRef.current) {
@@ -293,8 +329,36 @@ export function usePointsActions({
             return;
           }
 
-          // 7️⃣ Combo flow — board already advanced, combo takes UI control
+          // Persist city decision in store (source of truth for modal/restore).
+          if (result.cityDecision) {
+            useGameStore.getState().setPendingCityDecision(result.cityDecision);
+          } else {
+            useGameStore.getState().setPendingCityDecision(null);
+          }
+
+          // Prepare landing event (even when combo happens). The UI hides it during combo.
+          let pendingLanding: TourLandingEvent | null = null;
+          if (landingTile) {
+            const previousAct = getActForPosition(landingTile.position - 1);
+            const currentAct = getActForPosition(landingTile.position);
+            const isActTransition =
+              currentAct !== previousAct && currentAct !== 'start';
+            pendingLanding = {
+              tile: landingTile,
+              playerId,
+              playerName: player.name,
+              isActTransition,
+              newActId:
+                isActTransition && currentAct !== 'finish'
+                  ? currentAct
+                  : undefined,
+            };
+          }
+
+          // 7️⃣ Combo flow — board already advanced, combo takes UI control.
+          // Landing/backstage come after combo closes (modal hidden while combo active).
           if (result.comboStatus) {
+            if (pendingLanding) setLandingEvent(pendingLanding);
             activateCombo({
               playerId,
               playerName: player.name,
@@ -307,22 +371,8 @@ export function usePointsActions({
           }
 
           // 8️⃣ Normal flow: show landing modal or go to next turn
-          if (tile) {
-            const previousAct = getActForPosition(tile.position - 1);
-            const currentAct = getActForPosition(tile.position);
-            const isActTransition =
-              currentAct !== previousAct && currentAct !== 'start';
-
-            setLandingEvent({
-              tile,
-              playerId,
-              playerName: player.name,
-              isActTransition,
-              newActId:
-                isActTransition && currentAct !== 'finish'
-                  ? currentAct
-                  : undefined,
-            });
+          if (pendingLanding) {
+            setLandingEvent(pendingLanding);
           } else {
             // Fallback: no route active, go to next turn directly
             setTimeout(() => {
