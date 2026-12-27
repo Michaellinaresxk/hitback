@@ -146,6 +146,7 @@ export default function PlayerScoreboard({
                   {player.name}
                 </Text>
                 <Text style={styles.compactScore}>{player.score}</Text>
+                <Text style={styles.compactStop}>{player.boardPosition ?? 0}/21</Text>
                 {(player.hype ?? 0) > 0 && (
                   <Text style={styles.compactHype}>
                     {'🔥'.repeat(player.hype ?? 0)}{player.hypeRoundsLeft === 1 ? '!' : ''}
@@ -510,11 +511,13 @@ export default function PlayerScoreboard({
                   >
                     {player.score}
                   </Text>
-                  <Text style={styles.scoreLabel}>pts</Text>
+                  <Text style={styles.scoreLabel}>{t('game.scoreboard.fans', { defaultValue: 'fans' })}</Text>
+                  <Text style={styles.stopLabel}>
+                    {t('game.scoreboard.stop', { pos: player.boardPosition ?? 0, total: 21, defaultValue: `Parada ${player.boardPosition ?? 0}/21` })}
+                  </Text>
                   {(player.hype ?? 0) > 0 && (
                     <Text style={styles.hypeText}>
                       {'🔥'.repeat(player.hype ?? 0)}
-                      {player.hypeRoundsLeft === 1 ? ' · 1' : ''}
                     </Text>
                   )}
                 </View>
@@ -883,6 +886,12 @@ const styles = StyleSheet.create({
     marginLeft: 2,
     fontWeight: '500',
   },
+  stopLabel: {
+    fontSize: 10,
+    color: '#A5B4FC',
+    marginLeft: 8,
+    fontWeight: '600',
+  },
   hypeText: {
     fontSize: 10,
     color: '#F97316',
@@ -939,6 +948,7 @@ const styles = StyleSheet.create({
     maxWidth: 80,
   },
   compactScore: { fontSize: 15, fontWeight: '800', color: '#F59E0B' },
+  compactStop: { fontSize: 9, fontWeight: '700', color: '#A5B4FC', marginTop: 1 },
   compactPowerCard: { fontSize: 12, color: '#FFD700', fontWeight: '600' },
   compactBoostBadge: {
     backgroundColor: '#FFD700',

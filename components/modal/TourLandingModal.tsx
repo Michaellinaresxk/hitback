@@ -420,7 +420,8 @@ export default function TourLandingModal({
                 <View style={styles.hypeMeter}>
                   <Text style={styles.hypeMeterLabel}>{t('hype.label', { defaultValue: 'Hype' })}</Text>
                   <Text style={styles.hypeMeterFlames}>{hype > 0 ? '🔥'.repeat(hype) : '○ ○ ○'}</Text>
-                  <Text style={styles.hypeMeterHint}>
+                  <Text style={styles.hypeMeterHint}>{t('hype.explain')}</Text>
+                  <Text style={styles.hypeMeterState}>
                     {hype <= 0
                       ? t('hype.release.disabled', { defaultValue: 'Necesitas Hype para lanzar un disco' })
                       : t('hype.current', { flames: '🔥'.repeat(hype), defaultValue: `Hype ${'🔥'.repeat(hype)}` })}
@@ -848,9 +849,17 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   hypeMeterHint: {
-    color: '#CBD5E1',
+    color: '#E2E8F0',
     fontSize: 12,
-    marginTop: 4,
+    marginTop: 6,
+    textAlign: 'center',
+    lineHeight: 17,
+  },
+  hypeMeterState: {
+    color: '#FDBA74',
+    fontSize: 11,
+    marginTop: 6,
+    fontWeight: '700',
   },
   decisionButton: {
     borderRadius: 16,

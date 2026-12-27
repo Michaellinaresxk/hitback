@@ -5,34 +5,44 @@
     "error": "Wystąpił błąd"
   },
   "home": {
-    "subtitle": "Edycja Game Master",
-    "description": "Skanuj karty muzyczne i rywalizuj ze znajomymi",
+    "subtitle": "Muzyczne World Tour",
+    "description": "Zgaduj piosenki, zdobywaj fanów i podbijaj miasta na trasie.",
     "new_game": {
-      "title": "Nowa gra",
-      "subtitle": "2-8 graczy • 20 min"
+      "title": "Nowa Trasa",
+      "subtitle": "2-8 graczy • 21 przystanków"
     },
     "resume_tour": {
-      "title": "Wznów trasę",
-      "subtitle": "Kontynuuj zapisaną trasę World Tour"
+      "title": "Kontynuuj Trasę",
+      "subtitle": "Wznów zapisane World Tour"
     },
     "resume_error": "Nie udało się odzyskać zapisanej trasy. Sprawdź połączenie i spróbuj ponownie.",
     "resume_unavailable": "Ta zapisana trasa nie jest już dostępna.",
     "rules": "Zasady",
     "settings": "Ustawienia",
     "how_works": {
-      "title": "Jak to działa?",
-      "step1": "Dodaj graczy",
-      "step2": "Skanuj karty QR",
-      "step3": "Rywalizuj i baw się dobrze!"
+      "title": "Jak grać?",
+      "step1": "Zbierz zespół",
+      "step2": "Zgaduj piosenki i zdobywaj fanów",
+      "step3": "Podróżuj po miastach aż do finału"
     },
-    "footer": "Wersja Beta • Stworzone z ❤️ dla przyjaciół",
+    "footer": "Wersja beta • Zrobione z ❤️ dla fanów muzyki",
     "hallOfFame": {
       "candidate": "🌟 Kandydat do Muzycznej Galerii Sław",
       "legend": "🏆 MUZYCZNA LEGENDA!"
+    },
+    "goal": {
+      "fans": "Cel: 30 fanów",
+      "stops": "21 przystanków",
+      "hype": "Hype w miastach"
+    },
+    "vibe": {
+      "eyebrow": "🎶 ŻYJ MUZYKĄ",
+      "title": "Od pierwszego akordu do finałowego show",
+      "text": "21 miast. 30 fanów. Jedna trasa."
     }
   },
   "setupGame": {
-    "config_game": "Skonfiguruj swoją grę",
+    "config_game": "Przygotuj swoją trasę",
     "players_count": "GRACZE",
     "player_placeholder": "Nazwa gracza",
     "empty_players": "Dodaj graczy, aby rozpocząć",
@@ -47,17 +57,17 @@
     "genre_section_hint": "Wybierz jeden lub więcej gatunków. Jeśli nie wybierzesz, użyjemy miksu Pop i Rock.",
     "decade_section_title": "Dekady (opcjonalnie)",
     "decade_section_hint": "Domyślnie mieszane są wszystkie epoki. Wybierz dekady tylko, jeśli chcesz zawęzić wybór.",
-    "selection_title": "Twój wybór:",
+    "selection_title": "Twoja trasa",
     "all_genres": "Pop & Rock (mix)",
     "all_decades": "Wszystkie dekady",
     "connecting": "Łączenie...",
     "step_indicator": "Krok {{current}} z {{total}}",
-    "step_players_title": "Gracze",
-    "step_music_title": "Muzyka",
-    "step_music_optional": "opcjonalnie",
+    "step_players_title": "Zbierz zespół",
+    "step_music_title": "Wybierz brzmienie trasy",
+    "step_music_optional": "opcjonalne",
     "continue": "DALEJ",
     "back": "Wstecz",
-    "start_with_defaults": "Zacznij z Pop & Rock",
+    "start_with_defaults": "Zacznij z polecaną mieszanką",
     "genres": {
       "ROCK": "Rock",
       "METAL": "Metal",
@@ -102,15 +112,21 @@
         "name": "📡 Streaming",
         "description": "Trasa decyduje: każde backstage ujawnia w aplikacji kartę-niespodziankę."
       }
-    }
+    },
+    "tour_goal_title": "Jak wygrać",
+    "tour_goal_1": "Zgaduj piosenki → zdobywaj fanów i przejdź o 1 miasto",
+    "tour_goal_2": "Wygraj z 30 fanami albo docierając do przystanku 21",
+    "tour_goal_3": "W miastach zdecyduj: teaser (zwiększa Hype) lub album (zamienia Hype na fanów)",
+    "tour_goal_subtitle": "Wszystko, co musisz wiedzieć przed wyjściem na scenę."
   },
   "settingPage": {
     "sections": {
-      "game_config": "USTAWIENIA GRY",
+      "game_config": "Język i preferencje",
       "features": "FUNKCJE",
       "preferences": "PREFERENCJE",
       "advanced": "ZAAWANSOWANE",
-      "selected_language": "Wybrany język:"
+      "selected_language": "Wybrany język:",
+      "language_hint": "Język i preferencje"
     },
     "units": {
       "min": "{{count}} min",
@@ -123,7 +139,8 @@
     },
     "duration": {
       "title": "Czas trwania gry",
-      "desc": "Maksymalny czas na grę"
+      "desc": "Maksymalny czas na grę",
+      "hint": "Czas trwania gry"
     },
     "winning_score": {
       "title": "Punkty do wygrania",
@@ -169,28 +186,32 @@
   },
   "help": {
     "objective": {
-      "title": "🎯 CEL",
-      "text": "Bądź pierwszym graczem, który zdobędzie <1>{{score}} punktów</1> lub zdobędzie najwyższy wynik po <1>{{time}} minutach</1> gry."
+      "title": "🎯 Cel",
+      "text": "Przejdź muzyczne <1>World Tour</1>: zgaduj piosenki, zdobywaj <1>fanów</1> i przemieszczaj się po miastach. Wygraj, zdobywając <1>{{score}} fanów</1> albo kończąc <1>21 przystanków</1>."
     },
     "setup": {
-      "title": "📱 KONFIGURACJA",
-      "step1": "Game Master otwiera aplikację i tworzy nową grę",
-      "step2": "Dodaj graczy ręcznie (2-8 osób)",
-      "step3": "Rozdaj po 5 fizycznych kart każdemu graczowi",
-      "step4": "Rozpocznij grę!"
+      "title": "⚙️ Przygotowanie",
+      "step1": "Dodaj 2-8 graczy (Twój zespół).",
+      "step2": "Wybierz styl muzyczny (opcjonalnie): Pop, Rock, Latino, Hip Hop, Disco lub lata 80.",
+      "step3": "Rozpocznij trasę. Aplikacja prowadzi grę (bez QR).",
+      "step4": "Game Master odtwarza audio i potwierdza, kto odpowiedział dobrze."
     },
     "flow": {
-      "title": "⚡ PRZEBIEG GRY",
-      "normal_round": "Normalna runda:",
-      "normal_steps": "• Gracz skanuje swoją kartę QR\n• Dźwięk jest odtwarzany na urządzeniu Game Mastera (5 sekund)\n• Pytanie pojawia się na ekranie Game Mastera\n• Wszyscy rywalizują wykrzykując odpowiedź\n• Game Master wybiera zwycięzcę\n• Punkty są dodawane automatycznie",
-      "rotation": "Rotacja:",
-      "rotation_steps": "• Zwycięzca zostaje kolejnym DJ-em\n• W przypadku remisu Game Master decyduje, kto będzie następny"
+      "title": "🎮 Jak grać",
+      "normal_round": "Runda muzyczna",
+      "normal_steps": "1. Otwórz rundę\n2. Leć piosenka\n3. Wszyscy mogą odpowiadać\n4. GM wybiera zwycięzcę i przyznawane są fany",
+      "rotation": "Trasa i miasta",
+      "rotation_steps": "• Każda poprawna odpowiedź = +fani i ruch o 1 miasto\n• W miastach wybierz Hype: 🎧 Teaser lub 💿 Wydaj album\n• W trybie Streaming są przystanki Backstage z niespodziankami\n• Niektóre pola uruchamiają pojedynki lub bonusy"
     },
     "card_types_title": "🃏 TYPY KART",
     "special_modes_title": "🎮 TRYBY SPECJALNE",
     "tips": {
-      "title": "💡 WSKAZÓWKI",
-      "list": "• Utrzymuj wysoki poziom głośności, aby wszyscy słyszeli\n• Jako Game Master bądź sprawiedliwy, ale szybki w podejmowaniu decyzji\n• Zabawa jest ważniejsza niż wygrana!\n• W razie wątpliwości Game Master ma ostateczne zdanie"
+      "title": "💡 Wskazówki",
+      "list": "• Fani = punkty trasy (cel {{score}}).\n• Hype zamienia się w fanów, gdy wydasz album.\n• Jeśli nikt nie trafi, nikt się nie przesuwa.\n• Wygrywa ten, kto pierwszy zdobędzie {{score}} fanów albo dotrze do końca trasy."
+    },
+    "hero": {
+      "eyebrow": "WORLD TOUR · ZASADY",
+      "subtitle": "Poznaj podstawy i wyjdź na scenę."
     }
   },
   "game": {
@@ -254,8 +275,19 @@
       "speed": "Szybkość"
     },
     "scoreboard": {
-      "title": "Puntuaciones",
-      "target": "Cel: {{score}} punktów"
+      "title": "Tabela Trasy",
+      "target": "Cel: {{score}} fanów · 21 przystanków",
+      "fans": "fanów",
+      "stop": "Przystanek {{pos}}/{{total}}"
+    },
+    "kickoff": {
+      "title": "Twoja trasa zaczyna się",
+      "subtitle": "Zaraz wejdziesz na scenę",
+      "start": "Przystanek 0/21 · gotowi do startu",
+      "goal": "Wygraj z 30 fanami albo przechodząc 21 przystanków",
+      "rule": "Każda poprawna odpowiedź = fani i przejście do następnego miasta",
+      "hype": "W miastach możesz budować Hype albo wydać album",
+      "cta": "Rozpocznij show"
     }
   },
   "rewards": {
@@ -752,7 +784,8 @@
       "nowPlaying": "CEL",
       "stop": "PRZYSTANEK",
       "live": "NA ŻYWO",
-      "worldTourTag": "WORLD TOUR"
+      "worldTourTag": "WORLD TOUR",
+      "advanceReason": "Odpowiedziałeś poprawnie i Twój zespół jedzie do następnego przystanku."
     },
     "noCitiesVisited": "Brak odwiedzonych miast"
   },
@@ -1007,6 +1040,8 @@
     },
     "maxed": "Maksymalny Hype",
     "cooled": "Hype gracza {{player}} ostygł",
-    "coolingWarning": "{{player}} ma 1 rundę, aby wydać płytę"
-  }
+    "coolingWarning": "{{player}} ma 1 rundę, aby wydać płytę",
+    "explain": "Hype = oczekiwanie na Twój następny album. Zbieraj go albo zamień na fanów."
+  },
+  "settings": "Ustawienia"
 }

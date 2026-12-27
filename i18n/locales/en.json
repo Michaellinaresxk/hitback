@@ -5,34 +5,44 @@
     "error": "An error occurred"
   },
   "home": {
-    "subtitle": "Game Master Edition",
-    "description": "Scan music cards and compete with your friends",
+    "subtitle": "Music World Tour",
+    "description": "Guess songs, gain fans, and conquer cities on your tour.",
     "new_game": {
-      "title": "New Game",
-      "subtitle": "2-8 players • 20 min"
+      "title": "New Tour",
+      "subtitle": "2-8 players • 21 stops"
     },
     "resume_tour": {
-      "title": "Resume Tour",
-      "subtitle": "Continue your saved World Tour"
+      "title": "Continue Tour",
+      "subtitle": "Resume your saved World Tour"
     },
     "resume_error": "Could not recover the saved tour. Check your connection and try again.",
     "resume_unavailable": "This saved tour is no longer available.",
     "rules": "Rules",
     "settings": "Settings",
     "how_works": {
-      "title": "How it works?",
-      "step1": "Add players",
-      "step2": "Scan QR cards",
-      "step3": "Compete and have fun!"
+      "title": "How does it work?",
+      "step1": "Build your band",
+      "step2": "Guess songs and gain fans",
+      "step3": "Travel cities to the final show"
     },
-    "footer": "Beta Version • Made with ❤️ for friends",
+    "footer": "Beta Version • Made with ❤️ for music lovers",
     "hallOfFame": {
       "candidate": "🌟 Musical Hall of Fame Candidate",
       "legend": "🏆 A MUSICAL LEGEND!"
+    },
+    "goal": {
+      "fans": "Goal: 30 fans",
+      "stops": "21 stops",
+      "hype": "Hype in cities"
+    },
+    "vibe": {
+      "eyebrow": "🎶 LIVE THE MUSIC",
+      "title": "From the first chord to the final show",
+      "text": "21 cities. 30 fans. One tour."
     }
   },
   "setupGame": {
-    "config_game": "Set up your game",
+    "config_game": "Set up your tour",
     "players_count": "PLAYERS ",
     "player_placeholder": "Player name",
     "empty_players": "Add players to start",
@@ -47,17 +57,17 @@
     "genre_section_hint": "Choose one or more genres. If you pick none, we'll use a Pop & Rock mix.",
     "decade_section_title": "Decades (optional)",
     "decade_section_hint": "All eras are mixed by default. Pick decades only if you want to narrow it down.",
-    "selection_title": "Your selection:",
+    "selection_title": "Your tour",
     "all_genres": "Pop & Rock (mix)",
     "all_decades": "All decades",
     "connecting": "Connecting...",
     "step_indicator": "Step {{current}} of {{total}}",
-    "step_players_title": "Players",
-    "step_music_title": "Music",
+    "step_players_title": "Build your band",
+    "step_music_title": "Choose the tour sound",
     "step_music_optional": "optional",
     "continue": "CONTINUE",
     "back": "Back",
-    "start_with_defaults": "Start with Pop & Rock",
+    "start_with_defaults": "Start with recommended mix",
     "genres": {
       "ROCK": "Rock",
       "METAL": "Metal",
@@ -102,15 +112,21 @@
         "name": "📡 Streaming",
         "description": "The route decides: each backstage reveals a surprise card in the app."
       }
-    }
+    },
+    "tour_goal_title": "How to win",
+    "tour_goal_1": "Guess songs → gain fans and move 1 city forward",
+    "tour_goal_2": "Win with 30 fans or by reaching stop 21",
+    "tour_goal_3": "In cities decide: teaser (raises Hype) or album (turns Hype into fans)",
+    "tour_goal_subtitle": "Everything you need to know before hitting the stage."
   },
   "settingPage": {
     "sections": {
-      "game_config": "GAME SETTINGS",
+      "game_config": "Language and preferences",
       "features": "FEATURES",
       "preferences": "PREFERENCES",
       "advanced": "ADVANCED",
-      "selected_language": "SELECTED LANGUAGE"
+      "selected_language": "SELECTED LANGUAGE",
+      "language_hint": "Language and preferences"
     },
     "units": {
       "min": "{{count}} min",
@@ -123,7 +139,8 @@
     },
     "duration": {
       "title": "Game Duration",
-      "desc": "Maximum time per game"
+      "desc": "Maximum time per game",
+      "hint": "Game duration"
     },
     "winning_score": {
       "title": "Winning Score",
@@ -169,28 +186,32 @@
   },
   "help": {
     "objective": {
-      "title": "🎯 OBJECTIVE",
-      "text": "Be the first player to reach <1>{{score}} points</1> or have the highest score after <1>{{time}} minutes</1> of play."
+      "title": "🎯 Objective",
+      "text": "Travel the musical <1>World Tour</1>: guess songs, earn <1>fans</1>, and move through cities. Win by reaching <1>{{score}} fans</1> or completing all <1>21 stops</1>."
     },
     "setup": {
-      "title": "📱 SETUP",
-      "step1": "Game Master opens the app and creates a new game",
-      "step2": "Add players manually (2-8 people)",
-      "step3": "Distribute 5 physical cards to each player",
-      "step4": "Start the game!"
+      "title": "⚙️ Setup",
+      "step1": "Add 2-8 players (your band).",
+      "step2": "Pick a music style (optional): Pop, Rock, Latin, Hip Hop, Disco or 80s.",
+      "step3": "Start the tour. The app runs the game (no QR).",
+      "step4": "The Game Master plays audio and confirms who got it right."
     },
     "flow": {
-      "title": "⚡ GAME FLOW",
-      "normal_round": "Normal Round:",
-      "normal_steps": "•Player scans their QR card\n• Audio plays on Game Master's device (5 seconds)\n• Question appears on Game Master's screen\n• Everyone competes by shouting the answer\n• Game Master selects the winner\n• Points are added automatically",
-      "rotation": "Rotation:",
-      "rotation_steps": "• The winner becomes the next DJ\n• In case of a tie, the Game Master decides who goes next"
+      "title": "🎮 How to play",
+      "normal_round": "Music round",
+      "normal_steps": "1. Open a round\n2. The song plays\n3. Everyone can answer\n4. The GM picks the winner and fans are awarded",
+      "rotation": "Tour & cities",
+      "rotation_steps": "• Each correct answer = +fans and move 1 city forward\n• In cities choose Hype: 🎧 Teaser or 💿 Release album\n• Streaming has Backstage stops with surprises\n• Some tiles trigger duels or bonuses"
     },
     "card_types_title": "🃏 CARD TYPES",
     "special_modes_title": "🎮 SPECIAL MODES",
     "tips": {
-      "title": "💡 TIPS",
-      "list": "• Keep the volume up so everyone can hear\n• As Game Master, be fair but quick with decisions\n• Fun is more important than winning!\n• If in doubt, the Game Master has the final say"
+      "title": "💡 Tips",
+      "list": "• Fans = tour points (goal {{score}}).\n• Hype turns into fans when you release the album.\n• If nobody gets it right, nobody moves.\n• First to {{score}} fans or the end of the tour wins."
+    },
+    "hero": {
+      "eyebrow": "WORLD TOUR · RULES",
+      "subtitle": "Learn the basics and hit the stage."
     }
   },
   "game": {
@@ -254,8 +275,19 @@
       "speed": "Speed"
     },
     "scoreboard": {
-      "title": "Puntuaciones",
-      "target": "Goal: {{score}} points"
+      "title": "Tour Leaderboard",
+      "target": "Goal: {{score}} fans · 21 stops",
+      "fans": "fans",
+      "stop": "Stop {{pos}}/{{total}}"
+    },
+    "kickoff": {
+      "title": "Your tour begins",
+      "subtitle": "You are about to hit the stage",
+      "start": "Stop 0/21 · ready to go",
+      "goal": "Win with 30 fans or by completing all 21 stops",
+      "rule": "Each correct answer = gain fans and move to the next city",
+      "hype": "In cities you can build Hype or release your album",
+      "cta": "Start the show"
     }
   },
   "rewards": {
@@ -752,7 +784,8 @@
       "nowPlaying": "DESTINATION",
       "stop": "STOP",
       "live": "LIVE",
-      "worldTourTag": "WORLD TOUR"
+      "worldTourTag": "WORLD TOUR",
+      "advanceReason": "You got the round right and your band moves to the next stop."
     },
     "noCitiesVisited": "No cities visited yet"
   },
@@ -1007,6 +1040,8 @@
     },
     "maxed": "Max Hype",
     "cooled": "{{player}}'s Hype cooled off",
-    "coolingWarning": "{{player}} has 1 round left to release their album"
-  }
+    "coolingWarning": "{{player}} has 1 round left to release their album",
+    "explain": "Hype = buzz for your next album. Save it or turn it into fans."
+  },
+  "settings": "Settings"
 }
