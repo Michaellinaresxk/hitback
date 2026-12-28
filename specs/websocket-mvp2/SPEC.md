@@ -25,11 +25,11 @@ Meta MVP2: una partida jugable end-to-end con sala, join, presencia, ronda sincr
 
 ## 3. Roles y clientes
 
-| Rol | Dispositivo | Responsabilidad | Permisos |
-|---|---|---|---|
-| `gm` | Expo (fase 1) / web (fase 2) | Crea sala, controla fases, abre/cierra buzz, confirma resolución | Mutación controlada |
-| `player` | Web móvil (`/play`) | Unirse por código, ver estado propio, pulsar BUZZ, (fase 2) decisiones personales | Solo acciones propias |
-| `display` | Web TV/PC (`/display`) | Mostrar tour, ronda, ranking, fans, ciudades, estado público | Solo lectura |
+| Rol       | Dispositivo                  | Responsabilidad                                                                   | Permisos              |
+| --------- | ---------------------------- | --------------------------------------------------------------------------------- | --------------------- |
+| `gm`      | Expo (fase 1) / web (fase 2) | Crea sala, controla fases, abre/cierra buzz, confirma resolución                  | Mutación controlada   |
+| `player`  | Web móvil (`/play`)          | Unirse por código, ver estado propio, pulsar BUZZ, (fase 2) decisiones personales | Solo acciones propias |
+| `display` | Web TV/PC (`/display`)       | Mostrar tour, ronda, ranking, fans, ciudades, estado público                      | Solo lectura          |
 
 > Decisión de producto: jugadores usan web en celular (sin instalar app). GM mantiene Expo en MVP2 para acelerar.
 
@@ -146,13 +146,13 @@ hitback/
 
 ## 6. Source of truth / stores
 
-| Capa | Source of truth | Qué guarda |
-|---|---|---|
-| Dominio backend | `GameSession` (y agregado `Room` realtime) | score, board, round, hype, efectos, fase buzz, ranking |
-| Persistencia backend | Snapshot/Postgres existente | sesión durable + recovery |
-| Presencia runtime | Memory store (MVP) | sockets conectados, rol, lastSeen, room membership |
-| Cliente web | Zustand store | estado público/propio recibido por WS/REST (cache, no autoridad) |
-| Cliente Expo GM | Zustand store existente + `realtimeSlice` | estado canónico recibido + UI local |
+| Capa                 | Source of truth                            | Qué guarda                                                       |
+| -------------------- | ------------------------------------------ | ---------------------------------------------------------------- |
+| Dominio backend      | `GameSession` (y agregado `Room` realtime) | score, board, round, hype, efectos, fase buzz, ranking           |
+| Persistencia backend | Snapshot/Postgres existente                | sesión durable + recovery                                        |
+| Presencia runtime    | Memory store (MVP)                         | sockets conectados, rol, lastSeen, room membership               |
+| Cliente web          | Zustand store                              | estado público/propio recibido por WS/REST (cache, no autoridad) |
+| Cliente Expo GM      | Zustand store existente + `realtimeSlice`  | estado canónico recibido + UI local                              |
 
 Regla: el cliente solo hace **optimistic UI** donde sea seguro (ej. botón pressed local); la confirmación viene del server.
 
@@ -227,6 +227,7 @@ Room {
 ### Persistente (existente + extensión)
 
 Reusar snapshot de sesión existente. Agregar solo lo mínimo si hace falta:
+
 - `session.config.playMode` (ya existe)
 - `session.roomCode` / `realtimeEnabled`
 - tokens de rol/display (hash persistido, no plano)
@@ -234,12 +235,14 @@ Reusar snapshot de sesión existente. Agregar solo lo mínimo si hace falta:
 ## 9. Plan por fases (MVP2)
 
 ### Fase 0 — Contratos y diseño (bloqueante)
+
 - Cerrar reglas: buzz = primero en pulsar, GM valida.
 - Definir payloads/eventos/errores.
 - Definir mapeo `session -> room`.
 - Entregable: spec aprobada.
 
 ### Fase 1 — Foundation realtime
+
 - Socket.io en server HITBACK.
 - Room presence store + join/rejoin/sync.
 - Código/link de sala en modo Streaming.
@@ -247,6 +250,7 @@ Reusar snapshot de sesión existente. Agregar solo lo mínimo si hace falta:
 - Aceptación: GM+display+player conectados, presencia en vivo.
 
 ### Fase 2 — Buzz-in MVP
+
 - GM abre/cierra buzz.
 - Player pulsa buzz.
 - Server rankea y emite resultado.
@@ -254,11 +258,13 @@ Reusar snapshot de sesión existente. Agregar solo lo mínimo si hace falta:
 - Aceptación: 2 celulares, orden correcto.
 
 ### Fase 3 — Integración con ronda HITBACK
+
 - Conectar buzz winner/candidate con flujo `reveal/award` existente.
 - Broadcast de score/board/hype actualizado.
 - Aceptación: ronda completa realtime sin romper vinilo.
 
 ### Fase 4 — Hardening
+
 - Rejoin por token, heartbeat, manejo de doble tap/offline.
 - Logs/diagnóstico de room.
 - Tests de concurrencia básicos.
@@ -289,6 +295,22 @@ Reusar snapshot de sesión existente. Agregar solo lo mínimo si hace falta:
 - ¿El código de sala es el `sessionId` corto o un `joinCode` separado?
 - ¿Buzz abre automáticamente al sonar audio o manual por GM?
 - ¿Validación de respuesta: GM manual (recomendado MVP2) o automática?
+
+## 12.1 P0 Defaults cerrados (para empezar MVP2)
+
+Estos defaults quedan cerrados para implementación inicial (se pueden ajustar con evidencia de prueba):
+
+- **Buzz**: primero en pulsar por `receivedAtServer` (server canónico). GM valida acierto/fallo en MVP2.
+- **Modos**: `Streaming` = realtime; `Vinilo` = flujo actual intacto.
+- **GM**: Expo actual en MVP2. **Player/Display**: web.
+- **Identidad/auth**:
+  - `gm`: `sessionId` + `capabilityToken` existente (Bearer/session capability).
+  - `player`: `sessionId|roomCode` + `playerId` + `playerToken` emitido por server en primer join.
+  - `display`: `sessionId|roomCode` + `displayToken` emitido por server en primer join (solo lectura).
+- **Room code**: `roomCode` corto (6 chars) generado en runtime y mapeado a `sessionId` (MVP en memoria). `sessionId` sigue siendo identificador canónico interno.
+- **Sync**: `room:sync`/`room:rejoin` devuelven snapshot según rol; `stateVersion` incremental por room.
+- **Idempotencia MVP**: `eventId` opcional (aceptado en contrato); dedupe completo se endurece en F4. Buzz tendrá dedupe por `roundId+playerId`.
+- **Errores WS**: `ROOM_NOT_FOUND`, `NOT_AUTHORIZED`, `INVALID_PAYLOAD`, `BUZZ_CLOSED`, `DUPLICATE_BUZZ`, `NOT_ELIGIBLE`.
 
 ## 13. Recomendación de implementación
 

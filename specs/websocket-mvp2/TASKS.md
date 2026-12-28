@@ -5,14 +5,14 @@
 
 ## 0. Preparación (antes de codear)
 
-- [ ] Confirmar rama base: `develop` (target). Trabajo en `feature/websocket-mvp2` desde `develop`.
-- [ ] Leer `SPEC.md` completo.
-- [ ] Cerrar decisiones P0 (no codear sin esto):
-  - [ ] Buzz = primero en pulsar (llegada al servidor). GM valida acierto/fallo.
-  - [ ] `Streaming` = realtime; `Vinilo` = modo actual (sin cambios).
-  - [ ] Identidad: `sessionId` + token de rol (`gm`/`player`/`display`) + `playerId`.
-  - [ ] GM en MVP2 = Expo actual. Jugador/display = web.
-  - [ ] Código de sala: `roomCode` corto mapeado a `sessionId` (o `sessionId` corto visible).
+- [x] Confirmar rama base: `develop` (target). Trabajo en `feature/websocket-mvp2` desde `develop`.
+- [x] Leer `SPEC.md` completo.
+- [x] Cerrar decisiones P0 (defaults para MVP2):
+  - [x] Buzz = primero en pulsar (llegada al servidor). GM valida acierto/fallo.
+  - [x] `Streaming` = realtime; `Vinilo` = modo actual (sin cambios).
+  - [x] Identidad: `sessionId` + token de rol (`gm`/`player`/`display`) + `playerId`.
+  - [x] GM en MVP2 = Expo actual. Jugador/display = web.
+  - [x] Código de sala: `roomCode` corto (6 chars) mapeado a `sessionId` (memoria MVP).
 
 ## 1. Contratos (P0) — definir antes de implementar
 
@@ -58,29 +58,29 @@
 
 ### 2.2 Implementación incremental
 
-- [ ] **S1 - Bootstrap WS**
-  - [ ] Instalar/configurar `socket.io` en server.
-  - [ ] Montar Socket.IO en el mismo HTTP server Express.
-  - [ ] Log de conexión/desconexión + health diagnóstico.
-  - [ ] No cambiar REST existente.
-- [ ] **S2 - Auth y rooms**
-  - [ ] Validar `sessionId + role + token` en handshake/`room:join`.
-  - [ ] `join` une socket al room (`sessionId/roomCode`).
-  - [ ] Mantener presencia en memoria (conectado/desconectado por rol/playerId).
-  - [ ] Emitir `room:presence` y `room:state`.
-- [ ] **S3 - Sync/rejoin**
-  - [ ] `room:sync` devuelve snapshot público/privado según rol.
-  - [ ] `room:rejoin` restaura por token+playerId (no por socket.id).
-  - [ ] Al reconectar, enviar estado actual + fase.
-- [ ] **S4 - Buzz window (autoritativa)**
-  - [ ] `gm:buzz_open` crea ventana (roundId, windowMs, openAt/closeAt).
-  - [ ] `player:buzz_press` valida ventana/elegibilidad/duplicado.
-  - [ ] Registrar `receivedAtServer`; ordenar ranking; emitir `buzz:accepted/rejected/ranking`.
-  - [ ] `gm:buzz_close` cierra ventana.
-- [ ] **S5 - Resolve integration**
-  - [ ] `gm:resolve` delega a lógica canónica existente (`award/reveal` / servicio actual).
-  - [ ] Emitir `game:resolved` + `room:state` actualizado (fans/board/hype).
-  - [ ] Garantizar idempotencia (no doble award por retry).
+- [x] **S1 - Bootstrap WS** (primer pass)
+  - [x] Instalar/configurar `socket.io` en server.
+  - [x] Montar Socket.IO en el mismo HTTP server Express.
+  - [x] Log de conexión/desconexión + health diagnóstico (`/api/v2/game/realtime/health`).
+  - [x] No cambiar REST existente.
+- [x] **S2 - Auth y rooms** (primer pass)
+  - [x] Validar `sessionId + role + token` en `room:join` (GM usa capabilityToken; player/display token emitido en join).
+  - [x] `join` une socket al room (`sessionId/roomCode`).
+  - [x] Mantener presencia en memoria (conectado/desconectado por rol/playerId).
+  - [x] Emitir `room:presence` y `room:state`.
+- [x] **S3 - Sync/rejoin** (primer pass)
+  - [x] `room:sync` devuelve snapshot público/privado según rol.
+  - [x] `room:rejoin` restaura por token+playerId (no por socket.id).
+  - [x] Al reconectar, enviar estado actual + fase (estado actual; fase buzz S4).
+- [x] **S4 - Buzz window (autoritativa)** (primer pass)
+  - [x] `gm:buzz_open` crea ventana (roundId, windowMs, openAt/closeAt).
+  - [x] `player:buzz_press` valida ventana/elegibilidad/duplicado.
+  - [x] Registrar `receivedAtServer`; ordenar ranking; emitir `buzz:accepted/rejected/ranking`.
+  - [x] `gm:buzz_close` cierra ventana.
+- [x] **S5 - Resolve integration** (primer pass)
+  - [x] `gm:resolve` delega a lógica canónica existente (`revealAnswer` vía `persistMutation`).
+  - [x] Emitir `game:resolved` + `room:state` actualizado (fans/board/hype/estado público).
+  - [x] Idempotencia delegada a `revealAnswer` (idempotencyKey soportado).
 
 ### 2.3 Tests mínimos
 
