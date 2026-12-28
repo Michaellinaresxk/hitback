@@ -1281,11 +1281,14 @@ export default function GameScreen() {
                   <Text style={{ color:'#fff', fontWeight:'800' }}>▶ Iniciar juego</Text>
                 </TouchableOpacity>
               )}
-              {st?.sessionId && st?.status === 'playing' && (!st?.currentRound || realtime.lastAnswer?.roundResolved) && (
-                <TouchableOpacity style={{ background:'#6366F1', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => { realtime.setLastAnswer(null); realtime.emitGm('gm:next_round'); }}>
-                  <Text style={{ color:'#fff', fontWeight:'800' }}>⏭ Siguiente ronda</Text>
-                </TouchableOpacity>
+              {st?.sessionId && st?.status === 'playing' && (!st?.currentRound || realtime.lastAnswer?.roundResolved) && !(st as any)?.pendingCityDecision && (
+                {!(st as any)?.pendingCityDecision && (
+                  <TouchableOpacity style={{ background:'#6366F1', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => { realtime.setLastAnswer(null); realtime.emitGm('gm:next_round'); }}>
+                    <Text style={{ color:'#fff', fontWeight:'800' }}>⏭ Siguiente ronda</Text>
+                  </TouchableOpacity>
+                )}
               )}
+              {(st as any)?.pendingCityDecision && <Text style={{ color:'#FCD34D', fontWeight:'700', alignSelf:'center' }}>Resuelve la decisión de ciudad primero</Text>}
               {st?.currentRound?.track?.audioUrl && (
                 <TouchableOpacity style={{ background:'#0F766E', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => realtime.emitGm('gm:play_audio')}>
                   <Text style={{ color:'#fff', fontWeight:'800' }}>🔊 Reproducir audio</Text>
