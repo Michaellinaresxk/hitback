@@ -37,6 +37,8 @@ import { usePointsActions } from '@/hooks/usePointsActions';
 
 // Services
 import { gameSessionService } from '@/services/GameSessionService';
+import { useRealtimeRoom } from '@/hooks/useRealtimeRoom';
+import { RealtimeRoomBadge } from '@/components/game/RealtimeRoomBadge';
 import { soundEffects } from '@/services/SoundEffectsService';
 import { useGameStore } from '@/store/gameStore';
 import { useTranslation } from 'react-i18next';
@@ -58,6 +60,7 @@ const PARTNER_REQUIRED_CARDS: ReactionCardType[] = ['FEATURING', 'DUEL', 'ALLIAN
 
 export default function GameScreen() {
   const { t } = useTranslation();
+  const realtime = useRealtimeRoom(playMode === 'digital' || !!gameSessionService.getPendingRoomCode() || playMode === null);
   // ── Store ──────────────────────────────────────────────────────────────────
   const {
     players,
@@ -1271,6 +1274,14 @@ export default function GameScreen() {
           timeLeft={timeLeft}
           currentPhase={flowState.phase}
         />
+        {playMode === 'digital' && (
+          <RealtimeRoomBadge
+            connected={realtime.connected}
+            roomCode={realtime.roomCode}
+            presence={realtime.presence}
+            error={realtime.error}
+          />
+        )}
 
         {gamePot?.tokens > 0 && <GamePot tokens={gamePot.tokens} />}
 

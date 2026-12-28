@@ -23,6 +23,8 @@ import {
   TouchableOpacity,
   View,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 
 import { SCORE_TO_WIN } from '@/constants/Points';
@@ -50,16 +52,16 @@ export default function GameSetupScreen() {
   const { players, addPlayer, removePlayer, startGame } = useGameStore();
   const [playerName, setPlayerName] = useState('');
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
-  const [step, setStep] = useState<1 | 2>(1);
-  // MVP: solo modo digital (Streaming). Se mantiene el tipo/contrato por compatibilidad.
-  const playMode: PlayMode = 'digital';
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [playMode, setPlayMode] = useState<PlayMode>('digital'); // digital=Streaming, physical=Vinilo
+  const [roomCode, setRoomCode] = useState('');
   const [isCreatingSession, setIsCreatingSession] = useState(false);
   const { t } = useTranslation();
   const scrollRef = useRef<ScrollView>(null);
 
   const { gameDurationMinutes } = useGameStore();
 
-  const goToStep = (next: 1 | 2) => {
+  const goToStep = (next: 1 | 2 | 3) => {
     setStep(next);
     (scrollRef.current as any)?.scrollTo({ y: 0, animated: true });
   };
@@ -255,7 +257,8 @@ export default function GameSetupScreen() {
       : t('setupGame.all_genres');
 
   return (
-    <ScrollView style={styles.container} ref={scrollRef as any}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#0F172A' }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+    <ScrollView style={styles.container} ref={scrollRef as any} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 120 }}>
       <StatusBar barStyle='light-content' />
 
       {/* Header */}
@@ -267,16 +270,19 @@ export default function GameSetupScreen() {
       {/* Step indicator */}
       <View style={styles.stepper}>
         <Text style={styles.stepperText}>
-          {t('setupGame.step_indicator', { current: step, total: 2 })}
+          {t('setupGame.step_indicator', { current: step, total: 3 })}
         </Text>
         <View style={styles.stepperBars}>
           <View style={[styles.stepperBar, step >= 1 && styles.stepperBarActive]} />
           <View style={[styles.stepperBar, step >= 2 && styles.stepperBarActive]} />
+          <View style={[styles.stepperBar, step >= 3 && styles.stepperBarActive]} />
         </View>
         <Text style={styles.stepperLabel}>
           {step === 1
             ? t('setupGame.step_players_title')
-            : `${t('setupGame.step_music_title')} (${t('setupGame.step_music_optional')})`}
+            : step === 2
+              ? 'Modo de juego'
+              : `${t('setupGame.step_music_title')} (${t('setupGame.step_music_optional')})`}
         </Text>
       </View>
 
@@ -405,6 +411,73 @@ export default function GameSetupScreen() {
 
       {step === 2 && (
         <>
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <IconSymbol name='sparkles' size={20} color='#8B5CF6' />
+              <Text style={styles.sectionTitle}>Modo de juego</Text>
+            </View>
+            <Text style={styles.sectionSubtitle}>Elige cómo van a jugar esta partida.</Text>
+
+            <TouchableOpacity
+              style={[styles.modeCard, playMode === 'physical' && styles.modeCardSelected]}
+              onPress={() => setPlayMode('physical')}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.modeEmoji}>📻</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.modeTitle}>Vinilo</Text>
+                <Text style={styles.modeDesc}>Como siempre: un solo dispositivo, el GM controla todo.</Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.modeCard, playMode === 'digital' && styles.modeCardSelected]}
+              onPress={() => setPlayMode('digital')}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.modeEmoji}>📡</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.modeTitle}>Streaming (Multiplayer)</Text>
+                <Text style={styles.modeDesc}>GM en Expo + jugadores/display en la web con código de sala.</Text>
+              </View>
+            </TouchableOpacity>
+
+            {playMode === 'digital' && (
+              <View style={{ marginTop: 14, padding: 14, borderRadius: 12, backgroundColor:'rgba(15,23,42,0.55)', borderWidth:1, borderColor:'#8B5CF6' }}>
+                <Text style={{ color:'#F8FAFC', fontWeight:'800', marginBottom:6 }}>Conectar a sala (Streaming)</Text>
+                <Text style={{ color:'#94A3B8', fontSize:12, marginBottom:10 }}>La web te da el código. Pégalo aquí para conectar el GM.</Text>
+                <TextInput
+                  style={styles.playerInput}
+                  placeholder="CÓDIGO DE SALA"
+                  placeholderTextColor="#64748B"
+                  value={roomCode}
+                  onChangeText={setRoomCode}
+                  autoCapitalize="characters"
+                />
+              </View>
+            )}
+          </View>
+
+          <View style={styles.startGameContainer}>
+            <TouchableOpacity
+              style={[styles.startGameButton, !canStart && styles.disabledStartButton]}
+              onPress={() => { gameSessionService.setPendingRoomCode(roomCode); gameSessionService.setPendingGmToken(null); goToStep(3); }}
+              disabled={!canStart || (playMode === 'digital' && !roomCode.trim())}
+              activeOpacity={0.9}
+            >
+              <Text style={styles.startGameText}>{t('setupGame.continue')}</Text>
+              <IconSymbol name='chevron.right' size={22} color='#FFFFFF' />
+            </TouchableOpacity>
+
+            <TouchableOpacity style={styles.secondaryActionButton} onPress={() => goToStep(1)} activeOpacity={0.8}>
+              <Text style={styles.secondaryActionTextMuted}>← {t('setupGame.back')}</Text>
+            </TouchableOpacity>
+          </View>
+        </>
+      )}
+
+      {step === 3 && (
+        <>
           {/* 🎵 Genres Section */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
@@ -429,17 +502,16 @@ export default function GameSetupScreen() {
             />
           </View>
 
-          {/* Selection summary */}
           <View style={styles.filtersSummary}>
-            <Text style={styles.filtersSummaryTitle}>
-              {t('setupGame.selection_title')}
-            </Text>
-            <Text style={styles.filtersSummaryText}>
-              {selectedGenresLabel}
-            </Text>
+            <Text style={styles.filtersSummaryTitle}>{t('setupGame.selection_title')}</Text>
+            <Text style={styles.filtersSummaryText}>{selectedGenresLabel}</Text>
           </View>
 
-          {/* Step 2 actions */}
+          <View style={styles.filtersSummary}>
+            <Text style={styles.filtersSummaryTitle}>Modo</Text>
+            <Text style={styles.filtersSummaryText}>{playMode === 'digital' ? '📡 Streaming (Multiplayer)' : '📻 Vinilo'}</Text>
+          </View>
+
           <View style={styles.startGameContainer}>
             <TouchableOpacity
               style={[
@@ -453,34 +525,29 @@ export default function GameSetupScreen() {
               {isCreatingSession ? (
                 <>
                   <ActivityIndicator size='small' color='#FFFFFF' />
-                  <Text style={styles.startGameText}>
-                    {t('setupGame.connecting')}
-                  </Text>
+                  <Text style={styles.startGameText}>{t('setupGame.connecting')}</Text>
                 </>
               ) : (
                 <>
                   <IconSymbol name='play.circle.fill' size={28} color='#FFFFFF' />
-                  <Text style={styles.startGameText}>
-                    {t('setupGame.start_game')}
-                  </Text>
+                  <Text style={styles.startGameText}>{t('setupGame.start_game')}</Text>
                 </>
               )}
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.secondaryActionButton}
-              onPress={() => goToStep(1)}
+              onPress={() => goToStep(2)}
               disabled={isCreatingSession}
               activeOpacity={0.8}
             >
-              <Text style={styles.secondaryActionTextMuted}>
-                ← {t('setupGame.back')}
-              </Text>
+              <Text style={styles.secondaryActionTextMuted}>← {t('setupGame.back')}</Text>
             </TouchableOpacity>
           </View>
         </>
       )}
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -568,6 +635,11 @@ const styles = StyleSheet.create({
     color: '#94A3B8',
     marginBottom: 16,
   },
+  modeCard: { flexDirection:'row', gap:12, alignItems:'center', padding:14, borderRadius:12, borderWidth:1, borderColor:'rgba(255,255,255,0.12)', backgroundColor:'rgba(255,255,255,0.04)', marginBottom:10 },
+  modeCardSelected: { borderColor:'#8B5CF6', backgroundColor:'rgba(139,92,246,0.18)' },
+  modeEmoji: { fontSize:28 },
+  modeTitle: { color:'#F8FAFC', fontSize:16, fontWeight:'800' },
+  modeDesc: { color:'#94A3B8', fontSize:13, marginTop:2 },
 
   // Player input
   addPlayerContainer: {

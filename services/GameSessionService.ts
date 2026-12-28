@@ -261,6 +261,17 @@ class GameSessionService {
     return this.currentSessionId;
   }
 
+  getCurrentSessionToken(): string | null {
+    return this.currentSessionToken;
+  }
+
+  private pendingRoomCode: string | null = null;
+  private pendingGmToken: string | null = null;
+  setPendingRoomCode(code: string | null) { this.pendingRoomCode = code?.trim() || null; }
+  getPendingRoomCode(): string | null { return this.pendingRoomCode; }
+  setPendingGmToken(token: string | null) { this.pendingGmToken = token?.trim() || null; }
+  getPendingGmToken(): string | null { return this.pendingGmToken; }
+
   // ════════════════════════════════════════════════════════════
   // 🌐 FETCH HELPER
   // ════════════════════════════════════════════════════════════
