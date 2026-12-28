@@ -52,8 +52,6 @@ export default function GameSetupScreen() {
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [playMode, setPlayMode] = useState<PlayMode>('digital'); // digital=Streaming, physical=Vinilo
-  const [roomCode, setRoomCode] = useState('');
-  const [gmToken, setGmToken] = useState('');
   const [isCreatingSession, setIsCreatingSession] = useState(false);
   const { t } = useTranslation();
   const scrollRef = useRef<ScrollView>(null);
@@ -442,24 +440,8 @@ export default function GameSetupScreen() {
 
             {playMode === 'digital' && (
               <View style={{ marginTop: 14, padding: 12, borderRadius: 12, backgroundColor:'rgba(15,23,42,0.35)', borderWidth:1, borderColor:'rgba(255,255,255,0.08)' }}>
-                <Text style={{ color:'#F8FAFC', fontWeight:'800', marginBottom:6 }}>Código de sala (Streaming)</Text>
-                <Text style={{ color:'#94A3B8', fontSize:12, marginBottom:8 }}>Pega el código que te dio la web y conecta.</Text>
-                <TextInput
-                  style={[styles.playerInput, { marginBottom: 8 }]}
-                  placeholder="ROOM CODE"
-                  placeholderTextColor="#64748B"
-                  value={roomCode}
-                  onChangeText={setRoomCode}
-                  autoCapitalize="characters"
-                />
-                <TextInput
-                  style={styles.playerInput}
-                  placeholder="GM TOKEN (opcional por ahora)"
-                  placeholderTextColor="#64748B"
-                  value={gmToken}
-                  onChangeText={setGmToken}
-                  autoCapitalize="none"
-                />
+                <Text style={{ color:'#F8FAFC', fontWeight:'800', marginBottom:6 }}>Streaming</Text>
+                <Text style={{ color:'#94A3B8', fontSize:12 }}>Al iniciar, se creará la sala y verás el código para compartirlo en la web.</Text>
               </View>
             )}
           </View>
@@ -467,8 +449,8 @@ export default function GameSetupScreen() {
           <View style={styles.startGameContainer}>
             <TouchableOpacity
               style={[styles.startGameButton, !canStart && styles.disabledStartButton]}
-              onPress={() => { gameSessionService.setPendingRoomCode(roomCode); gameSessionService.setPendingGmToken(gmToken); goToStep(3); }}
-              disabled={!canStart || (playMode === 'digital' && !roomCode.trim())}
+              onPress={() => { gameSessionService.setPendingRoomCode(null); gameSessionService.setPendingGmToken(null); goToStep(3); }}
+              disabled={!canStart}
               activeOpacity={0.9}
             >
               <Text style={styles.startGameText}>{t('setupGame.continue')}</Text>
