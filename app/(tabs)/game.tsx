@@ -1273,6 +1273,29 @@ export default function GameScreen() {
             </View>
           </View>
 
+          <View style={{ background:'#111827', borderRadius:16, padding:14, borderWidth:1, borderColor:'#2A335A', marginBottom:12 }}>
+            <Text style={{ color:'#9CA3AF', marginBottom:10, fontWeight:'700' }}>CONTROL DE TV</Text>
+            <View style={{ flexDirection:'row', gap:8, flexWrap:'wrap' }}>
+              {st?.sessionId && st?.status !== 'playing' && (
+                <TouchableOpacity style={{ background:'#6366F1', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => realtime.emitGm('gm:start_game')}>
+                  <Text style={{ color:'#fff', fontWeight:'800' }}>▶ Iniciar juego</Text>
+                </TouchableOpacity>
+              )}
+              {st?.sessionId && st?.status === 'playing' && !st?.currentRound && (
+                <TouchableOpacity style={{ background:'#6366F1', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => realtime.emitGm('gm:next_round')}>
+                  <Text style={{ color:'#fff', fontWeight:'800' }}>⏭ Siguiente ronda</Text>
+                </TouchableOpacity>
+              )}
+              {st?.currentRound?.track?.audioUrl && (
+                <TouchableOpacity style={{ background:'#0F766E', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => realtime.emitGm('gm:play_audio')}>
+                  <Text style={{ color:'#fff', fontWeight:'800' }}>🔊 Reproducir audio</Text>
+                </TouchableOpacity>
+              )}
+              {!st?.sessionId && <Text style={{ color:'#9CA3AF' }}>Esperando sesión vinculada...</Text>}
+              {st?.status === 'playing' && st?.currentRound && <Text style={{ color:'#FCD34D', fontWeight:'700', alignSelf:'center' }}>Ronda en curso</Text>}
+            </View>
+          </View>
+
           {realtime.error ? <View style={{ background:'#3F1D2E', borderColor:'#FB7185', borderWidth:1, padding:12, borderRadius:12, marginBottom:12 }}><Text style={{ color:'#FDA4AF' }}>{realtime.error}</Text></View> : null}
 
           <View style={{ background:'#151B31', borderRadius:16, padding:16, borderWidth:1, borderColor:'#2A335A', marginBottom:12 }}>

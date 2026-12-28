@@ -93,5 +93,16 @@ export function useRealtimeRoom(enabled: boolean) {
     });
   }, []);
 
-  return { connected, roomCode, presence, error, publicState, lastAnswer, connect, sendAnswer, setLastAnswer };
+  const emitGm = useCallback(async (event: string, payload: any = {}) => {
+    const socket = getRealtimeSocket();
+    return new Promise<any>((resolve) => {
+      socket.emit(event, payload, (ack: any) => {
+        if (!ack?.success) setError(ack?.error?.message || `Error: ${event}`);
+        else setError(null);
+        resolve(ack);
+      });
+    });
+  }, []);
+
+  return { connected, roomCode, presence, error, publicState, lastAnswer, connect, sendAnswer, emitGm, setLastAnswer };
 }
