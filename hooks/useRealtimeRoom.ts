@@ -38,9 +38,9 @@ export function useRealtimeRoom(enabled: boolean) {
       if (st) {
         const rn = st?.currentRound?.roundNumber ?? null;
         const sid = st?.sessionId || null;
-        if (sid !== lastSessionRef.current || rn !== lastRoundRef.current) {
+        if (sid !== lastSessionRef.current || (rn !== null && rn !== lastRoundRef.current)) {
           setLastAnswer(null);
-          lastRoundRef.current = rn;
+          if (rn !== null) lastRoundRef.current = rn;
           lastSessionRef.current = sid;
         }
         setPublicState(st);
