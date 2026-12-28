@@ -45,18 +45,26 @@ export function useRealtimeRoom(enabled: boolean) {
   }, []);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      console.log('[realtime] disabled, playMode not digital');
+      return;
+    }
     const pendingRoomCode = gameSessionService.getPendingRoomCode();
     const pendingGmToken = gameSessionService.getPendingGmToken();
     const sessionId = gameSessionService.getCurrentSessionId();
     const token = gameSessionService.getCurrentSessionToken();
+    console.log('[realtime] effect', { enabled, pendingRoomCode, hasSessionId: !!sessionId, hasToken: !!token });
 
     if (pendingRoomCode) {
       connect({ roomCode: pendingRoomCode, token: pendingGmToken || token || undefined, sessionId: sessionId || undefined });
     } else if (sessionId && token) {
       connect({ sessionId, token });
+    } else if (sessionId) {
+      // session exists but no token in memory (recovery) - still try join by sessionId/roomCode-less
+      connect({ sessionId, token: token || undefined });
     } else {
       setError('No hay session/código para conectar');
+      console.log('[realtime] no session/code available');
     }
     return () => { /* keep socket for now */ };
   }, [enabled, connect]);
