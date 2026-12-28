@@ -1399,6 +1399,11 @@ export default function GameScreen() {
                     ? `${stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} gana +${myAnswer.pointsAwarded || 0} punto.`
                     : `${stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} falló.${roundResolved ? '' : ' Pueden intentar de nuevo.'}`}
                 </Text>
+                {!myAnswer.correct && !roundResolved && st?.currentRound && (
+                  <TouchableOpacity style={{ marginTop:12, background:'#475569', paddingVertical:12, borderRadius:10, alignItems:'center' }} onPress={() => { realtime.setLastAnswer(null); realtime.emitGm('gm:next_round'); }}>
+                    <Text style={{ color:'#fff', fontWeight:'800' }}>Saltar ronda</Text>
+                  </TouchableOpacity>
+                )}
               </View>
             ) : null}
           </View>
