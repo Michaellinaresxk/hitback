@@ -151,6 +151,13 @@ export default function GameSetupScreen() {
 
       console.log(`✅ Session created: ${result.session.id}`);
 
+      if (playMode === 'digital') {
+        // Streaming: Expo es controlador. La web inicia/controla el juego.
+        console.log('📡 Streaming mode: session lista, abriendo controlador');
+        router.replace('/game');
+        return;
+      }
+
       // 2. Iniciar el juego en el backend
       const started = await gameSessionService.startGame(result.session.id);
       if (!started.success) {
@@ -161,10 +168,7 @@ export default function GameSetupScreen() {
       await startGame({
         routes: worldTourRoutes,
         playMode,
-        backstageInterval:
-          playMode === 'digital'
-            ? result.session.config.backstageInterval ?? 3
-            : undefined,
+        backstageInterval: undefined,
       });
       if (!useGameStore.getState().isActive) {
         throw new Error(

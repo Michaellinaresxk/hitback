@@ -13,6 +13,8 @@ export function useRealtimeRoom(enabled: boolean) {
   const [roomCode, setRoomCode] = useState<string | null>(null);
   const [presence, setPresence] = useState<Presence | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [publicState, setPublicState] = useState<any>(null);
+  const [lastAnswer, setLastAnswer] = useState<any>(null);
 
   const connect = useCallback(async (opts?: { sessionId?: string; roomCode?: string; token?: string }) => {
     const sessionId = opts?.sessionId || gameSessionService.getCurrentSessionId() || undefined;
@@ -30,13 +32,17 @@ export function useRealtimeRoom(enabled: boolean) {
     const onState = (m: any) => {
       if (m?.roomCode) setRoomCode(m.roomCode);
       if (m?.state?.roomCode) setRoomCode(m.state.roomCode);
+      if (m?.state) setPublicState(m.state);
+      else if (m?.publicState) setPublicState(m.publicState);
     };
+    const onAnswer = (m: any) => setLastAnswer(m);
     const onError = (m: any) => setError(m?.message || m?.code || 'Realtime error');
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on('room:presence', onPresence);
     socket.on('room:state', onState);
     socket.on('room:error', onError);
+    socket.on('round:answer_result', onAnswer);
     if (socket.connected) setConnected(true);
     const ack = await joinRealtimeRoom({ sessionId, roomCode: roomCodeInput, role: 'gm', token });
     console.log('[realtime] join ack', ack);
@@ -69,5 +75,15 @@ export function useRealtimeRoom(enabled: boolean) {
     return () => { /* keep socket for now */ };
   }, [enabled, connect]);
 
-  return { connected, roomCode, presence, error, connect };
+  const sendAnswer = useCallback(async (payload: { optionId: string; playerId?: string }) => {
+    const socket = getRealtimeSocket();
+    return new Promise<any>((resolve) => {
+      socket.emit('player:answer', payload, (ack: any) => {
+        if (!ack?.success) setError(ack?.error?.message || 'No se pudo enviar respuesta');
+        resolve(ack);
+      });
+    });
+  }, []);
+
+  return { connected, roomCode, presence, error, publicState, lastAnswer, connect, sendAnswer, setLastAnswer };
 }

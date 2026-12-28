@@ -99,6 +99,7 @@ export default function GameScreen() {
 
   // ── City History Modal ────────────────────────────────────────────────
   const [showCityHistory, setShowCityHistory] = useState(false);
+  const [selectedAnswerPlayerId, setSelectedAnswerPlayerId] = useState<string | null>(null);
 
   const [cityDecisionBusy, setCityDecisionBusy] = useState(false);
   const [cityDecisionError, setCityDecisionError] = useState<string | null>(null);
@@ -1242,6 +1243,71 @@ export default function GameScreen() {
       : null;
 
   // ── Early Returns ──────────────────────────────────────────────────────────
+  const isStreamingMode = !!gameSessionService.getPendingRoomCode();
+
+  if (isStreamingMode) {
+    const st = realtime.publicState;
+    const q = st?.currentRound?.question;
+    const opts = q?.options || [];
+    const stPlayers = st?.players || players.map((p:any)=>({id:p.id,name:p.name,score:p.score}));
+    const activePlayerId = selectedAnswerPlayerId || stPlayers[0]?.id || null;
+    const activePlayer = stPlayers.find((p:any) => p.id === activePlayerId) || stPlayers[0] || null;
+    return (
+      <View style={styles.container}>
+        <StatusBar barStyle='light-content' />
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+          <Text style={{ color:'#fff', fontSize:28, fontWeight:'800', marginBottom:8 }}>Hitback Control</Text>
+          <Text style={{ color:'#9CA3AF', marginBottom:12 }}>
+            {realtime.connected ? '🟢 Conectado' : '⚪ Desconectado'} · Sala: {realtime.roomCode || gameSessionService.getPendingRoomCode() || '-'}
+          </Text>
+          {realtime.error ? <Text style={{ color:'#FCA5A5', marginBottom:8 }}>{realtime.error}</Text> : null}
+
+          <View style={{ background:'#151B31', borderRadius:14, padding:14, borderWidth:1, borderColor:'#2A335A', marginBottom:12 }}>
+            <Text style={{ color:'#9CA3AF', marginBottom:8 }}>¿Quién responde?</Text>
+            <View style={{ flexDirection:'row', flexWrap:'wrap', gap:8 }}>
+              {stPlayers.length === 0 ? <Text style={{color:'#9CA3AF'}}>Esperando jugadores/sesión...</Text> : stPlayers.map((p:any) => {
+                const selected = p.id === activePlayerId;
+                return (
+                  <TouchableOpacity key={p.id} onPress={() => setSelectedAnswerPlayerId(p.id)} style={{ paddingVertical:8, paddingHorizontal:12, borderRadius:10, background: selected ? '#2D6CDF' : '#0F1530', borderWidth:1, borderColor: selected ? '#2D6CDF' : '#2A335A' }}>
+                    <Text style={{ color:'#fff', fontWeight:'700' }}>{p.name} · {p.score ?? 0}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+
+          <View style={{ background:'#151B31', borderRadius:14, padding:14, borderWidth:1, borderColor:'#2A335A' }}>
+            <Text style={{ color:'#9CA3AF', marginBottom:6 }}>Pregunta en vivo</Text>
+            <Text style={{ color:'#fff', fontSize:22, fontWeight:'800', marginBottom:10 }}>{q?.text || 'Esperando que la web inicie la ronda...'}</Text>
+            {opts.length > 0 ? opts.map((opt:any) => (
+              <TouchableOpacity
+                key={opt.id}
+                style={{ background:'#0F1530', borderWidth:1, borderColor:'#2A335A', padding:14, borderRadius:12, marginBottom:10 }}
+                onPress={async () => {
+                  const pid = activePlayer?.id;
+                  if (!pid) return;
+                  await realtime.sendAnswer({ optionId: opt.id, playerId: pid });
+                }}
+              >
+                <Text style={{ color:'#fff', fontSize:18, fontWeight:'700' }}>{opt.id}. {opt.text}</Text>
+              </TouchableOpacity>
+            )) : <Text style={{ color:'#9CA3AF' }}>{q ? 'Sin opciones para esta pregunta (usa control manual en web).' : ''}</Text>}
+
+            {realtime.lastAnswer ? (
+              <Text style={{ color: realtime.lastAnswer.correct ? '#86EFAC' : '#FCA5A5', marginTop:8, fontWeight:'700' }}>
+                {realtime.lastAnswer.correct ? `✅ ${activePlayer?.name || 'Jugador'} acertó (+${realtime.lastAnswer.pointsAwarded || 0})` : `❌ ${activePlayer?.name || 'Jugador'} falló`}
+              </Text>
+            ) : null}
+          </View>
+
+          <Text style={{ color:'#6B7280', marginTop:14, fontSize:12 }}>
+            Modo streaming: la web muestra el juego. Este celular solo envía respuestas.
+          </Text>
+        </ScrollView>
+      </View>
+    );
+  }
+
   if (!isActive && !showGameEndModal) {
     return <GameSetupScreen />;
   }
