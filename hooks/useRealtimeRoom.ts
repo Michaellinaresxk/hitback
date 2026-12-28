@@ -87,7 +87,22 @@ export function useRealtimeRoom(enabled: boolean) {
     const socket = getRealtimeSocket();
     return new Promise<any>((resolve) => {
       socket.emit('player:answer', payload, (ack: any) => {
-        if (!ack?.success) setError(ack?.error?.message || 'No se pudo enviar respuesta');
+        if (!ack?.success) {
+          setError(ack?.error?.message || 'No se pudo enviar respuesta');
+        } else {
+          setError(null);
+          setLastAnswer((prev: any) => ({
+            ...(prev || {}),
+            playerId: payload.playerId,
+            optionId: payload.optionId,
+            correct: ack.correct,
+            roundResolved: ack.roundResolved,
+            winnerId: ack.winnerId || null,
+            pointsAwarded: ack.pointsAwarded || 0,
+            gameOver: ack.gameOver || false,
+            answers: ack.answers || prev?.answers || [],
+          }));
+        }
         resolve(ack);
       });
     });
