@@ -1280,7 +1280,6 @@ export default function GameScreen() {
             roomCode={realtime.roomCode}
             presence={realtime.presence}
             error={realtime.error}
-            onConnect={(roomCode, gmToken) => realtime.connect({ roomCode, token: gmToken })}
           />
         )}
 

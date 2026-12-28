@@ -46,10 +46,18 @@ export function useRealtimeRoom(enabled: boolean) {
 
   useEffect(() => {
     if (!enabled) return;
-    // auto-connect when session exists (legacy/create-in-expo flow)
+    const pendingRoomCode = gameSessionService.getPendingRoomCode();
+    const pendingGmToken = gameSessionService.getPendingGmToken();
     const sessionId = gameSessionService.getCurrentSessionId();
     const token = gameSessionService.getCurrentSessionToken();
-    if (sessionId && token) connect({ sessionId, token });
+
+    // Preferred streaming flow: connect by roomCode (+ token if provided)
+    if (pendingRoomCode) {
+      connect({ roomCode: pendingRoomCode, token: pendingGmToken || token || undefined, sessionId: sessionId || undefined });
+    } else if (sessionId && token) {
+      // Legacy/create-in-expo flow
+      connect({ sessionId, token });
+    }
     return () => { disconnectRealtimeSocket(); };
   }, [enabled, connect]);
 
