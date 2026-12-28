@@ -1313,6 +1313,40 @@ export default function GameScreen() {
             </View>
           </View>
 
+          {(st as any)?.pendingCityDecision && (
+            <View style={{ background:'#2A1A4A', borderRadius:16, padding:16, borderWidth:1, borderColor:'#8B5CF6', marginBottom:12 }}>
+              <Text style={{ color:'#D8B4FE', marginBottom:8, fontWeight:'800' }}>DECISIÓN DE CIUDAD</Text>
+              <Text style={{ color:'#fff', fontSize:20, fontWeight:'900', marginBottom:6 }}>
+                {st?.players?.find((p:any)=>p.id===(st as any).pendingCityDecision?.playerId)?.name || 'Jugador'} llegó a una ciudad
+              </Text>
+              <Text style={{ color:'#CBD5E1', marginBottom:14 }}>Elige qué hacer con su hype.</Text>
+              <View style={{ flexDirection:'row', gap:10 }}>
+                <TouchableOpacity
+                  style={{ flex:1, background:'#2563EB', paddingVertical:14, borderRadius:12, alignItems:'center' }}
+                  onPress={async () => {
+                    const d = (st as any).pendingCityDecision;
+                    if (!d) return;
+                    try { await gameSessionService.submitCityDecision({ playerId: d.playerId, position: d.position, choice: 'teaser' }); }
+                    catch (e:any) { Alert.alert('Error', e?.message || 'No se pudo enviar la decisión'); }
+                  }}
+                >
+                  <Text style={{ color:'#fff', fontWeight:'900' }}>📣 Teaser</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={{ flex:1, background:'#D97706', paddingVertical:14, borderRadius:12, alignItems:'center' }}
+                  onPress={async () => {
+                    const d = (st as any).pendingCityDecision;
+                    if (!d) return;
+                    try { await gameSessionService.submitCityDecision({ playerId: d.playerId, position: d.position, choice: 'release' }); }
+                    catch (e:any) { Alert.alert('Error', e?.message || 'No se pudo enviar la decisión'); }
+                  }}
+                >
+                  <Text style={{ color:'#fff', fontWeight:'900' }}>💿 Lanzar disco</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
+
           <View style={{ background:'#151B31', borderRadius:16, padding:16, borderWidth:1, borderColor:'#2A335A' }}>
             <Text style={{ color:'#9CA3AF', marginBottom:8, fontWeight:'700' }}>PREGUNTA EN VIVO</Text>
             <Text style={{ color:'#fff', fontSize:24, fontWeight:'900', marginBottom:16, lineHeight:30 }}>{q?.text || 'Esperando que la web inicie la ronda...'}</Text>
