@@ -1298,36 +1298,7 @@ export default function GameScreen() {
 
           {realtime.error ? <View style={{ background:'#3F1D2E', borderColor:'#FB7185', borderWidth:1, padding:12, borderRadius:12, marginBottom:12 }}><Text style={{ color:'#FDA4AF' }}>{realtime.error}</Text></View> : null}
 
-          <View style={{ background:'#151B31', borderRadius:16, padding:16, borderWidth:1, borderColor:'#2A335A', marginBottom:12 }}>
-            <Text style={{ color:'#9CA3AF', marginBottom:10, fontWeight:'700' }}>¿QUIÉN RESPONDE?</Text>
-            <View style={{ flexDirection:'row', flexWrap:'wrap', gap:8 }}>
-              {stPlayers.length === 0 ? <Text style={{color:'#9CA3AF'}}>Esperando jugadores...</Text> : stPlayers.map((p:any) => {
-                const selected = p.id === activePlayerId;
-                return (
-                  <TouchableOpacity key={p.id} onPress={() => setSelectedAnswerPlayerId(p.id)} style={{ paddingVertical:10, paddingHorizontal:14, borderRadius:12, background: selected ? '#6366F1' : '#0F1530', borderWidth:1, borderColor: selected ? '#818CF8' : '#2A335A' }}>
-                    <Text style={{ color:'#fff', fontWeight:'800' }}>{p.name}</Text>
-                    <Text style={{ color:'#CBD5E1', fontSize:12 }}>{p.score ?? 0} pts</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-            {activePlayer?.id && st?.currentRound && (
-              <View style={{ marginTop:12 }}>
-                <Text style={{ color:'#9CA3AF', marginBottom:8, fontSize:12 }}>Apostar (opcional) para {activePlayer.name}</Text>
-                <View style={{ flexDirection:'row', gap:8 }}>
-                  {[1,2,3].map((tkn) => (
-                    <TouchableOpacity key={tkn} style={{ background:'#1F2937', borderWidth:1, borderColor:'#F59E0B', paddingVertical:8, paddingHorizontal:12, borderRadius:10 }}
-                      onPress={async () => {
-                        try { await gameSessionService.placeBet(activePlayer.id, tkn); Alert.alert('Apuesta', `${activePlayer.name} apostó ${tkn}`); }
-                        catch(e:any){ Alert.alert('Apuesta', e?.message || 'No se pudo apostar'); }
-                      }}>
-                      <Text style={{ color:'#FDE68A', fontWeight:'800' }}>+{tkn}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-            )}
-          </View>
+
 
           {(st as any)?.pendingCityDecision && (
             <View style={{ background:'#2A1A4A', borderRadius:16, padding:16, borderWidth:1, borderColor:'#8B5CF6', marginBottom:12 }}>
@@ -1363,13 +1334,30 @@ export default function GameScreen() {
             </View>
           )}
 
+          {myAnswer?.correct && myAnswer?.roundResolved && (
+            <View style={{ background:'#1B1240', borderRadius:16, padding:16, borderWidth:1, borderColor:'#8B5CF6', marginBottom:12 }}>
+              <Text style={{ color:'#D8B4FE', marginBottom:8, fontWeight:'800' }}>TOUR</Text>
+              <Text style={{ color:'#fff', fontSize:18, fontWeight:'900', marginBottom:12 }}>
+                {stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} acertó. Llevalo al venue.
+              </Text>
+              <View style={{ flexDirection:'row', gap:8, flexWrap:'wrap' }}>
+                <TouchableOpacity style={{ background:'#7C3AED', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => realtime.emitGm('gm:tour_show_venue')}>
+                  <Text style={{ color:'#fff', fontWeight:'800' }}>📍 Ver venue</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={{ background:'#6366F1', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => { realtime.setLastAnswer(null); realtime.emitGm('gm:next_round'); }}>
+                  <Text style={{ color:'#fff', fontWeight:'800' }}>⏭ Siguiente ronda</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
+
           <View style={{ background:'#151B31', borderRadius:16, padding:16, borderWidth:1, borderColor:'#2A335A' }}>
-            <Text style={{ color:'#9CA3AF', marginBottom:8, fontWeight:'700' }}>PREGUNTA EN VIVO</Text>
-            <Text style={{ color:'#fff', fontSize:24, fontWeight:'900', marginBottom:16, lineHeight:30 }}>{q?.text || 'Esperando que la web inicie la ronda...'}</Text>
+            <Text style={{ color:'#9CA3AF', marginBottom:8, fontWeight:'700' }}>PREGUNTA</Text>
+            <Text style={{ color:'#fff', fontSize:24, fontWeight:'900', marginBottom:16, lineHeight:30 }}>{q?.text || 'Esperando la siguiente ronda...'}</Text>
 
             {opts.length > 0 ? opts.map((opt:any) => {
               const isCorrectPick = !!myAnswer?.correct && myAnswer?.optionId === opt.id;
-              const isWrongPick = !!myAnswer && !myAnswer.correct && myAnswer?.optionId === opt.id && myAnswer?.playerId === activePlayer?.id;
+              const isWrongPick = !!myAnswer && !myAnswer.correct && myAnswer?.optionId === opt.id;
               const bg = isCorrectPick ? '#166534' : isWrongPick ? '#7F1D1D' : '#0F1530';
               const border = isCorrectPick ? '#4ADE80' : isWrongPick ? '#F87171' : '#2A335A';
               return (
@@ -1378,18 +1366,22 @@ export default function GameScreen() {
                   disabled={!canAnswer}
                   style={{ background: bg, borderWidth:1, borderColor: border, padding:16, borderRadius:14, marginBottom:10, opacity: canAnswer ? 1 : 0.9 }}
                   onPress={async () => {
-                    const pid = activePlayer?.id;
-                    if (!pid) { Alert.alert('Falta jugador', 'Selecciona quién responde.'); return; }
-                    const ack = await realtime.sendAnswer({ optionId: opt.id, playerId: pid });
-                    if (!ack?.success) {
-                      Alert.alert('No se pudo responder', ack?.error?.message || 'Intenta de nuevo');
-                    }
+                    if (!stPlayers.length) return;
+                    const sendFor = async (pid: string) => {
+                      const ack = await realtime.sendAnswer({ optionId: opt.id, playerId: pid });
+                      if (!ack?.success) Alert.alert('No se pudo responder', ack?.error?.message || 'Intenta de nuevo');
+                    };
+                    if (stPlayers.length === 1) { await sendFor(stPlayers[0].id); return; }
+                    Alert.alert('¿Quién respondió?', 'Selecciona el jugador', [
+                      ...stPlayers.map((p:any) => ({ text: p.name, onPress: () => { void sendFor(p.id); } })),
+                      { text: 'Cancelar', style: 'cancel' as const },
+                    ]);
                   }}
                 >
                   <Text style={{ color:'#fff', fontSize:18, fontWeight:'800' }}>{opt.id}. {opt.text}</Text>
                 </TouchableOpacity>
               );
-            }) : <Text style={{ color:'#9CA3AF' }}>{q ? 'Sin opciones para esta pregunta (usa control manual en web).' : 'La pregunta aparecerá aquí cuando la web la lance.'}</Text>}
+            }) : <Text style={{ color:'#9CA3AF' }}>{q ? 'Esta pregunta se valida en la web.' : 'Pulsa “Siguiente ronda” cuando estén listos.'}</Text>}
 
             {myAnswer ? (
               <View style={{ marginTop:10, padding:14, borderRadius:12, background: myAnswer.correct ? '#052E1A' : '#3A0D12', borderWidth:1, borderColor: myAnswer.correct ? '#4ADE80' : '#F87171' }}>
@@ -1399,7 +1391,7 @@ export default function GameScreen() {
                 <Text style={{ color:'#F8FAFC', marginTop:4 }}>
                   {myAnswer.correct
                     ? `${stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} gana +${myAnswer.pointsAwarded || 0} punto.`
-                    : `${stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} falló.${roundResolved ? '' : ' Otro jugador puede intentar.'}`}
+                    : `${stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} falló.${roundResolved ? '' : ' Pueden intentar de nuevo.'}`}
                 </Text>
               </View>
             ) : null}
