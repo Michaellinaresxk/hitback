@@ -1281,8 +1281,8 @@ export default function GameScreen() {
                   <Text style={{ color:'#fff', fontWeight:'800' }}>▶ Iniciar juego</Text>
                 </TouchableOpacity>
               )}
-              {st?.sessionId && st?.status === 'playing' && !st?.currentRound && (
-                <TouchableOpacity style={{ background:'#6366F1', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => realtime.emitGm('gm:next_round')}>
+              {st?.sessionId && st?.status === 'playing' && (!st?.currentRound || realtime.lastAnswer?.roundResolved) && (
+                <TouchableOpacity style={{ background:'#6366F1', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => { realtime.setLastAnswer(null); realtime.emitGm('gm:next_round'); }}>
                   <Text style={{ color:'#fff', fontWeight:'800' }}>⏭ Siguiente ronda</Text>
                 </TouchableOpacity>
               )}
@@ -1292,7 +1292,7 @@ export default function GameScreen() {
                 </TouchableOpacity>
               )}
               {!st?.sessionId && <Text style={{ color:'#9CA3AF' }}>Esperando sesión vinculada...</Text>}
-              {st?.status === 'playing' && st?.currentRound && <Text style={{ color:'#FCD34D', fontWeight:'700', alignSelf:'center' }}>Ronda en curso</Text>}
+              {st?.status === 'playing' && st?.currentRound && !realtime.lastAnswer?.roundResolved && <Text style={{ color:'#FCD34D', fontWeight:'700', alignSelf:'center' }}>Ronda en curso</Text>}
             </View>
           </View>
 
