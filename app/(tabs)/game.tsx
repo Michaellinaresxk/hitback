@@ -1286,6 +1286,11 @@ export default function GameScreen() {
                   <Text style={{ color:'#fff', fontWeight:'800' }}>⏭ Siguiente ronda</Text>
                 </TouchableOpacity>
               )}
+              {st?.sessionId && st?.status === 'playing' && st?.currentRound && !realtime.lastAnswer?.roundResolved && !(st as any)?.pendingCityDecision && (
+                <TouchableOpacity style={{ background:'#475569', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => { realtime.setLastAnswer(null); realtime.emitGm('gm:next_round'); }}>
+                  <Text style={{ color:'#fff', fontWeight:'800' }}>⏭ Saltar ronda</Text>
+                </TouchableOpacity>
+              )}
               {(st as any)?.pendingCityDecision && <Text style={{ color:'#FCD34D', fontWeight:'700', alignSelf:'center' }}>Resuelve la decisión de ciudad primero</Text>}
               {st?.currentRound?.track?.audioUrl && (
                 <TouchableOpacity style={{ background:'#0F766E', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => realtime.emitGm('gm:play_audio')}>
@@ -1373,7 +1378,7 @@ export default function GameScreen() {
                       if (!ack?.success) Alert.alert('No se pudo responder', ack?.error?.message || 'Intenta de nuevo');
                     };
                     if (stPlayers.length === 1) { await sendFor(stPlayers[0].id); return; }
-                    Alert.alert('¿Quién respondió?', 'Selecciona el jugador', [
+                    Alert.alert('¿Quién respondió?', 'Modo prueba (1 celular): selecciona el jugador que respondió', [
                       ...stPlayers.map((p:any) => ({ text: p.name, onPress: () => { void sendFor(p.id); } })),
                       { text: 'Cancelar', style: 'cancel' as const },
                     ]);
