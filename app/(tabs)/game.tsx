@@ -1311,6 +1311,22 @@ export default function GameScreen() {
                 );
               })}
             </View>
+            {activePlayer?.id && st?.currentRound && (
+              <View style={{ marginTop:12 }}>
+                <Text style={{ color:'#9CA3AF', marginBottom:8, fontSize:12 }}>Apostar (opcional) para {activePlayer.name}</Text>
+                <View style={{ flexDirection:'row', gap:8 }}>
+                  {[1,2,3].map((tkn) => (
+                    <TouchableOpacity key={tkn} style={{ background:'#1F2937', borderWidth:1, borderColor:'#F59E0B', paddingVertical:8, paddingHorizontal:12, borderRadius:10 }}
+                      onPress={async () => {
+                        try { await gameSessionService.placeBet(activePlayer.id, tkn); Alert.alert('Apuesta', `${activePlayer.name} apostó ${tkn}`); }
+                        catch(e:any){ Alert.alert('Apuesta', e?.message || 'No se pudo apostar'); }
+                      }}>
+                      <Text style={{ color:'#FDE68A', fontWeight:'800' }}>+{tkn}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
           </View>
 
           {(st as any)?.pendingCityDecision && (
