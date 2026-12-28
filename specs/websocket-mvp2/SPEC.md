@@ -14,6 +14,17 @@ Convertir HITBACK en una experiencia multijugador en tiempo real manteniendo el 
 
 Meta MVP2: una partida jugable end-to-end con sala, join, presencia, ronda sincronizada, **buzz-in autoritativo en servidor**, resolución con la lógica existente y reconexión básica.
 
+## 1.1 Dirección de producto (actualizada 2026-12-28)
+
+- **Vinilo**: igual que hoy (un solo dispositivo, GM controla todo).
+- **Streaming**: multiplayer realtime.
+- **Flujo**: al elegir modo Streaming (después de seleccionar jugadores) se pide/conecta el **código de sala** y luego se entra a la sala.
+- **Web principal**: la partida se muestra/juega en la web. La web es la pantalla de gameplay.
+- **GM**: controla desde el celular (puede jugar tranquilo). No necesita token en MVP, solo código.
+- **Jugadores**: responden desde su celular en la web.
+- **Resultado de ronda**: lo decide el server por **quien presiona/responde correcto primero** desde su celular (autoritativo por llegada al server + validación de respuesta correcta).
+- **Nota**: esto reemplaza el supuesto anterior de "GM valida manualmente" como regla principal del producto final.
+
 ## 2. Principios (no negociables)
 
 1. **Server canonical**: el servidor decide estado, score, boardPosition, hype, elegibilidad y ranking de buzz.
@@ -315,3 +326,23 @@ Estos defaults quedan cerrados para implementación inicial (se pueden ajustar c
 ## 13. Recomendación de implementación
 
 Empezar por **P0 + Fase 1 + Fase 2** con el backend HITBACK como autoridad y la web React de BeatBattle como scaffold visual/cliente. No migrar reglas a web ni a sockets: solo orquestarlas. Esto da la prueba final más rápido y deja base escalable para Hype/Reaction Cards realtime (fase siguiente).
+
+## 14. Actualización de producto (2026-12-28) — fuente vigente
+
+Esta actualización prevalece sobre secciones anteriores donde haya conflicto:
+
+- **Vinilo**: igual que hoy.
+- **Streaming**: multiplayer realtime.
+- **Flujo UX**: en setup, después de jugadores, se elige modo **Vinilo/Streaming**. Si es Streaming, se ingresa el **código de sala** y se entra a la sala.
+- **Sin GM token en UX**: solo código.
+- **Gameplay en web**: al entrar a la sala, el juego se muestra/juega en la web. La web es la pantalla principal.
+- **GM**: controla desde celular y puede jugar tranquilo.
+- **Jugadores**: responden desde su celular.
+- **Regla de resultado**: el server determina ganador por **primera respuesta correcta** (orden de llegada al server). No depende de validación manual del GM.
+- **Implicación técnica**: además de buzz, se necesita evento de respuesta (`player:answer`) con validación canónica en server y emisión de `round:result`.
+
+### Estado implementado (hasta ahora)
+- Server S1-S5 primer pass: Socket.IO, rooms/presence/sync/rejoin, buzz window + ranking, resolve por `gm:resolve` (reveal canónico).
+- Web `/web` (React/Vite): lobby/join/display/play (MVP visual) + página HTML de prueba.
+- Expo: selector Vinilo/Streaming en setup; tarjeta realtime en game con conexión por código.
+- Pendiente principal para alinear al producto real: mover gameplay completo a web, quitar GM token de UX, e implementar “primera respuesta correcta” como resolución canónica automática.

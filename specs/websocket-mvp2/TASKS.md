@@ -168,3 +168,19 @@
 - [ ] Ronda resuelta actualiza fans/posición en todos.
 - [ ] Recarga/reconexión recupera estado.
 - [ ] Vinilo sigue igual (sin regresión).
+
+## 7. Ajuste de dirección (2026-12-28) — PRIORIDAD
+
+Cambio de producto (prevalece):
+- [ ] UX: setup -> jugadores -> **modo (Vinilo/Streaming)** -> si Streaming pedir **código** -> entrar a sala. (sin token en UI)
+- [ ] Web = gameplay principal (ronda/pregunta/opciones/timer/score/board). GM controla desde celular.
+- [ ] Server: agregar `player:answer` (o equivalente) y resolver automáticamente por **primera respuesta correcta** (server canónico).
+- [ ] Server: eliminar dependencia de GM token en flujo UX (código-only; token técnico solo interno si hace falta).
+- [ ] Expo: dejar de ser pantalla principal en Streaming; queda como controlador ligero (o web GM).
+
+### Próximos pasos concretos
+1. Definir contrato `player:answer` + `round:result` (payloads, errores, idempotencia).
+2. Implementar en server validación de respuesta correcta contra ronda activa + first-correct-wins.
+3. Web: pantalla de gameplay (pregunta/opciones, estado, ranking, resultado).
+4. Expo: simplificar a "conectar por código" en paso Streaming.
+5. Prueba real con 2 celulares + web.
