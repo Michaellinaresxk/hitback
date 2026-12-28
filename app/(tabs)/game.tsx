@@ -1286,7 +1286,7 @@ export default function GameScreen() {
                   <Text style={{ color:'#fff', fontWeight:'800' }}>⏭ Siguiente ronda</Text>
                 </TouchableOpacity>
               )}
-              {st?.sessionId && st?.status === 'playing' && st?.currentRound && !realtime.lastAnswer?.roundResolved && !(st as any)?.pendingCityDecision && (
+              {st?.sessionId && st?.status === 'playing' && st?.currentRound && !(st as any)?.pendingCityDecision && (
                 <TouchableOpacity style={{ background:'#475569', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => { realtime.setLastAnswer(null); realtime.emitGm('gm:next_round'); }}>
                   <Text style={{ color:'#fff', fontWeight:'800' }}>⏭ Saltar ronda</Text>
                 </TouchableOpacity>
@@ -1399,7 +1399,7 @@ export default function GameScreen() {
                     ? `${stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} gana +${myAnswer.pointsAwarded || 0} punto.`
                     : `${stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} falló.${roundResolved ? '' : ' Pueden intentar de nuevo.'}`}
                 </Text>
-                {!myAnswer.correct && !roundResolved && st?.currentRound && (
+                {!myAnswer.correct && st?.currentRound && (
                   <TouchableOpacity style={{ marginTop:12, background:'#475569', paddingVertical:12, borderRadius:10, alignItems:'center' }} onPress={() => { realtime.setLastAnswer(null); realtime.emitGm('gm:next_round'); }}>
                     <Text style={{ color:'#fff', fontWeight:'800' }}>Saltar ronda</Text>
                   </TouchableOpacity>
