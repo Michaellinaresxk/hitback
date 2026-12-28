@@ -18,8 +18,8 @@ export function useRealtimeRoom(enabled: boolean) {
     const sessionId = opts?.sessionId || gameSessionService.getCurrentSessionId() || undefined;
     const token = opts?.token || gameSessionService.getCurrentSessionToken() || undefined;
     const roomCodeInput = opts?.roomCode || undefined;
-    if ((!sessionId && !roomCodeInput) || !token) {
-      setError('Falta sessionId/roomCode o GM token');
+    if (!sessionId && !roomCodeInput) {
+      setError('Falta código de sala');
       return;
     }
     const socket = getRealtimeSocket();
