@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { View, ScrollView, StatusBar, Modal, Text, TouchableOpacity } from 'react-native';
+import { View, ScrollView, StatusBar, Modal, Text, TouchableOpacity, Alert } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 // External Components
@@ -99,6 +99,7 @@ export default function GameScreen() {
 
   // ── City History Modal ────────────────────────────────────────────────
   const [showCityHistory, setShowCityHistory] = useState(false);
+  const [selectedAnswerPlayerId, setSelectedAnswerPlayerId] = useState<string | null>(null);
 
   const [cityDecisionBusy, setCityDecisionBusy] = useState(false);
   const [cityDecisionError, setCityDecisionError] = useState<string | null>(null);
@@ -1242,6 +1243,168 @@ export default function GameScreen() {
       : null;
 
   // ── Early Returns ──────────────────────────────────────────────────────────
+  const isStreamingMode = !!gameSessionService.getPendingRoomCode();
+
+  if (isStreamingMode) {
+    const st = realtime.publicState;
+    const q = st?.currentRound?.question;
+    const opts = q?.options || [];
+    const stPlayers = st?.players || players.map((p:any)=>({id:p.id,name:p.name,score:p.score}));
+    const activePlayerId = selectedAnswerPlayerId || stPlayers[0]?.id || null;
+    const activePlayer = stPlayers.find((p:any) => p.id === activePlayerId) || stPlayers[0] || null;
+    const myAnswer = realtime.lastAnswer;
+    const myAnswerIsMine = !!myAnswer && myAnswer.playerId === activePlayer?.id;
+    const roundResolved = !!myAnswer?.roundResolved;
+    const canAnswer = !!q && opts.length > 0 && !!activePlayer?.id && !roundResolved;
+
+    return (
+      <View style={styles.container}>
+        <StatusBar barStyle='light-content' />
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+          <Text style={{ color:'#fff', fontSize:30, fontWeight:'900', marginBottom:4 }}>HITBACK</Text>
+          <Text style={{ color:'#C084FC', fontSize:14, fontWeight:'700', marginBottom:10 }}>CONTROL STREAMING</Text>
+
+          <View style={{ flexDirection:'row', gap:8, marginBottom:12, flexWrap:'wrap' }}>
+            <View style={{ background: realtime.connected ? '#14532D' : '#3F3F46', paddingVertical:8, paddingHorizontal:12, borderRadius:999 }}>
+              <Text style={{ color:'#fff', fontWeight:'700' }}>{realtime.connected ? '🟢 Conectado' : '⚪ Desconectado'}</Text>
+            </View>
+            <View style={{ background:'#1E1B4B', paddingVertical:8, paddingHorizontal:12, borderRadius:999 }}>
+              <Text style={{ color:'#E9D5FF', fontWeight:'700' }}>Sala {realtime.roomCode || gameSessionService.getPendingRoomCode() || '-'}</Text>
+            </View>
+          </View>
+
+          <View style={{ background:'#111827', borderRadius:16, padding:14, borderWidth:1, borderColor:'#2A335A', marginBottom:12 }}>
+            <Text style={{ color:'#9CA3AF', marginBottom:10, fontWeight:'700' }}>CONTROL DE TV</Text>
+            <View style={{ flexDirection:'row', gap:8, flexWrap:'wrap' }}>
+              {st?.sessionId && st?.status !== 'playing' && (
+                <TouchableOpacity style={{ background:'#6366F1', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => realtime.emitGm('gm:start_game')}>
+                  <Text style={{ color:'#fff', fontWeight:'800' }}>▶ Iniciar juego</Text>
+                </TouchableOpacity>
+              )}
+              {st?.sessionId && st?.status === 'playing' && (!st?.currentRound || realtime.lastAnswer?.roundResolved) && (
+                <TouchableOpacity style={{ background:'#6366F1', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => { realtime.setLastAnswer(null); realtime.emitGm('gm:next_round'); }}>
+                  <Text style={{ color:'#fff', fontWeight:'800' }}>⏭ Siguiente ronda</Text>
+                </TouchableOpacity>
+              )}
+              {st?.currentRound?.track?.audioUrl && (
+                <TouchableOpacity style={{ background:'#0F766E', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => realtime.emitGm('gm:play_audio')}>
+                  <Text style={{ color:'#fff', fontWeight:'800' }}>🔊 Reproducir audio</Text>
+                </TouchableOpacity>
+              )}
+              {!st?.sessionId && <Text style={{ color:'#9CA3AF' }}>Esperando sesión vinculada...</Text>}
+              {st?.status === 'playing' && st?.currentRound && !realtime.lastAnswer?.roundResolved && <Text style={{ color:'#FCD34D', fontWeight:'700', alignSelf:'center' }}>Ronda en curso</Text>}
+            </View>
+          </View>
+
+          {realtime.error ? <View style={{ background:'#3F1D2E', borderColor:'#FB7185', borderWidth:1, padding:12, borderRadius:12, marginBottom:12 }}><Text style={{ color:'#FDA4AF' }}>{realtime.error}</Text></View> : null}
+
+
+
+          {(st as any)?.pendingCityDecision && (
+            <View style={{ background:'#2A1A4A', borderRadius:16, padding:16, borderWidth:1, borderColor:'#8B5CF6', marginBottom:12 }}>
+              <Text style={{ color:'#D8B4FE', marginBottom:8, fontWeight:'800' }}>DECISIÓN DE CIUDAD</Text>
+              <Text style={{ color:'#fff', fontSize:20, fontWeight:'900', marginBottom:6 }}>
+                {st?.players?.find((p:any)=>p.id===(st as any).pendingCityDecision?.playerId)?.name || 'Jugador'} llegó a una ciudad
+              </Text>
+              <Text style={{ color:'#CBD5E1', marginBottom:14 }}>Elige qué hacer con su hype.</Text>
+              <View style={{ flexDirection:'row', gap:10 }}>
+                <TouchableOpacity
+                  style={{ flex:1, background:'#2563EB', paddingVertical:14, borderRadius:12, alignItems:'center' }}
+                  onPress={async () => {
+                    const d = (st as any).pendingCityDecision;
+                    if (!d) return;
+                    try { await gameSessionService.submitCityDecision({ playerId: d.playerId, position: d.position, choice: 'teaser' }); }
+                    catch (e:any) { Alert.alert('Error', e?.message || 'No se pudo enviar la decisión'); }
+                  }}
+                >
+                  <Text style={{ color:'#fff', fontWeight:'900' }}>📣 Teaser</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={{ flex:1, background:'#D97706', paddingVertical:14, borderRadius:12, alignItems:'center' }}
+                  onPress={async () => {
+                    const d = (st as any).pendingCityDecision;
+                    if (!d) return;
+                    try { await gameSessionService.submitCityDecision({ playerId: d.playerId, position: d.position, choice: 'release' }); }
+                    catch (e:any) { Alert.alert('Error', e?.message || 'No se pudo enviar la decisión'); }
+                  }}
+                >
+                  <Text style={{ color:'#fff', fontWeight:'900' }}>💿 Lanzar disco</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
+
+          {myAnswer?.correct && myAnswer?.roundResolved && (
+            <View style={{ background:'#1B1240', borderRadius:16, padding:16, borderWidth:1, borderColor:'#8B5CF6', marginBottom:12 }}>
+              <Text style={{ color:'#D8B4FE', marginBottom:8, fontWeight:'800' }}>TOUR</Text>
+              <Text style={{ color:'#fff', fontSize:18, fontWeight:'900', marginBottom:12 }}>
+                {stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} acertó. Llevalo al venue.
+              </Text>
+              <View style={{ flexDirection:'row', gap:8, flexWrap:'wrap' }}>
+                <TouchableOpacity style={{ background:'#7C3AED', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => realtime.emitGm('gm:tour_show_venue')}>
+                  <Text style={{ color:'#fff', fontWeight:'800' }}>📍 Ver venue</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={{ background:'#6366F1', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => { realtime.setLastAnswer(null); realtime.emitGm('gm:next_round'); }}>
+                  <Text style={{ color:'#fff', fontWeight:'800' }}>⏭ Siguiente ronda</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
+
+          <View style={{ background:'#151B31', borderRadius:16, padding:16, borderWidth:1, borderColor:'#2A335A' }}>
+            <Text style={{ color:'#9CA3AF', marginBottom:8, fontWeight:'700' }}>PREGUNTA</Text>
+            <Text style={{ color:'#fff', fontSize:24, fontWeight:'900', marginBottom:16, lineHeight:30 }}>{q?.text || 'Esperando la siguiente ronda...'}</Text>
+
+            {opts.length > 0 ? opts.map((opt:any) => {
+              const isCorrectPick = !!myAnswer?.correct && myAnswer?.optionId === opt.id;
+              const isWrongPick = !!myAnswer && !myAnswer.correct && myAnswer?.optionId === opt.id;
+              const bg = isCorrectPick ? '#166534' : isWrongPick ? '#7F1D1D' : '#0F1530';
+              const border = isCorrectPick ? '#4ADE80' : isWrongPick ? '#F87171' : '#2A335A';
+              return (
+                <TouchableOpacity
+                  key={opt.id}
+                  disabled={!canAnswer}
+                  style={{ background: bg, borderWidth:1, borderColor: border, padding:16, borderRadius:14, marginBottom:10, opacity: canAnswer ? 1 : 0.9 }}
+                  onPress={async () => {
+                    if (!stPlayers.length) return;
+                    const sendFor = async (pid: string) => {
+                      const ack = await realtime.sendAnswer({ optionId: opt.id, playerId: pid });
+                      if (!ack?.success) Alert.alert('No se pudo responder', ack?.error?.message || 'Intenta de nuevo');
+                    };
+                    if (stPlayers.length === 1) { await sendFor(stPlayers[0].id); return; }
+                    Alert.alert('¿Quién respondió?', 'Selecciona el jugador', [
+                      ...stPlayers.map((p:any) => ({ text: p.name, onPress: () => { void sendFor(p.id); } })),
+                      { text: 'Cancelar', style: 'cancel' as const },
+                    ]);
+                  }}
+                >
+                  <Text style={{ color:'#fff', fontSize:18, fontWeight:'800' }}>{opt.id}. {opt.text}</Text>
+                </TouchableOpacity>
+              );
+            }) : <Text style={{ color:'#9CA3AF' }}>{q ? 'Esta pregunta se valida en la web.' : 'Pulsa “Siguiente ronda” cuando estén listos.'}</Text>}
+
+            {myAnswer ? (
+              <View style={{ marginTop:10, padding:14, borderRadius:12, background: myAnswer.correct ? '#052E1A' : '#3A0D12', borderWidth:1, borderColor: myAnswer.correct ? '#4ADE80' : '#F87171' }}>
+                <Text style={{ color: myAnswer.correct ? '#86EFAC' : '#FCA5A5', fontWeight:'900', fontSize:18 }}>
+                  {myAnswer.correct ? '✅ ¡Respuesta correcta!' : '❌ Respuesta incorrecta'}
+                </Text>
+                <Text style={{ color:'#F8FAFC', marginTop:4 }}>
+                  {myAnswer.correct
+                    ? `${stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} gana +${myAnswer.pointsAwarded || 0} punto.`
+                    : `${stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} falló.${roundResolved ? '' : ' Pueden intentar de nuevo.'}`}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+
+          <Text style={{ color:'#6B7280', marginTop:14, fontSize:12, lineHeight:18 }}>
+            La web muestra la música y el juego. Aquí solo eliges quién responde y tocas A, B o C.
+          </Text>
+        </ScrollView>
+      </View>
+    );
+  }
+
   if (!isActive && !showGameEndModal) {
     return <GameSetupScreen />;
   }

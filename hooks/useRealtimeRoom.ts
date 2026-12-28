@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { getRealtimeSocket, joinRealtimeRoom, disconnectRealtimeSocket } from '@/services/realtime/realtimeClient';
 import { gameSessionService } from '@/services/GameSessionService';
 
@@ -13,6 +13,10 @@ export function useRealtimeRoom(enabled: boolean) {
   const [roomCode, setRoomCode] = useState<string | null>(null);
   const [presence, setPresence] = useState<Presence | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [publicState, setPublicState] = useState<any>(null);
+  const [lastAnswer, setLastAnswer] = useState<any>(null);
+  const lastRoundRef = useRef<any>(null);
+  const lastSessionRef = useRef<any>(null);
 
   const connect = useCallback(async (opts?: { sessionId?: string; roomCode?: string; token?: string }) => {
     const sessionId = opts?.sessionId || gameSessionService.getCurrentSessionId() || undefined;
@@ -30,13 +34,26 @@ export function useRealtimeRoom(enabled: boolean) {
     const onState = (m: any) => {
       if (m?.roomCode) setRoomCode(m.roomCode);
       if (m?.state?.roomCode) setRoomCode(m.state.roomCode);
+      const st = m?.state || m?.publicState || null;
+      if (st) {
+        const rn = st?.currentRound?.roundNumber ?? null;
+        const sid = st?.sessionId || null;
+        if (sid !== lastSessionRef.current || (rn !== null && rn !== lastRoundRef.current)) {
+          setLastAnswer(null);
+          if (rn !== null) lastRoundRef.current = rn;
+          lastSessionRef.current = sid;
+        }
+        setPublicState(st);
+      }
     };
+    const onAnswer = (m: any) => setLastAnswer(m);
     const onError = (m: any) => setError(m?.message || m?.code || 'Realtime error');
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on('room:presence', onPresence);
     socket.on('room:state', onState);
     socket.on('room:error', onError);
+    socket.on('round:answer_result', onAnswer);
     if (socket.connected) setConnected(true);
     const ack = await joinRealtimeRoom({ sessionId, roomCode: roomCodeInput, role: 'gm', token });
     console.log('[realtime] join ack', ack);
@@ -69,5 +86,41 @@ export function useRealtimeRoom(enabled: boolean) {
     return () => { /* keep socket for now */ };
   }, [enabled, connect]);
 
-  return { connected, roomCode, presence, error, connect };
+  const sendAnswer = useCallback(async (payload: { optionId: string; playerId?: string }) => {
+    const socket = getRealtimeSocket();
+    return new Promise<any>((resolve) => {
+      socket.emit('player:answer', payload, (ack: any) => {
+        if (!ack?.success) {
+          setError(ack?.error?.message || 'No se pudo enviar respuesta');
+        } else {
+          setError(null);
+          setLastAnswer((prev: any) => ({
+            ...(prev || {}),
+            playerId: payload.playerId,
+            optionId: payload.optionId,
+            correct: ack.correct,
+            roundResolved: ack.roundResolved,
+            winnerId: ack.winnerId || null,
+            pointsAwarded: ack.pointsAwarded || 0,
+            gameOver: ack.gameOver || false,
+            answers: ack.answers || prev?.answers || [],
+          }));
+        }
+        resolve(ack);
+      });
+    });
+  }, []);
+
+  const emitGm = useCallback(async (event: string, payload: any = {}) => {
+    const socket = getRealtimeSocket();
+    return new Promise<any>((resolve) => {
+      socket.emit(event, payload, (ack: any) => {
+        if (!ack?.success) setError(ack?.error?.message || `Error: ${event}`);
+        else setError(null);
+        resolve(ack);
+      });
+    });
+  }, []);
+
+  return { connected, roomCode, presence, error, publicState, lastAnswer, connect, sendAnswer, emitGm, setLastAnswer };
 }
