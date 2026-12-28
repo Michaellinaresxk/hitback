@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { getRealtimeSocket, joinRealtimeRoom, disconnectRealtimeSocket } from '@/services/realtime/realtimeClient';
 import { gameSessionService } from '@/services/GameSessionService';
 
@@ -14,15 +14,14 @@ export function useRealtimeRoom(enabled: boolean) {
   const [presence, setPresence] = useState<Presence | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!enabled) return;
-    const sessionId = gameSessionService.getCurrentSessionId();
-    const token = gameSessionService.getCurrentSessionToken();
-    if (!sessionId || !token) {
-      setError('No hay sesión/token para realtime');
+  const connect = useCallback(async (opts?: { sessionId?: string; roomCode?: string; token?: string }) => {
+    const sessionId = opts?.sessionId || gameSessionService.getCurrentSessionId() || undefined;
+    const token = opts?.token || gameSessionService.getCurrentSessionToken() || undefined;
+    const roomCodeInput = opts?.roomCode || undefined;
+    if ((!sessionId && !roomCodeInput) || !token) {
+      setError('Falta sessionId/roomCode o GM token');
       return;
     }
-
     const socket = getRealtimeSocket();
     const onConnect = () => setConnected(true);
     const onDisconnect = () => setConnected(false);
@@ -32,33 +31,27 @@ export function useRealtimeRoom(enabled: boolean) {
       if (m?.state?.roomCode) setRoomCode(m.state.roomCode);
     };
     const onError = (m: any) => setError(m?.message || m?.code || 'Realtime error');
-
+    socket.off('connect', onConnect); socket.off('disconnect', onDisconnect);
+    socket.off('room:presence', onPresence); socket.off('room:state', onState); socket.off('room:error', onError);
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on('room:presence', onPresence);
     socket.on('room:state', onState);
     socket.on('room:error', onError);
-
     if (socket.connected) setConnected(true);
-    joinRealtimeRoom({ sessionId, role: 'gm', token }).then((ack) => {
-      if (ack?.success) {
-        setRoomCode(ack.roomCode);
-        setError(null);
-      } else {
-        setError(ack?.error?.message || 'No se pudo unir a la sala realtime');
-      }
-    });
+    const ack = await joinRealtimeRoom({ sessionId, roomCode: roomCodeInput, role: 'gm', token });
+    if (ack?.success) { setRoomCode(ack.roomCode); setError(null); }
+    else setError(ack?.error?.message || 'No se pudo unir a la sala realtime');
+  }, []);
 
-    return () => {
-      socket.off('connect', onConnect);
-      socket.off('disconnect', onDisconnect);
-      socket.off('room:presence', onPresence);
-      socket.off('room:state', onState);
-      socket.off('room:error', onError);
-      // keep socket singleton? disconnect to avoid leaks on leave
-      disconnectRealtimeSocket();
-    };
-  }, [enabled]);
+  useEffect(() => {
+    if (!enabled) return;
+    // auto-connect when session exists (legacy/create-in-expo flow)
+    const sessionId = gameSessionService.getCurrentSessionId();
+    const token = gameSessionService.getCurrentSessionToken();
+    if (sessionId && token) connect({ sessionId, token });
+    return () => { disconnectRealtimeSocket(); };
+  }, [enabled, connect]);
 
-  return { connected, roomCode, presence, error };
+  return { connected, roomCode, presence, error, connect };
 }
