@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { View, ScrollView, StatusBar, Modal, Text, TouchableOpacity } from 'react-native';
+import { View, ScrollView, StatusBar, Modal, Text, TouchableOpacity, Alert } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 // External Components
@@ -1329,8 +1329,11 @@ export default function GameScreen() {
                   style={{ background: bg, borderWidth:1, borderColor: border, padding:16, borderRadius:14, marginBottom:10, opacity: canAnswer ? 1 : 0.9 }}
                   onPress={async () => {
                     const pid = activePlayer?.id;
-                    if (!pid) return;
-                    await realtime.sendAnswer({ optionId: opt.id, playerId: pid });
+                    if (!pid) { Alert.alert('Falta jugador', 'Selecciona quién responde.'); return; }
+                    const ack = await realtime.sendAnswer({ optionId: opt.id, playerId: pid });
+                    if (!ack?.success) {
+                      Alert.alert('No se pudo responder', ack?.error?.message || 'Intenta de nuevo');
+                    }
                   }}
                 >
                   <Text style={{ color:'#fff', fontSize:18, fontWeight:'800' }}>{opt.id}. {opt.text}</Text>
