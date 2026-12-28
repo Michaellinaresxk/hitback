@@ -23,6 +23,8 @@ import {
   TouchableOpacity,
   View,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 
 import { SCORE_TO_WIN } from '@/constants/Points';
@@ -255,7 +257,8 @@ export default function GameSetupScreen() {
       : t('setupGame.all_genres');
 
   return (
-    <ScrollView style={styles.container} ref={scrollRef as any}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#0F172A' }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+    <ScrollView style={styles.container} ref={scrollRef as any} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 120 }}>
       <StatusBar barStyle='light-content' />
 
       {/* Header */}
@@ -544,6 +547,7 @@ export default function GameSetupScreen() {
         </>
       )}
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
