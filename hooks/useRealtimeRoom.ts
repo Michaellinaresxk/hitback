@@ -22,17 +22,16 @@ export function useRealtimeRoom(enabled: boolean) {
       setError('Falta código de sala');
       return;
     }
+    console.log('[realtime] connecting', { sessionId, roomCodeInput, hasToken: !!token });
     const socket = getRealtimeSocket();
-    const onConnect = () => setConnected(true);
-    const onDisconnect = () => setConnected(false);
+    const onConnect = () => { console.log('[realtime] socket connected'); setConnected(true); };
+    const onDisconnect = () => { console.log('[realtime] socket disconnected'); setConnected(false); };
     const onPresence = (m: any) => setPresence(m.presence);
     const onState = (m: any) => {
       if (m?.roomCode) setRoomCode(m.roomCode);
       if (m?.state?.roomCode) setRoomCode(m.state.roomCode);
     };
     const onError = (m: any) => setError(m?.message || m?.code || 'Realtime error');
-    socket.off('connect', onConnect); socket.off('disconnect', onDisconnect);
-    socket.off('room:presence', onPresence); socket.off('room:state', onState); socket.off('room:error', onError);
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on('room:presence', onPresence);
@@ -40,6 +39,7 @@ export function useRealtimeRoom(enabled: boolean) {
     socket.on('room:error', onError);
     if (socket.connected) setConnected(true);
     const ack = await joinRealtimeRoom({ sessionId, roomCode: roomCodeInput, role: 'gm', token });
+    console.log('[realtime] join ack', ack);
     if (ack?.success) { setRoomCode(ack.roomCode); setError(null); }
     else setError(ack?.error?.message || 'No se pudo unir a la sala realtime');
   }, []);
@@ -51,14 +51,14 @@ export function useRealtimeRoom(enabled: boolean) {
     const sessionId = gameSessionService.getCurrentSessionId();
     const token = gameSessionService.getCurrentSessionToken();
 
-    // Preferred streaming flow: connect by roomCode (+ token if provided)
     if (pendingRoomCode) {
       connect({ roomCode: pendingRoomCode, token: pendingGmToken || token || undefined, sessionId: sessionId || undefined });
     } else if (sessionId && token) {
-      // Legacy/create-in-expo flow
       connect({ sessionId, token });
+    } else {
+      setError('No hay session/código para conectar');
     }
-    return () => { disconnectRealtimeSocket(); };
+    return () => { /* keep socket for now */ };
   }, [enabled, connect]);
 
   return { connected, roomCode, presence, error, connect };
