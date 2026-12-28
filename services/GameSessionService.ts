@@ -261,6 +261,10 @@ class GameSessionService {
     return this.currentSessionId;
   }
 
+  getCurrentSessionToken(): string | null {
+    return this.currentSessionToken;
+  }
+
   // ════════════════════════════════════════════════════════════
   // 🌐 FETCH HELPER
   // ════════════════════════════════════════════════════════════
