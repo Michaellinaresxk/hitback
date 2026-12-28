@@ -16,6 +16,7 @@ export function useRealtimeRoom(enabled: boolean) {
   const [publicState, setPublicState] = useState<any>(null);
   const [lastAnswer, setLastAnswer] = useState<any>(null);
   const lastRoundRef = useRef<any>(null);
+  const lastSessionRef = useRef<any>(null);
 
   const connect = useCallback(async (opts?: { sessionId?: string; roomCode?: string; token?: string }) => {
     const sessionId = opts?.sessionId || gameSessionService.getCurrentSessionId() || undefined;
@@ -36,9 +37,11 @@ export function useRealtimeRoom(enabled: boolean) {
       const st = m?.state || m?.publicState || null;
       if (st) {
         const rn = st?.currentRound?.roundNumber ?? null;
-        if (rn !== lastRoundRef.current) {
+        const sid = st?.sessionId || null;
+        if (sid !== lastSessionRef.current || rn !== lastRoundRef.current) {
           setLastAnswer(null);
           lastRoundRef.current = rn;
+          lastSessionRef.current = sid;
         }
         setPublicState(st);
       }
