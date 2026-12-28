@@ -60,7 +60,7 @@ const PARTNER_REQUIRED_CARDS: ReactionCardType[] = ['FEATURING', 'DUEL', 'ALLIAN
 
 export default function GameScreen() {
   const { t } = useTranslation();
-  const realtime = useRealtimeRoom(playMode === 'digital');
+  const realtime = useRealtimeRoom(playMode === 'digital' || !!gameSessionService.getPendingRoomCode() || playMode === null);
   // ── Store ──────────────────────────────────────────────────────────────────
   const {
     players,
