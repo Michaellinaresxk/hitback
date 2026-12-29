@@ -60,7 +60,8 @@ const PARTNER_REQUIRED_CARDS: ReactionCardType[] = ['FEATURING', 'DUEL', 'ALLIAN
 
 export default function GameScreen() {
   const { t } = useTranslation();
-  const realtime = useRealtimeRoom(playMode === 'digital' || !!gameSessionService.getPendingRoomCode() || playMode === null);
+  const realtime = useRealtimeRoom(!!gameSessionService.getPendingRoomCode());
+  const [showStreamingPlayers, setShowStreamingPlayers] = useState(false);
   // ── Store ──────────────────────────────────────────────────────────────────
   const {
     players,
@@ -1265,35 +1266,28 @@ export default function GameScreen() {
           <Text style={{ color:'#C084FC', fontSize:14, fontWeight:'700', marginBottom:10 }}>CONTROL STREAMING</Text>
 
           <View style={{ flexDirection:'row', gap:8, marginBottom:12, flexWrap:'wrap' }}>
-            <View style={{ background: realtime.connected ? '#14532D' : '#3F3F46', paddingVertical:8, paddingHorizontal:12, borderRadius:999 }}>
+            <View style={{ backgroundColor: realtime.connected ? '#14532D' : '#3F3F46', paddingVertical:8, paddingHorizontal:12, borderRadius:999 }}>
               <Text style={{ color:'#fff', fontWeight:'700' }}>{realtime.connected ? '🟢 Conectado' : '⚪ Desconectado'}</Text>
             </View>
-            <View style={{ background:'#1E1B4B', paddingVertical:8, paddingHorizontal:12, borderRadius:999 }}>
+            <View style={{ backgroundColor:'#1E1B4B', paddingVertical:8, paddingHorizontal:12, borderRadius:999 }}>
               <Text style={{ color:'#E9D5FF', fontWeight:'700' }}>Sala {realtime.roomCode || gameSessionService.getPendingRoomCode() || '-'}</Text>
             </View>
           </View>
 
-          <View style={{ background:'#111827', borderRadius:16, padding:14, borderWidth:1, borderColor:'#2A335A', marginBottom:12 }}>
+          <View style={{ backgroundColor:'#111827', borderRadius:16, padding:14, borderWidth:1, borderColor:'#2A335A', marginBottom:12 }}>
             <Text style={{ color:'#9CA3AF', marginBottom:10, fontWeight:'700' }}>CONTROL DE TV</Text>
             <View style={{ flexDirection:'row', gap:8, flexWrap:'wrap' }}>
               {st?.sessionId && st?.status !== 'playing' && (
-                <TouchableOpacity style={{ background:'#6366F1', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => realtime.emitGm('gm:start_game')}>
+                <TouchableOpacity style={{ backgroundColor:'#6366F1', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => realtime.emitGm('gm:start_game')}>
                   <Text style={{ color:'#fff', fontWeight:'800' }}>▶ Iniciar juego</Text>
                 </TouchableOpacity>
               )}
-              {st?.sessionId && st?.status === 'playing' && (!st?.currentRound || realtime.lastAnswer?.roundResolved) && !(st as any)?.pendingCityDecision && (
-                <TouchableOpacity style={{ background:'#6366F1', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => { realtime.setLastAnswer(null); realtime.emitGm('gm:next_round'); }}>
-                  <Text style={{ color:'#fff', fontWeight:'800' }}>⏭ Siguiente ronda</Text>
-                </TouchableOpacity>
-              )}
-              {st?.sessionId && st?.status === 'playing' && st?.currentRound && !(st as any)?.pendingCityDecision && (
-                <TouchableOpacity style={{ background:'#475569', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => { realtime.setLastAnswer(null); realtime.emitGm('gm:next_round'); }}>
-                  <Text style={{ color:'#fff', fontWeight:'800' }}>⏭ Saltar ronda</Text>
-                </TouchableOpacity>
-              )}
               {(st as any)?.pendingCityDecision && <Text style={{ color:'#FCD34D', fontWeight:'700', alignSelf:'center' }}>Resuelve la decisión de ciudad primero</Text>}
+              <TouchableOpacity style={{ backgroundColor:'#334155', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => setShowStreamingPlayers(v=>!v)}>
+                <Text style={{ color:'#fff', fontWeight:'700' }}>👥 Sala</Text>
+              </TouchableOpacity>
               {st?.currentRound?.track?.audioUrl && (
-                <TouchableOpacity style={{ background:'#0F766E', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => realtime.emitGm('gm:play_audio')}>
+                <TouchableOpacity style={{ backgroundColor:'#0F766E', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => realtime.emitGm('gm:play_audio')}>
                   <Text style={{ color:'#fff', fontWeight:'800' }}>🔊 Reproducir audio</Text>
                 </TouchableOpacity>
               )}
@@ -1302,12 +1296,107 @@ export default function GameScreen() {
             </View>
           </View>
 
-          {realtime.error ? <View style={{ background:'#3F1D2E', borderColor:'#FB7185', borderWidth:1, padding:12, borderRadius:12, marginBottom:12 }}><Text style={{ color:'#FDA4AF' }}>{realtime.error}</Text></View> : null}
+          {realtime.error ? <View style={{ backgroundColor:'#3F1D2E', borderColor:'#FB7185', borderWidth:1, padding:12, borderRadius:12, marginBottom:12 }}><Text style={{ color:'#FDA4AF' }}>{realtime.error}</Text></View> : null}
 
 
+          {showStreamingPlayers && (
+          <View style={{ backgroundColor:'#151B31', borderRadius:16, padding:14, borderWidth:1, borderColor:'#2A335A', marginBottom:12 }}>
+            <View style={{ flexDirection:'row', justifyContent:'space-between', alignItems:'center', marginBottom:8 }}>
+              <Text style={{ color:'#9CA3AF', fontWeight:'700' }}>JUGADORES (sala)</Text>
+              <TouchableOpacity onPress={() => setShowStreamingPlayers(false)}><Text style={{ color:'#9CA3AF' }}>Cerrar</Text></TouchableOpacity>
+            </View>
+            {stPlayers.map((p:any) => {
+              const presenceP = realtime.presence?.players?.find((rp:any) => rp.playerId === p.id);
+              const connected = !!presenceP?.connected || !!p.connected;
+              return (
+                <View key={p.id} style={{ flexDirection:'row', alignItems:'center', justifyContent:'space-between', paddingVertical:8, borderBottomWidth:1, borderBottomColor:'#232B4A' }}>
+                  <View style={{ flex:1, paddingRight:8 }}>
+                    <Text style={{ color:'#fff', fontWeight:'700' }}>{p.name}</Text>
+                    <Text style={{ color:'#9CA3AF', fontSize:12 }}>{connected ? '🟢 conectado' : '⚪ desconectado'} · {p.score ?? 0} fans · pos {p.boardPosition ?? 0}</Text>
+                  </View>
+                  <TouchableOpacity
+                    style={{ backgroundColor:'#3B2740', paddingVertical:8, paddingHorizontal:10, borderRadius:10, borderWidth:1, borderColor:'#7C3A5A' }}
+                    onPress={() => {
+                      Alert.alert('Liberar asiento', `¿Liberar a ${p.name}? Podrá volver a elegir su nombre desde el link.`, [
+                        { text: 'Cancelar', style: 'cancel' },
+                        { text: 'Liberar', style: 'destructive', onPress: async () => { await realtime.emitGm('gm:release_player', { playerId: p.id }); } },
+                      ]);
+                    }}
+                  >
+                    <Text style={{ color:'#FBCFE8', fontWeight:'700', fontSize:12 }}>Liberar</Text>
+                  </TouchableOpacity>
+                </View>
+              );
+            })}
+            {stPlayers.length === 0 && <Text style={{ color:'#9CA3AF' }}>Aún no hay jugadores en la sesión.</Text>}
+          </View>
+          )}
+
+          {(st as any)?.backstageCard && (
+            <View style={{ backgroundColor:'#2A1A10', borderRadius:16, padding:16, borderWidth:1, borderColor:'#F59E0B', marginBottom:12 }}>
+              <Text style={{ color:'#FCD34D', marginBottom:8, fontWeight:'800' }}>🎟️ BACKSTAGE CARD</Text>
+              <Text style={{ color:'#fff', fontSize:22, fontWeight:'900', marginBottom:6 }}>{(st as any).backstageCard.cardType}</Text>
+              <Text style={{ color:'#CBD5E1', marginBottom:12 }}>
+                Para: {stPlayers.find((p:any)=>p.id===(st as any).backstageCard.playerId)?.name || (st as any).backstageCard.playerId} · pos {(st as any).backstageCard.position}
+              </Text>
+              <View style={{ flexDirection:'row', gap:10, flexWrap:'wrap' }}>
+                <TouchableOpacity
+                  style={{ backgroundColor:'#B45309', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }}
+                  onPress={async () => {
+                    const bc = (st as any).backstageCard;
+                    if (!bc) return;
+                    try {
+                      // Simple apply: no-target cards work directly; targeted cards need manual handling for now.
+                      const needsTarget = ['DUEL','FEATURING','ALLIANCE','RECORD_DEAL','COPYRIGHTS','CHARITY_SHOW'].includes(String(bc.cardType));
+                      if (needsTarget) {
+                        const candidates = stPlayers.filter((p:any) => p.id !== bc.playerId);
+                        if (candidates.length === 0) {
+                          Alert.alert('Sin objetivo', 'No hay otro jugador para esta carta.');
+                          return;
+                        }
+                        Alert.alert('Elegir objetivo', `Carta ${bc.cardType}: elige el jugador objetivo`, [
+                          ...candidates.map((p:any) => ({ text: p.name, onPress: async () => {
+                            const res = await gameSessionService.applyReactionCard({ sourcePlayerId: bc.playerId, cardType: bc.cardType, targetPlayerId: p.id });
+                            if (!res?.success) Alert.alert('No se pudo usar', res?.error || 'Error');
+                          }})),
+                          { text: 'Cancelar', style: 'cancel' as const },
+                        ]);
+                        return;
+                      }
+                      const res = await gameSessionService.applyReactionCard({ sourcePlayerId: bc.playerId, cardType: bc.cardType });
+                      if (!res?.success) Alert.alert('No se pudo usar', res?.error || 'Error');
+                    } catch (e:any) {
+                      Alert.alert('Error', e?.message || 'No se pudo usar la carta');
+                    }
+                  }}
+                >
+                  <Text style={{ color:'#fff', fontWeight:'800' }}>Usar carta</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={{ backgroundColor:'#475569', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }}
+                  onPress={async () => {
+                    const bc = (st as any).backstageCard;
+                    if (!bc) return;
+                    try {
+                      const res = await gameSessionService.discardBackstageCard(bc.playerId);
+                      if (!res?.success) Alert.alert('No se pudo descartar', res?.error || 'Error');
+                    } catch (e:any) {
+                      Alert.alert('Error', e?.message || 'No se pudo descartar');
+                    }
+                  }}
+                >
+                  <Text style={{ color:'#fff', fontWeight:'800' }}>Descartar</Text>
+                </TouchableOpacity>
+              </View>
+              <Text style={{ color:'#9CA3AF', marginTop:10, fontSize:12 }}>Debes usar o descartar antes de continuar.</Text>
+              <TouchableOpacity style={{ marginTop:10, backgroundColor:'#475569', paddingVertical:12, borderRadius:10, alignItems:'center' }} onPress={() => { realtime.setLastAnswer(null); realtime.emitGm('gm:next_round'); }}>
+                <Text style={{ color:'#fff', fontWeight:'800' }}>Continuar / Siguiente ronda</Text>
+              </TouchableOpacity>
+            </View>
+          )}
 
           {(st as any)?.pendingCityDecision && (
-            <View style={{ background:'#2A1A4A', borderRadius:16, padding:16, borderWidth:1, borderColor:'#8B5CF6', marginBottom:12 }}>
+            <View style={{ backgroundColor:'#2A1A4A', borderRadius:16, padding:16, borderWidth:1, borderColor:'#8B5CF6', marginBottom:12 }}>
               <Text style={{ color:'#D8B4FE', marginBottom:8, fontWeight:'800' }}>DECISIÓN DE CIUDAD</Text>
               <Text style={{ color:'#fff', fontSize:20, fontWeight:'900', marginBottom:6 }}>
                 {st?.players?.find((p:any)=>p.id===(st as any).pendingCityDecision?.playerId)?.name || 'Jugador'} llegó a una ciudad
@@ -1315,7 +1404,7 @@ export default function GameScreen() {
               <Text style={{ color:'#CBD5E1', marginBottom:14 }}>Elige qué hacer con su hype.</Text>
               <View style={{ flexDirection:'row', gap:10 }}>
                 <TouchableOpacity
-                  style={{ flex:1, background:'#2563EB', paddingVertical:14, borderRadius:12, alignItems:'center' }}
+                  style={{ flex:1, backgroundColor:'#2563EB', paddingVertical:14, borderRadius:12, alignItems:'center' }}
                   onPress={async () => {
                     const d = (st as any).pendingCityDecision;
                     if (!d) return;
@@ -1326,7 +1415,7 @@ export default function GameScreen() {
                   <Text style={{ color:'#fff', fontWeight:'900' }}>📣 Teaser</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={{ flex:1, background:'#D97706', paddingVertical:14, borderRadius:12, alignItems:'center' }}
+                  style={{ flex:1, backgroundColor:'#D97706', paddingVertical:14, borderRadius:12, alignItems:'center' }}
                   onPress={async () => {
                     const d = (st as any).pendingCityDecision;
                     if (!d) return;
@@ -1340,26 +1429,46 @@ export default function GameScreen() {
             </View>
           )}
 
-          {myAnswer?.correct && myAnswer?.roundResolved && (
-            <View style={{ background:'#1B1240', borderRadius:16, padding:16, borderWidth:1, borderColor:'#8B5CF6', marginBottom:12 }}>
-              <Text style={{ color:'#D8B4FE', marginBottom:8, fontWeight:'800' }}>TOUR</Text>
-              <Text style={{ color:'#fff', fontSize:18, fontWeight:'900', marginBottom:12 }}>
-                {stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} acertó. Llevalo al venue.
-              </Text>
-              <View style={{ flexDirection:'row', gap:8, flexWrap:'wrap' }}>
-                <TouchableOpacity style={{ background:'#7C3AED', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => realtime.emitGm('gm:tour_show_venue')}>
-                  <Text style={{ color:'#fff', fontWeight:'800' }}>📍 Ver venue</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={{ background:'#6366F1', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => { realtime.setLastAnswer(null); realtime.emitGm('gm:next_round'); }}>
-                  <Text style={{ color:'#fff', fontWeight:'800' }}>⏭ Siguiente ronda</Text>
-                </TouchableOpacity>
-              </View>
+          {myAnswer?.correct && myAnswer?.roundResolved && !(st as any)?.pendingCityDecision && !(st as any)?.backstageCard && (
+            <View style={{ backgroundColor:'#1B1240', borderRadius:14, padding:12, borderWidth:1, borderColor:'#8B5CF6', marginBottom:12 }}>
+              <Text style={{ color:'#D8B4FE', fontWeight:'800' }}>✅ {stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} acertó y viajó a la ciudad. La TV muestra el venue automáticamente.</Text>
             </View>
           )}
 
-          <View style={{ background:'#151B31', borderRadius:16, padding:16, borderWidth:1, borderColor:'#2A335A' }}>
-            <Text style={{ color:'#9CA3AF', marginBottom:8, fontWeight:'700' }}>PREGUNTA</Text>
-            <Text style={{ color:'#fff', fontSize:24, fontWeight:'900', marginBottom:16, lineHeight:30 }}>{q?.text || 'Esperando la siguiente ronda...'}</Text>
+          <TouchableOpacity style={{ backgroundColor:'#F59E0B', paddingVertical:16, paddingHorizontal:16, borderRadius:14, marginBottom:12, alignItems:'center' }} onPress={async () => {
+            const unresolved = !!st?.currentRound && st?.currentRound?.status !== 'resolved' && !realtime.lastAnswer?.roundResolved;
+            if (unresolved) {
+              realtime.setLastAnswer(null);
+              await realtime.emitGm('gm:resolve', { winnerId: null });
+              await realtime.emitGm('gm:next_round');
+              return;
+            }
+            const hasPending = !!(st as any)?.pendingCityDecision || !!(st as any)?.backstageCard;
+            if (hasPending) {
+              Alert.alert(
+                'Hay algo pendiente',
+                (st as any)?.pendingCityDecision ? 'Resuelve la decisión de ciudad (Teaser/Lanzar disco) o usa "Continuar" dentro de ese panel.' : 'Usa o descarta la Backstage Card primero.',
+              );
+              return;
+            }
+            realtime.setLastAnswer(null);
+            await realtime.emitGm('gm:next_round');
+          }}>
+            <Text style={{ color:'#111827', fontWeight:'900', fontSize:16 }}>⏭ CONTINUAR / SIGUIENTE RONDA</Text>
+          </TouchableOpacity>
+
+          {!q && !roundResolved && (
+            <View style={{ backgroundColor:'#151B31', borderRadius:16, padding:18, borderWidth:1, borderColor:'#2A335A', alignItems:'center' }}>
+              <Text style={{ fontSize:28, marginBottom:6 }}>🎧</Text>
+              <Text style={{ color:'#fff', fontWeight:'800', fontSize:18 }}>Listo para la siguiente ronda</Text>
+              <Text style={{ color:'#9CA3AF', marginTop:4, textAlign:'center' }}>Pulsa “Siguiente ronda” arriba.</Text>
+            </View>
+          )}
+
+          {q && !roundResolved && (
+          <View style={{ backgroundColor:'#151B31', borderRadius:16, padding:16, borderWidth:1, borderColor:'#2A335A' }}>
+            <Text style={{ color:'#9CA3AF', marginBottom:6, fontWeight:'700' }}>PREGUNTA</Text>
+            <Text style={{ color:'#fff', fontSize:24, fontWeight:'900', marginBottom:14, lineHeight:30 }}>{q?.text}</Text>
 
             {opts.length > 0 ? opts.map((opt:any) => {
               const isCorrectPick = !!myAnswer?.correct && myAnswer?.optionId === opt.id;
@@ -1370,7 +1479,7 @@ export default function GameScreen() {
                 <TouchableOpacity
                   key={opt.id}
                   disabled={!canAnswer}
-                  style={{ background: bg, borderWidth:1, borderColor: border, padding:16, borderRadius:14, marginBottom:10, opacity: canAnswer ? 1 : 0.9 }}
+                  style={{ backgroundColor: bg, borderWidth:1, borderColor: border, padding:14, borderRadius:14, marginBottom:10, opacity: canAnswer ? 1 : 0.9 }}
                   onPress={async () => {
                     if (!stPlayers.length) return;
                     const sendFor = async (pid: string) => {
@@ -1387,26 +1496,65 @@ export default function GameScreen() {
                   <Text style={{ color:'#fff', fontSize:18, fontWeight:'800' }}>{opt.id}. {opt.text}</Text>
                 </TouchableOpacity>
               );
-            }) : <Text style={{ color:'#9CA3AF' }}>{q ? 'Esta pregunta se valida en la web.' : 'Pulsa “Siguiente ronda” cuando estén listos.'}</Text>}
+            }) : (
+              <View>
+                <Text style={{ color:'#9CA3AF', marginBottom:10 }}>Ronda sin opciones (challenge/lyrics). Resuélvela manualmente:</Text>
+                {stPlayers.length > 0 && (
+                  <View style={{ gap:8 }}>
+                    {stPlayers.map((p:any) => (
+                      <TouchableOpacity key={p.id} style={{ backgroundColor:'#1E3A5F', padding:12, borderRadius:10, borderWidth:1, borderColor:'#3B82F6' }}
+                        onPress={() => {
+                          Alert.alert('Confirmar ganador', `¿${p.name} respondió correctamente?`, [
+                            { text:'Cancelar', style:'cancel' },
+                            { text:'Sí, ganó', onPress: async () => { await realtime.emitGm('gm:resolve', { winnerId: p.id }); } },
+                          ]);
+                        }}>
+                        <Text style={{ color:'#fff', fontWeight:'700' }}>✅ {p.name} acertó</Text>
+                      </TouchableOpacity>
+                    ))}
+                    <TouchableOpacity style={{ backgroundColor:'#3F1D2E', padding:12, borderRadius:10, borderWidth:1, borderColor:'#FB7185' }}
+                      onPress={() => { void realtime.emitGm('gm:resolve', { winnerId: null }); }}>
+                      <Text style={{ color:'#FDA4AF', fontWeight:'700' }}>Nadie acertó</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </View>
+            )}
 
-            {myAnswer ? (
-              <View style={{ marginTop:10, padding:14, borderRadius:12, background: myAnswer.correct ? '#052E1A' : '#3A0D12', borderWidth:1, borderColor: myAnswer.correct ? '#4ADE80' : '#F87171' }}>
-                <Text style={{ color: myAnswer.correct ? '#86EFAC' : '#FCA5A5', fontWeight:'900', fontSize:18 }}>
+            {myAnswer && !roundResolved ? (
+              <View style={{ marginTop:8, padding:12, borderRadius:12, backgroundColor: myAnswer.correct ? '#052E1A' : '#3A0D12', borderWidth:1, borderColor: myAnswer.correct ? '#4ADE80' : '#F87171' }}>
+                <Text style={{ color: myAnswer.correct ? '#86EFAC' : '#FCA5A5', fontWeight:'900', fontSize:16 }}>
                   {myAnswer.correct ? '✅ ¡Respuesta correcta!' : '❌ Respuesta incorrecta'}
                 </Text>
                 <Text style={{ color:'#F8FAFC', marginTop:4 }}>
                   {myAnswer.correct
                     ? `${stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} gana +${myAnswer.pointsAwarded || 0} punto.`
-                    : `${stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} falló.${roundResolved ? '' : ' Pueden intentar de nuevo.'}`}
+                    : `${stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} falló. Pueden intentar de nuevo.`}
                 </Text>
-                {!myAnswer.correct && st?.currentRound && (
-                  <TouchableOpacity style={{ marginTop:12, background:'#475569', paddingVertical:12, borderRadius:10, alignItems:'center' }} onPress={() => { realtime.setLastAnswer(null); realtime.emitGm('gm:next_round'); }}>
-                    <Text style={{ color:'#fff', fontWeight:'800' }}>Saltar ronda</Text>
+                {!myAnswer.correct && (
+                  <TouchableOpacity style={{ marginTop:10, backgroundColor:'#F59E0B', paddingVertical:12, borderRadius:10, alignItems:'center' }} onPress={async () => {
+                    realtime.setLastAnswer(null);
+                    if (st?.currentRound && st?.currentRound?.status !== 'resolved') {
+                      await realtime.emitGm('gm:resolve', { winnerId: null });
+                    }
+                    await realtime.emitGm('gm:next_round');
+                  }}>
+                    <Text style={{ color:'#111827', fontWeight:'900' }}>⏭ Nadie acertó / Siguiente ronda</Text>
                   </TouchableOpacity>
                 )}
               </View>
             ) : null}
           </View>
+          )}
+
+          {roundResolved && (
+            <View style={{ backgroundColor:'#052E1A', borderRadius:14, padding:14, borderWidth:1, borderColor:'#4ADE80' }}>
+              <Text style={{ color:'#86EFAC', fontWeight:'900', fontSize:16 }}>✅ Ronda resuelta</Text>
+              <Text style={{ color:'#F8FAFC', marginTop:4 }}>{stPlayers.find((p:any)=>p.id===myAnswer?.playerId)?.name || 'Jugador'} acertó. Usa “Siguiente ronda” para continuar.</Text>
+            </View>
+          )}
+
+
 
           <Text style={{ color:'#6B7280', marginTop:14, fontSize:12, lineHeight:18 }}>
             La web muestra la música y el juego. Aquí solo eliges quién responde y tocas A, B o C.
