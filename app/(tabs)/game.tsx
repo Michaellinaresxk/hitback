@@ -1298,27 +1298,6 @@ export default function GameScreen() {
 
           {realtime.error ? <View style={{ backgroundColor:'#3F1D2E', borderColor:'#FB7185', borderWidth:1, padding:12, borderRadius:12, marginBottom:12 }}><Text style={{ color:'#FDA4AF' }}>{realtime.error}</Text></View> : null}
 
-          <TouchableOpacity style={{ backgroundColor:'#F59E0B', paddingVertical:16, paddingHorizontal:16, borderRadius:14, marginBottom:12, alignItems:'center' }} onPress={async () => {
-            const unresolved = !!st?.currentRound && st?.currentRound?.status !== 'resolved' && !realtime.lastAnswer?.roundResolved;
-            if (unresolved) {
-              realtime.setLastAnswer(null);
-              await realtime.emitGm('gm:resolve', { winnerId: null });
-              await realtime.emitGm('gm:next_round');
-              return;
-            }
-            const hasPending = !!(st as any)?.pendingCityDecision || !!(st as any)?.backstageCard;
-            if (hasPending) {
-              Alert.alert(
-                'Hay algo pendiente',
-                (st as any)?.pendingCityDecision ? 'Resuelve la decisión de ciudad (Teaser/Lanzar disco) o usa "Continuar" dentro de ese panel.' : 'Usa o descarta la Backstage Card primero.',
-              );
-              return;
-            }
-            realtime.setLastAnswer(null);
-            await realtime.emitGm('gm:next_round');
-          }}>
-            <Text style={{ color:'#111827', fontWeight:'900', fontSize:16 }}>⏭ CONTINUAR / SIGUIENTE RONDA</Text>
-          </TouchableOpacity>
 
           {showStreamingPlayers && (
           <View style={{ backgroundColor:'#151B31', borderRadius:16, padding:14, borderWidth:1, borderColor:'#2A335A', marginBottom:12 }}>
@@ -1447,9 +1426,6 @@ export default function GameScreen() {
                   <Text style={{ color:'#fff', fontWeight:'900' }}>💿 Lanzar disco</Text>
                 </TouchableOpacity>
               </View>
-              <TouchableOpacity style={{ marginTop:10, backgroundColor:'#475569', paddingVertical:12, borderRadius:10, alignItems:'center' }} onPress={() => { realtime.setLastAnswer(null); realtime.emitGm('gm:next_round'); }}>
-                <Text style={{ color:'#fff', fontWeight:'800' }}>Continuar / Siguiente ronda</Text>
-              </TouchableOpacity>
             </View>
           )}
 
@@ -1458,6 +1434,28 @@ export default function GameScreen() {
               <Text style={{ color:'#D8B4FE', fontWeight:'800' }}>✅ {stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} acertó y viajó a la ciudad. La TV muestra el venue automáticamente.</Text>
             </View>
           )}
+
+          <TouchableOpacity style={{ backgroundColor:'#F59E0B', paddingVertical:16, paddingHorizontal:16, borderRadius:14, marginBottom:12, alignItems:'center' }} onPress={async () => {
+            const unresolved = !!st?.currentRound && st?.currentRound?.status !== 'resolved' && !realtime.lastAnswer?.roundResolved;
+            if (unresolved) {
+              realtime.setLastAnswer(null);
+              await realtime.emitGm('gm:resolve', { winnerId: null });
+              await realtime.emitGm('gm:next_round');
+              return;
+            }
+            const hasPending = !!(st as any)?.pendingCityDecision || !!(st as any)?.backstageCard;
+            if (hasPending) {
+              Alert.alert(
+                'Hay algo pendiente',
+                (st as any)?.pendingCityDecision ? 'Resuelve la decisión de ciudad (Teaser/Lanzar disco) o usa "Continuar" dentro de ese panel.' : 'Usa o descarta la Backstage Card primero.',
+              );
+              return;
+            }
+            realtime.setLastAnswer(null);
+            await realtime.emitGm('gm:next_round');
+          }}>
+            <Text style={{ color:'#111827', fontWeight:'900', fontSize:16 }}>⏭ CONTINUAR / SIGUIENTE RONDA</Text>
+          </TouchableOpacity>
 
           {!q && !roundResolved && (
             <View style={{ backgroundColor:'#151B31', borderRadius:16, padding:18, borderWidth:1, borderColor:'#2A335A', alignItems:'center' }}>
@@ -1555,6 +1553,8 @@ export default function GameScreen() {
               <Text style={{ color:'#F8FAFC', marginTop:4 }}>{stPlayers.find((p:any)=>p.id===myAnswer?.playerId)?.name || 'Jugador'} acertó. Usa “Siguiente ronda” para continuar.</Text>
             </View>
           )}
+
+
 
           <Text style={{ color:'#6B7280', marginTop:14, fontSize:12, lineHeight:18 }}>
             La web muestra la música y el juego. Aquí solo eliges quién responde y tocas A, B o C.
