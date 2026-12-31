@@ -1257,6 +1257,9 @@ export default function GameScreen() {
     const myAnswerIsMine = !!myAnswer && myAnswer.playerId === activePlayer?.id;
     const roundResolved = !!myAnswer?.roundResolved;
     const canAnswer = !!q && opts.length > 0 && !!activePlayer?.id && !roundResolved;
+    const isBettingRound = (st as any)?.currentRound?.status === 'betting';
+    const roundBets = (((st as any)?.currentRound?.bets) || {}) as Record<string, { tokenValue?: number }>;
+    const betDecisions = stPlayers.filter((p:any) => roundBets[p.id] !== undefined).length;
 
     return (
       <View style={styles.container}>
@@ -1286,13 +1289,13 @@ export default function GameScreen() {
               <TouchableOpacity style={{ backgroundColor:'#334155', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => setShowStreamingPlayers(v=>!v)}>
                 <Text style={{ color:'#fff', fontWeight:'700' }}>👥 Sala</Text>
               </TouchableOpacity>
-              {st?.currentRound?.track?.audioUrl && (
+              {st?.currentRound?.track?.audioUrl && !isBettingRound && (
                 <TouchableOpacity style={{ backgroundColor:'#0F766E', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => realtime.emitGm('gm:play_audio')}>
                   <Text style={{ color:'#fff', fontWeight:'800' }}>🔊 Reproducir audio</Text>
                 </TouchableOpacity>
               )}
               {!st?.sessionId && <Text style={{ color:'#9CA3AF' }}>Esperando sesión vinculada...</Text>}
-              {st?.status === 'playing' && st?.currentRound && !realtime.lastAnswer?.roundResolved && <Text style={{ color:'#FCD34D', fontWeight:'700', alignSelf:'center' }}>Ronda en curso</Text>}
+              {st?.status === 'playing' && st?.currentRound && !realtime.lastAnswer?.roundResolved && !isBettingRound && <Text style={{ color:'#FCD34D', fontWeight:'700', alignSelf:'center' }}>Ronda en curso</Text>}
             </View>
           </View>
 
@@ -1389,9 +1392,6 @@ export default function GameScreen() {
                 </TouchableOpacity>
               </View>
               <Text style={{ color:'#9CA3AF', marginTop:10, fontSize:12 }}>Debes usar o descartar antes de continuar.</Text>
-              <TouchableOpacity style={{ marginTop:10, backgroundColor:'#475569', paddingVertical:12, borderRadius:10, alignItems:'center' }} onPress={() => { realtime.setLastAnswer(null); realtime.emitGm('gm:next_round'); }}>
-                <Text style={{ color:'#fff', fontWeight:'800' }}>Continuar / Siguiente ronda</Text>
-              </TouchableOpacity>
             </View>
           )}
 
@@ -1435,29 +1435,61 @@ export default function GameScreen() {
             </View>
           )}
 
-          <TouchableOpacity style={{ backgroundColor:'#F59E0B', paddingVertical:16, paddingHorizontal:16, borderRadius:14, marginBottom:12, alignItems:'center' }} onPress={async () => {
-            const unresolved = !!st?.currentRound && st?.currentRound?.status !== 'resolved' && !realtime.lastAnswer?.roundResolved;
-            if (unresolved) {
+          {!isBettingRound && st?.status === 'playing' && (
+            <TouchableOpacity style={{ backgroundColor:'#F59E0B', paddingVertical:16, paddingHorizontal:16, borderRadius:14, marginBottom:12, alignItems:'center' }} onPress={async () => {
+              const unresolved = !!st?.currentRound && st?.currentRound?.status !== 'resolved' && !realtime.lastAnswer?.roundResolved;
+              if (unresolved) {
+                realtime.setLastAnswer(null);
+                await realtime.emitGm('gm:resolve', { winnerId: null });
+                await realtime.emitGm('gm:next_round');
+                return;
+              }
+              const hasPending = !!(st as any)?.pendingCityDecision || !!(st as any)?.backstageCard;
+              if (hasPending) {
+                Alert.alert(
+                  'Hay algo pendiente',
+                  (st as any)?.pendingCityDecision ? 'Resuelve la decisión de ciudad (Teaser/Lanzar disco) o usa "Continuar" dentro de ese panel.' : 'Usa o descarta la Backstage Card primero.',
+                );
+                return;
+              }
               realtime.setLastAnswer(null);
-              await realtime.emitGm('gm:resolve', { winnerId: null });
               await realtime.emitGm('gm:next_round');
-              return;
-            }
-            const hasPending = !!(st as any)?.pendingCityDecision || !!(st as any)?.backstageCard;
-            if (hasPending) {
-              Alert.alert(
-                'Hay algo pendiente',
-                (st as any)?.pendingCityDecision ? 'Resuelve la decisión de ciudad (Teaser/Lanzar disco) o usa "Continuar" dentro de ese panel.' : 'Usa o descarta la Backstage Card primero.',
-              );
-              return;
-            }
-            realtime.setLastAnswer(null);
-            await realtime.emitGm('gm:next_round');
-          }}>
-            <Text style={{ color:'#111827', fontWeight:'900', fontSize:16 }}>⏭ CONTINUAR / SIGUIENTE RONDA</Text>
-          </TouchableOpacity>
+            }}>
+              <Text style={{ color:'#111827', fontWeight:'900', fontSize:16 }}>⏭ CONTINUAR / SIGUIENTE RONDA</Text>
+            </TouchableOpacity>
+          )}
 
-          {!q && !roundResolved && (
+          {isBettingRound && (
+            <View style={{ backgroundColor:'#151B31', borderRadius:16, padding:16, borderWidth:1, borderColor:'#6366F1', marginBottom:12 }}>
+              <Text style={{ color:'#C7D2FE', marginBottom:6, fontWeight:'800' }}>SALA DE ESPERA · APUESTAS</Text>
+              <Text style={{ color:'#9CA3AF', marginBottom:12 }}>Los jugadores eligen su token en el celular. Puedes empezar aunque falte alguien.</Text>
+              <View style={{ gap:8, marginBottom:14 }}>
+                {stPlayers.map((p:any) => {
+                  const b = roundBets[p.id];
+                  const decided = b !== undefined;
+                  const label = !decided ? 'Pensando…' : (Number(b?.tokenValue) === 0 ? 'No apuesta' : `Apostó +${b?.tokenValue}`);
+                  return (
+                    <View key={p.id} style={{ flexDirection:'row', justifyContent:'space-between', alignItems:'center', paddingVertical:10, paddingHorizontal:12, borderRadius:12, backgroundColor: decided ? '#1E1B4B' : '#0F1530', borderWidth:1, borderColor: decided ? '#6366F1' : '#2A335A' }}>
+                      <Text style={{ color:'#fff', fontWeight:'700' }}>{p.name}</Text>
+                      <Text style={{ color: decided ? (Number(b?.tokenValue) === 0 ? '#CBD5E1' : '#86EFAC') : '#94A3B8', fontWeight:'800' }}>{label}</Text>
+                    </View>
+                  );
+                })}
+                {stPlayers.length === 0 && <Text style={{ color:'#9CA3AF' }}>Sin jugadores.</Text>}
+              </View>
+              <Text style={{ color:'#E5E7EB', fontWeight:'800', marginBottom:10 }}>{betDecisions}/{stPlayers.length} listos</Text>
+              <TouchableOpacity style={{ backgroundColor:'#22C55E', paddingVertical:16, paddingHorizontal:16, borderRadius:14, alignItems:'center' }} onPress={async () => {
+                const ack = await realtime.emitGm('gm:start_round');
+                if (!ack?.success) {
+                  Alert.alert('No se pudo iniciar la ronda', ack?.error?.message || 'Intenta de nuevo');
+                }
+              }}>
+                <Text style={{ color:'#052E16', fontWeight:'900', fontSize:16 }}>▶ EMPEZAR RONDA</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {!q && !roundResolved && !isBettingRound && st?.status === 'playing' && (
             <View style={{ backgroundColor:'#151B31', borderRadius:16, padding:18, borderWidth:1, borderColor:'#2A335A', alignItems:'center' }}>
               <Text style={{ fontSize:28, marginBottom:6 }}>🎧</Text>
               <Text style={{ color:'#fff', fontWeight:'800', fontSize:18 }}>Listo para la siguiente ronda</Text>
