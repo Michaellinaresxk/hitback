@@ -1641,7 +1641,21 @@ export default function GameScreen() {
           {roundResolved && (
             <View style={{ backgroundColor:'#052E1A', borderRadius:14, padding:14, borderWidth:1, borderColor:'#4ADE80' }}>
               <Text style={{ color:'#86EFAC', fontWeight:'900', fontSize:16 }}>✅ Ronda resuelta</Text>
-              <Text style={{ color:'#F8FAFC', marginTop:4 }}>{stPlayers.find((p:any)=>p.id===myAnswer?.playerId)?.name || 'Jugador'} acertó. Usa “Siguiente ronda” para continuar.</Text>
+              <Text style={{ color:'#F8FAFC', marginTop:4 }}>
+                {myAnswer?.winnerId
+                  ? `${stPlayers.find((p:any)=>p.id===myAnswer?.winnerId)?.name || 'Jugador'} acertó.`
+                  : 'Nadie acertó esta ronda.'}
+              </Text>
+              <TouchableOpacity
+                style={{ marginTop:12, backgroundColor:'#F59E0B', paddingVertical:14, borderRadius:12, alignItems:'center' }}
+                onPress={async () => {
+                  realtime.setLastAnswer(null);
+                  const ack = await realtime.emitGm('gm:next_round');
+                  if (!ack?.success) Alert.alert('No se pudo continuar', ack?.error?.message || 'Intenta de nuevo');
+                }}
+              >
+                <Text style={{ color:'#111827', fontWeight:'900', fontSize:16 }}>⏭ Siguiente ronda</Text>
+              </TouchableOpacity>
             </View>
           )}
 
