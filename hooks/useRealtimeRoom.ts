@@ -17,6 +17,24 @@ export function useRealtimeRoom(enabled: boolean) {
   const [lastAnswer, setLastAnswer] = useState<any>(null);
   const lastRoundRef = useRef<any>(null);
   const lastSessionRef = useRef<any>(null);
+  const lastJoinRef = useRef<any>(null);
+
+  const applyState = useCallback((st: any) => {
+    if (!st) return;
+    const rn = st?.currentRound?.roundNumber ?? null;
+    const sid = st?.sessionId || null;
+    if (sid && lastSessionRef.current && sid !== lastSessionRef.current) {
+      setLastAnswer(null);
+      lastRoundRef.current = null;
+    }
+    if (rn !== null && rn !== lastRoundRef.current) {
+      setLastAnswer(null);
+      lastRoundRef.current = rn;
+    }
+    if (sid) lastSessionRef.current = sid;
+    setPublicState(st);
+    if (st?.roomCode) setRoomCode(st.roomCode);
+  }, []);
 
   const connect = useCallback(async (opts?: { sessionId?: string; roomCode?: string; token?: string }) => {
     const sessionId = opts?.sessionId || gameSessionService.getCurrentSessionId() || undefined;
@@ -27,39 +45,62 @@ export function useRealtimeRoom(enabled: boolean) {
       return;
     }
     console.log('[realtime] connecting', { sessionId, roomCodeInput, hasToken: !!token });
+    lastJoinRef.current = { sessionId, roomCode: roomCodeInput, token };
+
     const socket = getRealtimeSocket();
-    const onConnect = () => { console.log('[realtime] socket connected'); setConnected(true); };
+    const onConnect = () => {
+      console.log('[realtime] socket connected');
+      setConnected(true);
+      // Rejoin on reconnect so we keep receiving room state.
+      const j = lastJoinRef.current;
+      if (j?.sessionId || j?.roomCode) {
+        socket.emit('room:rejoin', { sessionId: j.sessionId, roomCode: j.roomCode, role: 'gm', token: j.token }, (ack: any) => {
+          console.log('[realtime] rejoin ack', ack?.success, ack?.error?.message);
+          if (ack?.success) {
+            if (ack.roomCode) setRoomCode(ack.roomCode);
+            if (ack.state) applyState(ack.state);
+            setError(null);
+          }
+        });
+      }
+    };
     const onDisconnect = () => { console.log('[realtime] socket disconnected'); setConnected(false); };
     const onPresence = (m: any) => setPresence(m.presence);
     const onState = (m: any) => {
       if (m?.roomCode) setRoomCode(m.roomCode);
-      if (m?.state?.roomCode) setRoomCode(m.state.roomCode);
       const st = m?.state || m?.publicState || null;
-      if (st) {
-        const rn = st?.currentRound?.roundNumber ?? null;
-        const sid = st?.sessionId || null;
-        if (sid !== lastSessionRef.current || (rn !== null && rn !== lastRoundRef.current)) {
-          setLastAnswer(null);
-          if (rn !== null) lastRoundRef.current = rn;
-          lastSessionRef.current = sid;
-        }
-        setPublicState(st);
-      }
+      if (st) applyState(st);
     };
     const onAnswer = (m: any) => setLastAnswer(m);
     const onError = (m: any) => setError(m?.message || m?.code || 'Realtime error');
+
+    socket.off('connect', onConnect);
+    socket.off('disconnect', onDisconnect);
+    socket.off('room:presence', onPresence);
+    socket.off('room:state', onState);
+    socket.off('gm:state', onState);
+    socket.off('room:error', onError);
+    socket.off('round:answer_result', onAnswer);
+
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on('room:presence', onPresence);
     socket.on('room:state', onState);
+    socket.on('gm:state', onState);
     socket.on('room:error', onError);
     socket.on('round:answer_result', onAnswer);
+
     if (socket.connected) setConnected(true);
     const ack = await joinRealtimeRoom({ sessionId, roomCode: roomCodeInput, role: 'gm', token });
     console.log('[realtime] join ack', ack);
-    if (ack?.success) { setRoomCode(ack.roomCode); setError(null); }
-    else setError(ack?.error?.message || 'No se pudo unir a la sala realtime');
-  }, []);
+    if (ack?.success) {
+      setRoomCode(ack.roomCode);
+      if (ack.state) applyState(ack.state);
+      setError(null);
+    } else {
+      setError(ack?.error?.message || 'No se pudo unir a la sala realtime');
+    }
+  }, [applyState]);
 
   useEffect(() => {
     if (!enabled) {
@@ -77,13 +118,11 @@ export function useRealtimeRoom(enabled: boolean) {
     } else if (sessionId && token) {
       connect({ sessionId, token });
     } else if (sessionId) {
-      // session exists but no token in memory (recovery) - still try join by sessionId/roomCode-less
       connect({ sessionId, token: token || undefined });
     } else {
       setError('No hay session/código para conectar');
       console.log('[realtime] no session/code available');
     }
-    return () => { /* keep socket for now */ };
   }, [enabled, connect]);
 
   const sendAnswer = useCallback(async (payload: { optionId: string; playerId?: string }) => {
