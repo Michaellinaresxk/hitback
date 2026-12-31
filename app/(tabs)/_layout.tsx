@@ -30,14 +30,12 @@ export default function TabLayout() {
       <Tabs.Screen
         name='setup-game'
         options={{
-          href: null,
           title: t('appTabs.setup'),
         }}
       />
       <Tabs.Screen
         name='game'
         options={{
-          href: null,
           title: t('appTabs.game'),
         }}
       />

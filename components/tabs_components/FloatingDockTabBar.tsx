@@ -14,7 +14,7 @@ export default function FloatingDockTabBar(props: any) {
   const isDark = colorScheme === 'dark';
 
   const focusedRoute = state.routes[state.index];
-  const hiddenOnRoutes = new Set(['game']);
+  const hiddenOnRoutes = new Set(['game', 'setup-game']);
   if (hiddenOnRoutes.has(focusedRoute?.name)) {
     return null;
   }
@@ -54,7 +54,13 @@ export default function FloatingDockTabBar(props: any) {
       <View style={[styles.backgroundOrb, styles.orb2]} />
 
       <View style={styles.tabsContainer}>
-        {state.routes.map((route: any, index: number) => {
+        {state.routes
+          .filter((route: any) => {
+            const { options } = descriptors[route.key];
+            if ((options as any)?.href === null) return false;
+            return !new Set(['game', 'setup-game']).has(route.name);
+          })
+          .map((route: any) => {
           const { options } = descriptors[route.key];
           const label =
             options.tabBarLabel !== undefined
@@ -63,7 +69,8 @@ export default function FloatingDockTabBar(props: any) {
                 ? options.title
                 : route.name;
 
-          const isFocused = state.index === index;
+          const originalIndex = state.routes.findIndex((r: any) => r.key === route.key);
+          const isFocused = state.index === originalIndex;
 
           return (
             <FloatingTabButton
@@ -73,7 +80,7 @@ export default function FloatingDockTabBar(props: any) {
               isFocused={isFocused}
               isDark={isDark}
               onPress={() => handleTabPress(route, isFocused)}
-              index={index}
+              index={originalIndex}
               totalTabs={state.routes.length}
             />
           );
