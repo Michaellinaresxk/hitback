@@ -1281,7 +1281,10 @@ export default function GameScreen() {
             <Text style={{ color:'#9CA3AF', marginBottom:10, fontWeight:'700' }}>CONTROL DE TV</Text>
             <View style={{ flexDirection:'row', gap:8, flexWrap:'wrap' }}>
               {st?.sessionId && st?.status !== 'playing' && (
-                <TouchableOpacity style={{ backgroundColor:'#6366F1', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => realtime.emitGm('gm:start_game')}>
+                <TouchableOpacity style={{ backgroundColor:'#6366F1', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={async () => {
+                  const ack = await realtime.emitGm('gm:start_game');
+                  if (!ack?.success) Alert.alert('No se pudo iniciar', ack?.error?.message || 'Reconecta el GM a la sala');
+                }}>
                   <Text style={{ color:'#fff', fontWeight:'800' }}>▶ Iniciar juego</Text>
                 </TouchableOpacity>
               )}
