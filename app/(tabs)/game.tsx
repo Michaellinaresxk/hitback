@@ -1468,10 +1468,50 @@ export default function GameScreen() {
                   const b = roundBets[p.id];
                   const decided = b !== undefined;
                   const label = !decided ? 'Pensando…' : (Number(b?.tokenValue) === 0 ? 'No apuesta' : `Apostó +${b?.tokenValue}`);
+                  const availableTokens = Array.isArray(p.availableTokens) ? p.availableTokens : [1,2,3];
                   return (
-                    <View key={p.id} style={{ flexDirection:'row', justifyContent:'space-between', alignItems:'center', paddingVertical:10, paddingHorizontal:12, borderRadius:12, backgroundColor: decided ? '#1E1B4B' : '#0F1530', borderWidth:1, borderColor: decided ? '#6366F1' : '#2A335A' }}>
-                      <Text style={{ color:'#fff', fontWeight:'700' }}>{p.name}</Text>
-                      <Text style={{ color: decided ? (Number(b?.tokenValue) === 0 ? '#CBD5E1' : '#86EFAC') : '#94A3B8', fontWeight:'800' }}>{label}</Text>
+                    <View key={p.id} style={{ paddingVertical:10, paddingHorizontal:12, borderRadius:12, backgroundColor: decided ? '#1E1B4B' : '#0F1530', borderWidth:1, borderColor: decided ? '#6366F1' : '#2A335A' }}>
+                      <View style={{ flexDirection:'row', justifyContent:'space-between', alignItems:'center' }}>
+                        <Text style={{ color:'#fff', fontWeight:'700' }}>{p.name}</Text>
+                        <Text style={{ color: decided ? (Number(b?.tokenValue) === 0 ? '#CBD5E1' : '#86EFAC') : '#94A3B8', fontWeight:'800' }}>{label}</Text>
+                      </View>
+                      {!decided && (
+                        <View style={{ flexDirection:'row', gap:8, marginTop:10, flexWrap:'wrap' }}>
+                          {[1,2,3].map((tok) => {
+                            const used = !availableTokens.includes(tok);
+                            return (
+                              <TouchableOpacity
+                                key={tok}
+                                disabled={used}
+                                style={{ backgroundColor: used ? '#1F2937' : '#334155', paddingVertical:8, paddingHorizontal:12, borderRadius:10, opacity: used ? 0.4 : 1 }}
+                                onPress={async () => {
+                                  try {
+                                    const res: any = await gameSessionService.placeBet(p.id, tok);
+                                    if (res?.success === false) Alert.alert('No se pudo apostar', res?.error || 'Intenta de nuevo');
+                                  } catch (e:any) {
+                                    Alert.alert('No se pudo apostar', e?.message || 'Intenta de nuevo');
+                                  }
+                                }}
+                              >
+                                <Text style={{ color:'#fff', fontWeight:'800' }}>+{tok}</Text>
+                              </TouchableOpacity>
+                            );
+                          })}
+                          <TouchableOpacity
+                            style={{ backgroundColor:'#475569', paddingVertical:8, paddingHorizontal:12, borderRadius:10 }}
+                            onPress={async () => {
+                              try {
+                                const res: any = await gameSessionService.placeBet(p.id, 0);
+                                if (res?.success === false) Alert.alert('No se pudo registrar', res?.error || 'Intenta de nuevo');
+                              } catch (e:any) {
+                                Alert.alert('No se pudo registrar', e?.message || 'Intenta de nuevo');
+                              }
+                            }}
+                          >
+                            <Text style={{ color:'#fff', fontWeight:'700' }}>No apuesta</Text>
+                          </TouchableOpacity>
+                        </View>
+                      )}
                     </View>
                   );
                 })}
