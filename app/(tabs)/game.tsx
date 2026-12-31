@@ -1435,7 +1435,7 @@ export default function GameScreen() {
             </View>
           )}
 
-          {!isBettingRound && st?.status === 'playing' && !(q && !roundResolved) && (
+          {!isBettingRound && st?.status === 'playing' && (
             <TouchableOpacity style={{ backgroundColor:'#F59E0B', paddingVertical:16, paddingHorizontal:16, borderRadius:14, marginBottom:12, alignItems:'center' }} onPress={async () => {
               const unresolved = !!st?.currentRound && st?.currentRound?.status !== 'resolved' && !realtime.lastAnswer?.roundResolved;
               if (unresolved) {
