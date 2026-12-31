@@ -57,6 +57,15 @@ export default function GameSetupScreen() {
   const [roomCode, setRoomCode] = useState('');
   const [gmPlayerLocalId, setGmPlayerLocalId] = useState<string | null>(null);
   const [isCreatingSession, setIsCreatingSession] = useState(false);
+
+  React.useEffect(() => {
+    if (playMode === 'digital') {
+      if (!gmPlayerLocalId && players.length > 0) setGmPlayerLocalId(players[0].id);
+      if (gmPlayerLocalId && !players.some((p) => p.id === gmPlayerLocalId)) {
+        setGmPlayerLocalId(players[0]?.id || null);
+      }
+    }
+  }, [playMode, players, gmPlayerLocalId]);
   const { t } = useTranslation();
   const scrollRef = useRef<ScrollView>(null);
 
