@@ -30,25 +30,15 @@ export default function TabLayout() {
       <Tabs.Screen
         name='setup-game'
         options={{
+          href: null,
           title: t('appTabs.setup'),
-          tabBarIcon: ({ color, focused }) => (
-            <TabBarIcon
-              name={focused ? 'game-controller' : 'game-controller-outline'}
-              color={(color as string) ?? undefined}
-            />
-          ),
         }}
       />
       <Tabs.Screen
         name='game'
         options={{
+          href: null,
           title: t('appTabs.game'),
-          tabBarIcon: ({ color, focused }) => (
-            <TabBarIcon
-              name={focused ? 'musical-notes' : 'musical-notes-outline'}
-              color={(color as string) ?? undefined}
-            />
-          ),
         }}
       />
       <Tabs.Screen

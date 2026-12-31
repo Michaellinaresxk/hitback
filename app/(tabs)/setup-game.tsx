@@ -285,6 +285,10 @@ export default function GameSetupScreen() {
 
       {/* Header */}
       <View style={styles.header}>
+        <TouchableOpacity style={styles.backButton} onPress={() => router.back()} activeOpacity={0.8}>
+          <IconSymbol name="chevron-left" size={20} color="#F8FAFC" />
+          <Text style={styles.backButtonText}>{t('common.back', { defaultValue: 'Volver' })}</Text>
+        </TouchableOpacity>
         <Text style={styles.title}>🎵 HITBACK</Text>
         <Text style={styles.subtitle}>{t('setupGame.config_game')}</Text>
       </View>
@@ -407,20 +411,6 @@ export default function GameSetupScreen() {
               <IconSymbol name='chevron.right' size={22} color='#FFFFFF' />
             </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[styles.secondaryActionButton, !canStart && styles.disabledSecondaryButton]}
-              onPress={() => handleStartGame({ forceDefaults: true })}
-              disabled={!canStart}
-              activeOpacity={0.8}
-            >
-              {isCreatingSession ? (
-                <ActivityIndicator size='small' color='#A78BFA' />
-              ) : (
-                <Text style={styles.secondaryActionText}>
-                  {t('setupGame.start_with_defaults')}
-                </Text>
-              )}
-            </TouchableOpacity>
 
             {players.length < 2 && (
               <Text style={styles.minPlayersText}>
@@ -602,6 +592,25 @@ const styles = StyleSheet.create({
     paddingTop: 60,
     paddingBottom: 24,
     backgroundColor: 'rgba(15, 23, 42, 0.95)',
+    paddingHorizontal: 24,
+  },
+  backButton: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    backgroundColor: 'rgba(30, 41, 59, 0.9)',
+    borderWidth: 1,
+    borderColor: '#334155',
+    marginBottom: 14,
+  },
+  backButtonText: {
+    color: '#F8FAFC',
+    fontSize: 14,
+    fontWeight: '700',
   },
   title: {
     fontSize: 32,
