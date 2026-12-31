@@ -1542,31 +1542,19 @@ export default function GameScreen() {
             <Text style={{ color:'#9CA3AF', marginBottom:6, fontWeight:'700' }}>PREGUNTA</Text>
             <Text style={{ color:'#fff', fontSize:24, fontWeight:'900', marginBottom:14, lineHeight:30 }}>{q?.text}</Text>
 
+            <Text style={{ color:'#93C5FD', marginBottom:10, fontWeight:'700' }}>Los jugadores responden desde su celular.</Text>
             {opts.length > 0 ? opts.map((opt:any) => {
               const isCorrectPick = !!myAnswer?.correct && myAnswer?.optionId === opt.id;
               const isWrongPick = !!myAnswer && !myAnswer.correct && myAnswer?.optionId === opt.id;
               const bg = isCorrectPick ? '#166534' : isWrongPick ? '#7F1D1D' : '#0F1530';
               const border = isCorrectPick ? '#4ADE80' : isWrongPick ? '#F87171' : '#2A335A';
               return (
-                <TouchableOpacity
+                <View
                   key={opt.id}
-                  disabled={!canAnswer}
-                  style={{ backgroundColor: bg, borderWidth:1, borderColor: border, padding:14, borderRadius:14, marginBottom:10, opacity: canAnswer ? 1 : 0.9 }}
-                  onPress={async () => {
-                    if (!stPlayers.length) return;
-                    const sendFor = async (pid: string) => {
-                      const ack = await realtime.sendAnswer({ optionId: opt.id, playerId: pid });
-                      if (!ack?.success) Alert.alert('No se pudo responder', ack?.error?.message || 'Intenta de nuevo');
-                    };
-                    if (stPlayers.length === 1) { await sendFor(stPlayers[0].id); return; }
-                    Alert.alert('¿Quién respondió?', 'Modo prueba (1 celular): selecciona el jugador que respondió', [
-                      ...stPlayers.map((p:any) => ({ text: p.name, onPress: () => { void sendFor(p.id); } })),
-                      { text: 'Cancelar', style: 'cancel' as const },
-                    ]);
-                  }}
+                  style={{ backgroundColor: bg, borderWidth:1, borderColor: border, padding:14, borderRadius:14, marginBottom:10 }}
                 >
                   <Text style={{ color:'#fff', fontSize:18, fontWeight:'800' }}>{opt.id}. {opt.text}</Text>
-                </TouchableOpacity>
+                </View>
               );
             }) : (
               <View>
@@ -1592,6 +1580,14 @@ export default function GameScreen() {
                 )}
               </View>
             )}
+
+            <TouchableOpacity style={{ marginTop:8, backgroundColor:'#7F1D1D', paddingVertical:12, borderRadius:10, alignItems:'center' }} onPress={async () => {
+              realtime.setLastAnswer(null);
+              await realtime.emitGm('gm:resolve', { winnerId: null });
+              await realtime.emitGm('gm:next_round');
+            }}>
+              <Text style={{ color:'#FCA5A5', fontWeight:'900' }}>⏭ Nadie acertó / Saltar ronda</Text>
+            </TouchableOpacity>
 
             {myAnswer && !roundResolved ? (
               <View style={{ marginTop:8, padding:12, borderRadius:12, backgroundColor: myAnswer.correct ? '#052E1A' : '#3A0D12', borderWidth:1, borderColor: myAnswer.correct ? '#4ADE80' : '#F87171' }}>
