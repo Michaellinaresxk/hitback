@@ -1545,19 +1545,35 @@ export default function GameScreen() {
             <Text style={{ color:'#9CA3AF', marginBottom:6, fontWeight:'700' }}>PREGUNTA</Text>
             <Text style={{ color:'#fff', fontSize:24, fontWeight:'900', marginBottom:14, lineHeight:30 }}>{q?.text}</Text>
 
-            <Text style={{ color:'#93C5FD', marginBottom:10, fontWeight:'700' }}>Los jugadores responden desde su celular.</Text>
+            <Text style={{ color:'#93C5FD', marginBottom:10, fontWeight:'700' }}>Responde aquí (GM) o deja que los jugadores respondan desde su celular.</Text>
             {opts.length > 0 ? opts.map((opt:any) => {
               const isCorrectPick = !!myAnswer?.correct && myAnswer?.optionId === opt.id;
               const isWrongPick = !!myAnswer && !myAnswer.correct && myAnswer?.optionId === opt.id;
               const bg = isCorrectPick ? '#166534' : isWrongPick ? '#7F1D1D' : '#0F1530';
               const border = isCorrectPick ? '#4ADE80' : isWrongPick ? '#F87171' : '#2A335A';
               return (
-                <View
+                <TouchableOpacity
                   key={opt.id}
-                  style={{ backgroundColor: bg, borderWidth:1, borderColor: border, padding:14, borderRadius:14, marginBottom:10 }}
+                  disabled={!canAnswer}
+                  style={{ backgroundColor: bg, borderWidth:1, borderColor: border, padding:14, borderRadius:14, marginBottom:10, opacity: canAnswer ? 1 : 0.9 }}
+                  onPress={async () => {
+                    if (!stPlayers.length) return;
+                    const gmPlayerId = (st as any)?.gmPlayerId || null;
+                    const sendFor = async (pid: string) => {
+                      const ack = await realtime.sendAnswer({ optionId: opt.id, playerId: pid });
+                      if (!ack?.success) Alert.alert('No se pudo responder', ack?.error?.message || 'Intenta de nuevo');
+                    };
+                    // En streaming el GM responde como su jugador; si no hay gmPlayerId, permitir elegir.
+                    if (gmPlayerId) { await sendFor(gmPlayerId); return; }
+                    if (stPlayers.length === 1) { await sendFor(stPlayers[0].id); return; }
+                    Alert.alert('¿Quién respondió?', 'Selecciona el jugador que respondió', [
+                      ...stPlayers.map((p:any) => ({ text: p.name, onPress: () => { void sendFor(p.id); } })),
+                      { text: 'Cancelar', style: 'cancel' as const },
+                    ]);
+                  }}
                 >
                   <Text style={{ color:'#fff', fontSize:18, fontWeight:'800' }}>{opt.id}. {opt.text}</Text>
-                </View>
+                </TouchableOpacity>
               );
             }) : (
               <View>
