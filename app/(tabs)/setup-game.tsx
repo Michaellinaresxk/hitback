@@ -55,6 +55,7 @@ export default function GameSetupScreen() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [playMode, setPlayMode] = useState<PlayMode>('digital'); // digital=Streaming, physical=Vinilo
   const [roomCode, setRoomCode] = useState('');
+  const [gmPlayerLocalId, setGmPlayerLocalId] = useState<string | null>(null);
   const [isCreatingSession, setIsCreatingSession] = useState(false);
   const { t } = useTranslation();
   const scrollRef = useRef<ScrollView>(null);
@@ -131,6 +132,11 @@ export default function GameSetupScreen() {
     setIsCreatingSession(true);
 
     try {
+      const gmBackendPlayerId =
+        playMode === 'digital' && gmPlayerLocalId
+          ? `player_${players.findIndex((p) => p.id === gmPlayerLocalId) + 1}`
+          : null;
+
       // 1. Crear sesión en el backend
       const result = await gameSessionService.createSession({
         players: players.map((p) => p.name),
@@ -142,6 +148,7 @@ export default function GameSetupScreen() {
         playMode,
         hypeEnabled: true,
         worldTourRoutes: backendWorldTourRoutes,
+        ...(gmBackendPlayerId ? { gmPlayerId: gmBackendPlayerId } : {}),
       });
 
       if (!result.success || !result.session?.id) {
@@ -254,7 +261,9 @@ export default function GameSetupScreen() {
 
   // Décadas removidas de la UI: se usa ANY por defecto (o 1980s si eligen "80s").
 
-  const canStart = players.length >= 2 && !isCreatingSession;
+  const canStart = (playMode === 'digital'
+    ? (players.length >= 2 && !!gmPlayerLocalId)
+    : (players.length >= 2)) && !isCreatingSession;
   const selectedGenresLabel =
     selectedGenres.length > 0
       ? selectedGenres.map((genre) => t(`setupGame.genres.${genre}`)).join(', ')
@@ -448,6 +457,24 @@ export default function GameSetupScreen() {
 
             {playMode === 'digital' && (
               <View style={{ marginTop: 14, padding: 14, borderRadius: 12, backgroundColor:'rgba(15,23,42,0.55)', borderWidth:1, borderColor:'#8B5CF6' }}>
+                <Text style={{ color:'#F8FAFC', fontWeight:'800', marginBottom:6 }}>¿Quién es el GM? (también juega)</Text>
+                <Text style={{ color:'#94A3B8', fontSize:12, marginBottom:10 }}>Selecciona el jugador que controlará la partida desde Expo. También participará como jugador.</Text>
+                <View style={{ gap: 8, marginBottom: 12 }}>
+                  {players.map((p) => {
+                    const selected = gmPlayerLocalId === p.id;
+                    return (
+                      <TouchableOpacity
+                        key={p.id}
+                        style={{ paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: selected ? '#A78BFA' : '#334155', backgroundColor: selected ? '#312E81' : '#0F172A' }}
+                        onPress={() => setGmPlayerLocalId(p.id)}
+                      >
+                        <Text style={{ color:'#fff', fontWeight: selected ? '800' : '600' }}>{p.name}{selected ? ' · GM' : ''}</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                  {players.length === 0 && <Text style={{ color:'#94A3B8' }}>Agrega jugadores en el paso anterior.</Text>}
+                </View>
+
                 <Text style={{ color:'#F8FAFC', fontWeight:'800', marginBottom:6 }}>Conectar a sala (Streaming)</Text>
                 <Text style={{ color:'#94A3B8', fontSize:12, marginBottom:10 }}>La web te da el código. Pégalo aquí para conectar el GM.</Text>
                 <TextInput
