@@ -1256,10 +1256,14 @@ export default function GameScreen() {
     const myAnswer = realtime.lastAnswer;
     const myAnswerIsMine = !!myAnswer && myAnswer.playerId === activePlayer?.id;
     const roundResolved = !!myAnswer?.roundResolved;
-    const canAnswer = !!q && opts.length > 0 && !!activePlayer?.id && !roundResolved;
     const isBettingRound = (st as any)?.currentRound?.status === 'betting';
     const roundBets = (((st as any)?.currentRound?.bets) || {}) as Record<string, { tokenValue?: number }>;
     const betDecisions = stPlayers.filter((p:any) => roundBets[p.id] !== undefined).length;
+    const roundAnswers = (((st as any)?.currentRound?.answers) || {}) as Record<string, any>;
+    const myRoundAnswer = activePlayer?.id ? roundAnswers[activePlayer.id] : null;
+    const answeredCount = Object.keys(roundAnswers).length;
+    const pendingAnswerCount = Math.max(0, stPlayers.length - answeredCount);
+    const canAnswer = !!q && opts.length > 0 && !!activePlayer?.id && !roundResolved && !myRoundAnswer;
 
     return (
       <View style={styles.container}>
@@ -1614,21 +1618,21 @@ export default function GameScreen() {
                   {myAnswer.correct ? '✅ ¡Respuesta correcta!' : '❌ Respuesta incorrecta'}
                 </Text>
                 <Text style={{ color:'#F8FAFC', marginTop:4 }}>
-                  {myAnswer.correct
-                    ? `${stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} gana +${myAnswer.pointsAwarded || 0} punto.`
-                    : `${stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} falló. Pueden intentar de nuevo.`}
+                  {`${stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} ${myAnswer.correct ? 'respondió bien.' : 'falló.'}`}
                 </Text>
-                {!myAnswer.correct && (
-                  <TouchableOpacity style={{ marginTop:10, backgroundColor:'#F59E0B', paddingVertical:12, borderRadius:10, alignItems:'center' }} onPress={async () => {
-                    realtime.setLastAnswer(null);
-                    if (st?.currentRound && st?.currentRound?.status !== 'resolved') {
-                      await realtime.emitGm('gm:resolve', { winnerId: null });
-                    }
-                    await realtime.emitGm('gm:next_round');
-                  }}>
-                    <Text style={{ color:'#111827', fontWeight:'900' }}>⏭ Nadie acertó / Siguiente ronda</Text>
-                  </TouchableOpacity>
-                )}
+                <Text style={{ color:'#C7D2FE', marginTop:8, fontWeight:'800' }}>
+                  {pendingAnswerCount > 0 ? `Faltan ${pendingAnswerCount} jugador(es) por responder...` : 'Todos respondieron. Procesando...'}
+                </Text>
+                {myRoundAnswer && <Text style={{ color:'#93C5FD', marginTop:6 }}>Ya respondiste. Espera a los demás.</Text>}
+                <TouchableOpacity style={{ marginTop:10, backgroundColor:'#F59E0B', paddingVertical:12, borderRadius:10, alignItems:'center' }} onPress={async () => {
+                  realtime.setLastAnswer(null);
+                  if (st?.currentRound && st?.currentRound?.status !== 'resolved') {
+                    await realtime.emitGm('gm:resolve', { winnerId: null });
+                  }
+                  await realtime.emitGm('gm:next_round');
+                }}>
+                  <Text style={{ color:'#111827', fontWeight:'900' }}>⏭ Cerrar ronda / Siguiente</Text>
+                </TouchableOpacity>
               </View>
             ) : null}
           </View>
