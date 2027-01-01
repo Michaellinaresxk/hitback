@@ -423,18 +423,18 @@
     "rule": "W tej rundzie odpowiadać może tylko dwoje pojedynkujących się graczy"
   },
   "lossStreakModal": {
-    "title": "B-Side aktywowany",
-    "multiplePlayers": "{{count}} graczy nie zdobywa punktów od 4 rund",
-    "singlePlayer": "Ten gracz nie zdobywa punktów od 4 rund",
-    "bonus": "+1 do następnego punktu",
-    "multipleInstruction": "Wręcz każdemu graczowi kartę Reaction Card",
-    "singleInstruction": "Wręcz kartę Reaction Card z fizycznej talii",
-    "multipleDelivered": "Karty przekazane",
-    "singleDelivered": "Karta przekazana",
-    "digitalSingleInstruction": "Otrzyma +1 dodatkowego fana za następną dobrą odpowiedź.",
-    "digitalMultipleInstruction": "Otrzymają +1 dodatkowego fana za następną dobrą odpowiedź.",
-    "digitalSingleDelivered": "Rozumiem",
-    "digitalMultipleDelivered": "Rozumiem"
+    "active": {
+      "title": "B-Side: {{player}}",
+      "effect": "4 rundy bez dobrej odpowiedzi. Następna dobra odpowiedź daje +1 punkt.",
+      "card": "Do tego dojdzie Reaction Card z talii.",
+      "button": "Rozumiem"
+    },
+    "comeback": {
+      "title": "{{player}} wraca do gry!",
+      "effect": "Strona B daje +1 dodatkowy punkt.",
+      "card": "Teraz czas na Reaction Card z fizycznej talii.",
+      "button": "Karta przekazana"
+    }
   },
   "gameEnd": {
     "winnerTitle": "Zwycięzca!",
@@ -1135,7 +1135,6 @@
     "almostMessage": "{{player}}: 1 punkt do wygrania trasy.",
     "bonusFeaturing": "{{player}} też dostaje punkty.",
     "bonusRecordDeal": "{{player}} dostaje +{{points}} za swojego artystę.",
-    "bonusBSide": "{{player}} dostaje +1 za powrót do gry.",
     "betPlacedTitle": "Zakład przyjęty",
     "betPlaced": "{{player}} stawia +{{amount}}.",
     "noBetsTitle": "Bez zakładów",
@@ -1225,6 +1224,7 @@
     "won": "Rundę wygrywa {{player}}",
     "noWinner": "Nikt nie trafił w tej rundzie",
     "finished": "Koniec trasy",
-    "winner": "Wygrywa {{player}}"
+    "winner": "Wygrywa {{player}}",
+    "youAreOut": "Nie odpowiadasz w tej rundzie"
   }
 }

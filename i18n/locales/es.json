@@ -423,18 +423,18 @@
     "rule": "Solo los dos duelistas podrán responder esta ronda"
   },
   "lossStreakModal": {
-    "title": "B-Side activado",
-    "multiplePlayers": "{{count}} jugadores llevan 4 rondas sin puntuar",
-    "singlePlayer": "Este jugador lleva 4 rondas sin puntuar",
-    "bonus": "+1 próximo punto",
-    "multipleInstruction": "Dale una Reaction Card a cada uno",
-    "singleInstruction": "Dale una Reaction Card del mazo físico",
-    "multipleDelivered": "Cartas entregadas",
-    "singleDelivered": "Carta entregada",
-    "digitalSingleInstruction": "Recibe +1 fan extra en su próxima respuesta correcta.",
-    "digitalMultipleInstruction": "Reciben +1 fan extra en su próxima respuesta correcta.",
-    "digitalSingleDelivered": "Entendido",
-    "digitalMultipleDelivered": "Entendido"
+    "active": {
+      "title": "B-Side: {{player}}",
+      "effect": "4 rondas sin acertar. Su próxima respuesta correcta vale +1 punto.",
+      "card": "Además, al acertar tomará una Reaction Card del mazo.",
+      "button": "Entendido"
+    },
+    "comeback": {
+      "title": "¡{{player}} remonta!",
+      "effect": "Estaba en B-Side: gana +1 punto extra.",
+      "card": "Ahora toma una Reaction Card del mazo físico.",
+      "button": "Carta entregada"
+    }
   },
   "gameEnd": {
     "winnerTitle": "¡Ganador!",
@@ -1135,7 +1135,6 @@
     "almostMessage": "{{player}} está a 1 punto de ganar la gira.",
     "bonusFeaturing": "{{player}} también recibe los puntos.",
     "bonusRecordDeal": "{{player}} recibe +{{points}} por su artista.",
-    "bonusBSide": "{{player}} suma +1 por su remontada.",
     "betPlacedTitle": "Apuesta lista",
     "betPlaced": "{{player}} apuesta +{{amount}}.",
     "noBetsTitle": "Sin apuestas",
@@ -1225,6 +1224,7 @@
     "won": "{{player}} ganó la ronda",
     "noWinner": "Nadie acertó esta ronda",
     "finished": "Fin de la gira",
-    "winner": "Gana {{player}}"
+    "winner": "Gana {{player}}",
+    "youAreOut": "No respondes esta ronda"
   }
 }

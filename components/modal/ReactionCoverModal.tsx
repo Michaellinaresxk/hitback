@@ -46,11 +46,17 @@ export default function ReactionCoverModal({ event, players, onContinue }: Props
         <ScrollView
           contentContainerStyle={[styles.page, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 20 }]}
         >
-          <Text style={styles.magazine} numberOfLines={1} adjustsFontSizeToFit>{t('backstage.title')}</Text>
           <View style={styles.story}>
+            <Text style={styles.magazine} numberOfLines={1} adjustsFontSizeToFit>{t('backstage.title')}</Text>
             <Text style={styles.headline}>{headline.charAt(0).toUpperCase() + headline.slice(1)}</Text>
+          </View>
+          {/* Lo que hace la carta es lo que todos tienen que leer. */}
+          <View style={styles.panel}>
             <Text style={styles.card}>{def?.emoji} {def?.label ?? event.cardType}</Text>
             <ReactionResultText event={event} players={players} style={styles.effect} />
+          </View>
+          {/* En su propia fila: GlassButton crece para llenar el espacio. */}
+          <View style={styles.action}>
             <GlassButton primary label={t('common.continue')} onPress={onContinue} />
           </View>
         </ScrollView>
@@ -61,12 +67,13 @@ export default function ReactionCoverModal({ event, players, onContinue }: Props
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.hazeDeep },
-  page: { flexGrow: 1, justifyContent: 'space-between', gap: 40, paddingHorizontal: 20 },
+  page: { flexGrow: 1, justifyContent: 'space-between', gap: 24, paddingHorizontal: 20 },
   magazine: { color: theme.lamp, fontSize: 76, lineHeight: 84, fontWeight: '800', letterSpacing: -4 },
-  story: { gap: 16 },
-  headline: { color: theme.ink, fontSize: 38, lineHeight: 41, fontWeight: '800', letterSpacing: -1 },
+  action: { flexDirection: 'row' },
+  story: { gap: 10 },
+  panel: { alignItems: 'center', gap: 16, padding: 24, borderRadius: 20, backgroundColor: theme.hazeDeep },
+  headline: { color: theme.ink, fontSize: 27, lineHeight: 31, fontWeight: '800', letterSpacing: -0.5 },
   card: {
-    alignSelf: 'flex-start',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 4,
@@ -77,5 +84,5 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     transform: [{ rotate: '-2deg' }],
   },
-  effect: { color: theme.ink, fontSize: 18, lineHeight: 26 },
+  effect: { color: theme.ink, fontSize: 27, lineHeight: 34, fontWeight: '700', textAlign: 'center' },
 });
