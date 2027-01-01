@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import ReactionCardEffectText from '@/components/modal/ReactionCardEffectText';
+import ReactionResultText from '@/components/modal/ReactionResultText';
 import { Glass, GlassButton } from '@/components/ui/Glass';
 import ReactionCardFace from '@/components/ui/ReactionCardFace';
 import { PARTNER_REQUIRED_CARDS, REACTION_CARDS } from '@/constants/ReactionCard';
 import { gameSessionService } from '@/services/GameSessionService';
+import type { ReactionEvent } from '@/types/backstage.types';
 import type { StreamingCard, StreamingPlayer } from './types';
 import { styles } from './styles';
 import { useStreamingAction } from './useStreamingAction';
@@ -16,39 +17,40 @@ interface Props {
   canAct: boolean;
 }
 
+/** Lo que tarda el avión en la tele (FLIGHT_MS en la web). */
+const TV_FLIGHT_MS = 5000;
+
 /** Lo que pasó en el backstage. No se puede rechazar: solo se continúa. */
 export default function StreamingBackstagePanel({ card, players, canAct }: Props) {
   const { t } = useTranslation();
   const { busy, run } = useStreamingAction();
   const [targetId, setTargetId] = useState<string>();
+  const [revealed, setRevealed] = useState(false);
   const holder = players.find((p) => p.id === card.playerId)?.name ?? '';
   const needsTarget = PARTNER_REQUIRED_CARDS.includes(card.cardType);
-  const topScore = Math.max(...players.map((p) => p.score));
-  const leaders = players.filter((p) => p.score === topScore);
-  const leader = leaders.length === 1 || card.cardType === 'ARTIST_HOLD'
-    ? leaders.map((p) => p.name).join(', ')
-    : undefined;
-  const holderLeads = leaders.some((p) => p.id === card.playerId);
+  // La tele enseña antes el viaje: el móvil no debe adelantar la carta.
+  useEffect(() => {
+    const timer = setTimeout(() => setRevealed(true), TV_FLIGHT_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
-  const renderEffect = () => {
-    if (card.cardType === 'ROYALTIES' && holderLeads) {
-      return <Text style={styles.text}>{t('backstage.noEffect.ROYALTIES', { holder })}</Text>;
-    }
-    if (card.cardType === 'COPYRIGHTS') {
-      return <Text style={styles.text}>{t('streaming.card.copyrightsPreview', { holder })}</Text>;
-    }
+  if (!revealed) {
     return (
-      <ReactionCardEffectText
-        cardType={card.cardType}
-        names={{
-          holder,
-          leader,
-          // En Streaming, MUTE silencia a quien saca la carta.
-          target: card.cardType === 'MUTE' ? holder : players.find((p) => p.id === targetId)?.name,
-        }}
-        style={styles.text}
-      />
+      <Glass style={styles.panel}>
+        <Text style={styles.title}>{t('backstage.title')}: {holder}</Text>
+        <Text style={styles.text}>{t('streaming.card.watchTv')}</Text>
+      </Glass>
     );
+  }
+
+  const nobodyToTakeFrom =
+    (card.cardType === 'ROYALTIES' && !card.leaderId) || (card.cardType === 'COPYRIGHTS' && !card.targetPlayerId);
+  const upcoming: ReactionEvent = {
+    ...card,
+    sourcePlayerId: card.playerId,
+    // En Streaming, MUTE silencia a quien saca la carta.
+    targetPlayerId: card.cardType === 'MUTE' ? card.playerId : card.targetPlayerId ?? targetId,
+    noEffect: nobodyToTakeFrom,
   };
 
   return (
@@ -62,10 +64,7 @@ export default function StreamingBackstagePanel({ card, players, canAct }: Props
           </Text>
         </View>
       </View>
-      <Text style={styles.mist}>
-        {t(`backstage.scenesStream.${card.cardType}`, { defaultValue: t(`backstage.scenes.${card.cardType}`) })}
-      </Text>
-      {renderEffect()}
+      <ReactionResultText event={upcoming} players={players} style={styles.text} />
 
       {!canAct && <Text style={styles.mist}>{t('streaming.card.waiting', { player: holder })}</Text>}
 

@@ -382,7 +382,6 @@
     "noneYet": "Ninguna apuesta aún",
     "alreadyBet": "Token apostado",
     "availableTokens": "Disponibles: {{tokens}}",
-    "noTokens": "Sin tokens",
     "noTokensAvailable": "No tiene tokens disponibles",
     "info": {
       "oneTokenPerRound": "Cada jugador puede apostar 1 token por ronda",
@@ -856,21 +855,21 @@
     "effects": {
       "MUTE": "{{target}} queda congelado y pierde su próximo turno.",
       "STOP_BLAST": "En la próxima ronda solo {{holder}} puede responder; los demás quedan congelados.",
-      "ALLIANCE": "{{holder}} y {{target}} forman un pacto: si cualquiera de los dos acierta, ambos ganan 1 pt en la próxima ronda.",
+      "ALLIANCE": "{{holder}} y {{target}} forman un pacto: si cualquiera de los dos acierta, ambos ganan 1 punto en la próxima ronda.",
       "FEATURING": "La próxima vez que {{target}} gane una ronda, {{holder}} recibe los mismos puntos.",
       "DUEL": "En la próxima ronda solo {{holder}} y {{target}} pueden responder; los demás quedan congelados.",
-      "ROYALTIES": "{{holder}} roba 1 pt al líder {{leader}}.",
+      "ROYALTIES": "{{holder}} roba 1 punto al líder {{leader}}.",
       "ARTIST_HOLD": "{{leader}} queda bloqueado durante 2 rondas y no puede responder.",
       "COPYRIGHTS": "{{holder}} roba los puntos de la última ronda a {{target}}, quien los ganó.",
-      "SOLD_OUT": "{{holder}} gana 1 pt extra.",
-      "BAD_REVIEW": "{{holder}} pierde 1 pt.",
-      "MANAGEMENT_FEE": "El manager de {{holder}} cobró su comisión: {{holder}} pierde 1 pt.",
-      "CHARITY_SHOW": "{{leader}} le regala 1 pt a {{recipient}}.",
-      "B_SIDE": "{{player}} recibe +1 pt por su remontada.",
-      "RECORD_DEAL": "Si {{target}} acierta durante las próximas 2 rondas, {{holder}} recibe los mismos puntos (100%)."
+      "SOLD_OUT": "{{holder}} gana 1 punto extra.",
+      "BAD_REVIEW": "{{holder}} pierde 1 punto.",
+      "MANAGEMENT_FEE": "El manager de {{holder}} cobró su comisión: {{holder}} pierde 1 punto.",
+      "CHARITY_SHOW": "{{leader}} le regala 1 punto a {{recipient}}.",
+      "B_SIDE": "{{player}} recibe +1 punto por su remontada.",
+      "RECORD_DEAL": "Si {{target}} acierta en la próxima ronda, {{holder}} gana 1 punto."
     },
     "copyrightsApplied": "{{holder}} roba {{amount}} pt a {{target}}.",
-    "royaltiesApplied": "{{holder}} roba 1 pt a {{leader}}.",
+    "royaltiesApplied": "{{holder}} roba 1 punto a {{leader}}.",
     "noEffect": {
       "ROYALTIES": "{{holder}} ya va en cabeza, así que no roba nada.",
       "COPYRIGHTS": "Nadie más ganó puntos en la última ronda, así que no hay nada que robar.",
@@ -881,12 +880,81 @@
     },
     "selectTarget": "Elige con quién",
     "stop": "Parada {{position}}",
-    "charityApplied": "{{leader}} le regala 1 pt a {{recipient}}.",
-    "backToCard": "Volver a la carta"
+    "charityApplied": "{{leader}} le regala 1 punto a {{recipient}}.",
+    "backToCard": "Volver a la carta",
+    "stories": {
+      "ARTIST_HOLD": [
+        "Tres días de fiesta y nadie encuentra a {{leader}}",
+        "{{leader}} tira la tele del hotel por la ventana. Con el hotel lleno",
+        "{{leader}} se sube a cantar en una boda ajena, con muchas copas de más"
+      ],
+      "MUTE": [
+        "Pillan a {{holder}} en playback: se paró el disco",
+        "{{holder}} se queda sin voz tras seis horas de karaoke",
+        "Su mánager le quita el móvil a {{holder}} tras un tuit a las 4 de la mañana"
+      ],
+      "STOP_BLAST": [
+        "{{holder}} exige el escenario para su gran ego",
+        "{{holder}} cierra con llave los camerinos de los demás",
+        "Los demás grupos, atrapados en el ascensor. {{holder}}, no"
+      ],
+      "DUEL": [
+        "{{holder}} y {{target}} casi llegan a las manos en los premios",
+        "{{holder}} a {{target}}: «Mi abuela canta mejor que tú»",
+        "{{holder}} y {{target}} llegan con el mismo traje. Habrá guerra"
+      ],
+      "ALLIANCE": [
+        "{{holder}} y {{target}} hacen las paces a las 5 de la mañana",
+        "Pillan a {{holder}} y {{target}} compartiendo kebab y secretos",
+        "{{holder}} y {{target}} se tatúan el mismo logo. Mal escrito"
+      ],
+      "FEATURING": [
+        "{{holder}} aparece en la canción de {{target}}: dice «yeah» y cobra",
+        "{{holder}} se cuela en el videoclip de {{target}}",
+        "{{holder}} toca la pandereta para {{target}} y pide la mitad de la fama"
+      ],
+      "RECORD_DEAL": [
+        "{{target}} firma con {{holder}} sin leer la letra pequeña",
+        "{{holder}} ficha a {{target}} en el baño de una discoteca",
+        "Contrato en una servilleta: {{target}} ya es de {{holder}}"
+      ],
+      "ROYALTIES": [
+        "{{holder}} reclama: «Ese la, la, la era mío»",
+        "{{leader}} paga a {{holder}} por usar su estornudo en un disco",
+        "El abogado de {{holder}} encuentra dinero en el sofá de {{leader}}"
+      ],
+      "COPYRIGHTS": [
+        "{{target}} copió el éxito de {{holder}}. Hasta la tos",
+        "El juez escucha las dos canciones y se ríe",
+        "{{holder}} demuestra que {{target}} le robó el estribillo"
+      ],
+      "SOLD_OUT": [
+        "{{holder}} agota entradas. Su madre compró 200",
+        "Cola de tres días para ver a {{holder}}",
+        "Venden el sudor de {{holder}} en la reventa"
+      ],
+      "BAD_REVIEW": [
+        "«He oído lavadoras con más ritmo que {{holder}}»",
+        "Un crítico pide que le devuelvan la tarde tras ver a {{holder}}",
+        "El público de {{holder}} aplaude… cuando termina"
+      ],
+      "MANAGEMENT_FEE": [
+        "El mánager de {{holder}} estrena yate. {{holder}} va en bus",
+        "El mánager cobra a {{holder}} por contestar «ok»",
+        "{{holder}} paga las vacaciones de su mánager. Otra vez"
+      ],
+      "CHARITY_SHOW": [
+        "{{leader}} regala fans a {{recipient}} y lo cuenta 14 veces",
+        "Gala benéfica: {{leader}} llora, {{recipient}} cobra",
+        "{{recipient}} abre el concierto de {{leader}} y se lleva a su público"
+      ]
+    },
+    "drawn": "{{player}} (sorteado entre {{total}})",
+    "somebody": "alguien"
   },
   "recordDealModal": {
     "choosePlayer": "elige a quién firmar",
-    "rule": "Si el jugador firmado acierta durante las próximas 2 rondas, recibes los mismos puntos que él (100%).",
+    "rule": "Si el jugador firmado acierta en la próxima ronda, ganas 1 punto.",
     "committed": "Ya tiene un contrato activo"
   },
   "awards": {
@@ -1120,8 +1188,9 @@
     },
     "card": {
       "waiting": "{{player}} continúa en su móvil.",
-      "copyrightsPreview": "{{holder}} roba los puntos de la última ronda que ganó otro jugador.",
-      "unmuted": "{{holder}} ya no está congelado."
+      "copyrightsPreview": "{{holder}} roba a {{target}} los puntos de la última ronda que ganó.",
+      "unmuted": "{{holder}} ya no está congelado.",
+      "watchTv": "Mira la tele: el avión está llegando."
     },
     "errorTitle": "Algo no salió bien",
     "errorMessage": "Comprueba tu conexión e inténtalo de nuevo.",

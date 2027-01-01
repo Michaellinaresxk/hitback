@@ -8,7 +8,8 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test:tour-locales": "node --test scripts/tour-locales.test.cjs"
+    "test:tour-locales": "node --test scripts/tour-locales.test.cjs",
+    "test:scripts": "node --test scripts/*.test.cjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",

@@ -22,8 +22,11 @@ export default function StreamingBetsPanel({ roundNumber, players, bets, gmPlaye
   const { busy, run } = useStreamingAction();
   const [showModal, setShowModal] = useState(false);
   const me = players.find((p) => p.id === gmPlayerId);
-  const canDecide = !!me && !bets[me.id] && !me.isFrozen;
-  const decided = players.filter((p) => bets[p.id]).length;
+  // Sin tokens, o con una carta que lo bloquea, no hay nada que decidir.
+  const canBet = (p: StreamingPlayer) => !!p.availableTokens?.length && !p.isFrozen;
+  const canDecide = !!me && !bets[me.id] && canBet(me);
+  const bettors = players.filter((p) => bets[p.id] || canBet(p));
+  const decided = bettors.filter((p) => bets[p.id]).length;
 
   const placeBet = (tokenValue: number) => {
     if (!me) return;
@@ -47,7 +50,7 @@ export default function StreamingBetsPanel({ roundNumber, players, bets, gmPlaye
       </View>
 
       <View>
-        {players.map((p) => (
+        {bettors.map((p) => (
           <View key={p.id} style={styles.playerRow}>
             <Text style={styles.playerName}>{p.name}</Text>
             <Text style={styles.mist}>{statusOf(p.id)}</Text>
@@ -66,7 +69,7 @@ export default function StreamingBetsPanel({ roundNumber, players, bets, gmPlaye
       <GlassButton
         primary
         label={t('streaming.bets.start')}
-        hint={t('streaming.bets.ready', { done: decided, total: players.length })}
+        hint={t('streaming.bets.ready', { done: decided, total: bettors.length })}
         disabled={busy}
         onPress={() => void run(onStartRound)}
       />

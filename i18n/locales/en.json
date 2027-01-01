@@ -382,7 +382,6 @@
     "noneYet": "No bets yet",
     "alreadyBet": "Token bet placed",
     "availableTokens": "Available: {{tokens}}",
-    "noTokens": "No tokens",
     "noTokensAvailable": "No tokens available",
     "info": {
       "oneTokenPerRound": "Each player can bet 1 token per round",
@@ -856,21 +855,21 @@
     "effects": {
       "MUTE": "{{target}} is frozen and loses their next turn.",
       "STOP_BLAST": "In the next round only {{holder}} can answer; everyone else is frozen.",
-      "ALLIANCE": "{{holder}} and {{target}} form a pact: if either of them answers correctly, both gain 1 pt in the next round.",
+      "ALLIANCE": "{{holder}} and {{target}} form a pact: if either of them answers correctly, both gain 1 point in the next round.",
       "FEATURING": "The next time {{target}} wins a round, {{holder}} gets the same points.",
       "DUEL": "In the next round only {{holder}} and {{target}} can answer; everyone else is frozen.",
-      "ROYALTIES": "{{holder}} steals 1 pt from leader {{leader}}.",
+      "ROYALTIES": "{{holder}} steals 1 point from leader {{leader}}.",
       "ARTIST_HOLD": "{{leader}} is blocked for 2 rounds and cannot answer.",
       "COPYRIGHTS": "{{holder}} steals the last round's points from {{target}}, who won them.",
-      "SOLD_OUT": "{{holder}} gains 1 extra pt.",
-      "BAD_REVIEW": "{{holder}} loses 1 pt.",
-      "MANAGEMENT_FEE": "{{holder}}'s manager took their cut: {{holder}} loses 1 pt.",
-      "CHARITY_SHOW": "{{leader}} gives 1 pt to {{recipient}}.",
-      "B_SIDE": "{{player}} receives +1 pt for the comeback.",
-      "RECORD_DEAL": "If {{target}} answers correctly during the next 2 rounds, {{holder}} gets the same points (100%)."
+      "SOLD_OUT": "{{holder}} gains 1 extra point.",
+      "BAD_REVIEW": "{{holder}} loses 1 point.",
+      "MANAGEMENT_FEE": "{{holder}}'s manager took their cut: {{holder}} loses 1 point.",
+      "CHARITY_SHOW": "{{leader}} gives 1 point to {{recipient}}.",
+      "B_SIDE": "{{player}} receives +1 point for the comeback.",
+      "RECORD_DEAL": "If {{target}} answers correctly in the next round, {{holder}} gains 1 point."
     },
     "copyrightsApplied": "{{holder}} takes {{amount}} pt from {{target}}.",
-    "royaltiesApplied": "{{holder}} takes 1 pt from {{leader}}.",
+    "royaltiesApplied": "{{holder}} takes 1 point from {{leader}}.",
     "noEffect": {
       "ROYALTIES": "{{holder}} is already in the lead, so nothing is taken.",
       "COPYRIGHTS": "Nobody else scored in the last round, so there is nothing to take.",
@@ -881,12 +880,81 @@
     },
     "selectTarget": "Choose who with",
     "stop": "Stop {{position}}",
-    "charityApplied": "{{leader}} gives 1 pt to {{recipient}}.",
-    "backToCard": "Back to the card"
+    "charityApplied": "{{leader}} gives 1 point to {{recipient}}.",
+    "backToCard": "Back to the card",
+    "stories": {
+      "ARTIST_HOLD": [
+        "Three days of partying and nobody can find {{leader}}",
+        "{{leader}} throws the TV out of the window of a packed hotel",
+        "{{leader}} gets up to sing at a stranger’s wedding after far too many drinks"
+      ],
+      "MUTE": [
+        "{{holder}} caught lip-syncing: the record got stuck",
+        "{{holder}} has no voice left after six hours of karaoke",
+        "Manager takes {{holder}}’s phone away after a 4 a.m. tweet"
+      ],
+      "STOP_BLAST": [
+        "{{holder}} demands the whole stage for one huge ego",
+        "{{holder}} locks everyone else in their dressing rooms",
+        "The other bands are stuck in the lift. {{holder}} is not"
+      ],
+      "DUEL": [
+        "{{holder}} and {{target}} almost come to blows at the awards",
+        "{{holder}} to {{target}}: “My grandma sings better than you”",
+        "{{holder}} and {{target}} turn up in the same outfit. This means war"
+      ],
+      "ALLIANCE": [
+        "{{holder}} and {{target}} make up at 5 in the morning",
+        "{{holder}} and {{target}} caught sharing a kebab and secrets",
+        "{{holder}} and {{target}} get the same logo tattooed. Misspelled"
+      ],
+      "FEATURING": [
+        "{{holder}} appears on {{target}}’s song: says “yeah” and gets paid",
+        "{{holder}} sneaks into {{target}}’s music video",
+        "{{holder}} plays tambourine for {{target}} and wants half the fame"
+      ],
+      "RECORD_DEAL": [
+        "{{target}} signs with {{holder}} without reading the small print",
+        "{{holder}} signs {{target}} in a nightclub toilet",
+        "Contract on a napkin: {{target}} now belongs to {{holder}}"
+      ],
+      "ROYALTIES": [
+        "{{holder}} claims: “That la, la, la was mine”",
+        "{{leader}} pays {{holder}} for using a sneeze on a record",
+        "{{holder}}’s lawyer finds money in {{leader}}’s sofa"
+      ],
+      "COPYRIGHTS": [
+        "{{target}} copied {{holder}}’s hit. Even the cough",
+        "The judge listens to both songs and laughs",
+        "{{holder}} proves that {{target}} stole the chorus"
+      ],
+      "SOLD_OUT": [
+        "{{holder}} sells out. Mum bought 200 tickets",
+        "Three-day queue to see {{holder}}",
+        "{{holder}}’s sweat is on sale with the ticket touts"
+      ],
+      "BAD_REVIEW": [
+        "“I have heard washing machines with more rhythm than {{holder}}”",
+        "Critic wants the evening back after seeing {{holder}}",
+        "{{holder}}’s audience claps… when it ends"
+      ],
+      "MANAGEMENT_FEE": [
+        "{{holder}}’s manager shows off a new yacht. {{holder}} takes the bus",
+        "Manager bills {{holder}} for replying “ok”",
+        "{{holder}} pays for the manager’s holiday. Again"
+      ],
+      "CHARITY_SHOW": [
+        "{{leader}} gives fans to {{recipient}} and mentions it 14 times",
+        "Charity gala: {{leader}} cries, {{recipient}} cashes in",
+        "{{recipient}} opens for {{leader}} and takes the crowd home"
+      ]
+    },
+    "drawn": "{{player}} (drawn from {{total}})",
+    "somebody": "somebody"
   },
   "recordDealModal": {
     "choosePlayer": "chooses who to sign",
-    "rule": "If the signed player answers correctly during the next 2 rounds, you get the same points they do (100%).",
+    "rule": "If the signed player answers correctly in the next round, you gain 1 point.",
     "committed": "Already signed"
   },
   "awards": {
@@ -1120,8 +1188,9 @@
     },
     "card": {
       "waiting": "{{player}} continues on their phone.",
-      "copyrightsPreview": "{{holder}} steals the points of the last round won by another player.",
-      "unmuted": "{{holder}} is no longer frozen."
+      "copyrightsPreview": "{{holder}} steals the points {{target}} won in their last winning round.",
+      "unmuted": "{{holder}} is no longer frozen.",
+      "watchTv": "Watch the TV: the plane is landing."
     },
     "errorTitle": "Something went wrong",
     "errorMessage": "Check your connection and try again.",

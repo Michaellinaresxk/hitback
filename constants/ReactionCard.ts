@@ -74,7 +74,7 @@ export const REACTION_CARDS: ReactionCardDef[] = [
     type: 'RECORD_DEAL',
     emoji: '✍️',
     label: 'RECORD DEAL',
-    description: 'Firma a un jugador: durante 2 rondas ganas sus mismos puntos cuando acierte',
+    description: 'Firma a un jugador: si acierta en la próxima ronda, ganas 1 punto',
     color: theme.lamp,
   },
   {

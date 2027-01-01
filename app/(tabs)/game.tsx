@@ -15,6 +15,7 @@ import FeaturingModal from '@/components/modal/FeaturingModal';
 import RecordDealModal from '@/components/modal/RecordDealModal';
 import LossStreakModal from '@/components/modal/LossStreakModal';
 import DuelModal from '@/components/modal/DuelModal';
+import ReactionCoverModal from '@/components/modal/ReactionCoverModal';
 import ReactionCardPickerModal from '@/components/modal/ReactionCardPickerModal';
 import BackstageModal from '@/components/modal/BackstageModal';
 import BackstageTargetModal from '@/components/modal/BackstageTargetModal';
@@ -52,6 +53,7 @@ import { PARTNER_REQUIRED_CARDS, REACTION_CARDS, ReactionCardType } from '@/cons
 import GameSetupScreen from './setup-game';
 import CityHistoryModal from '@/components/modal/CityHistoryModal';
 import TourLandingModal from '@/components/modal/TourLandingModal';
+import type { ReactionEvent } from '@/types/backstage.types';
 import { MechanicTrigger } from '@/types/worldTour.types';
 import { TILE_MECHANICS } from '@/constants/worldTour';
 import { Glass, GlassButton } from '@/components/ui/Glass';
@@ -198,6 +200,7 @@ function LocalGameScreen() {
   const [backstageBusy, setBackstageBusy] = useState(false);
   const [backstageTargetType, setBackstageTargetType] = useState<ReactionCardType | null>(null);
   const [allianceLockedPlayerId, setAllianceLockedPlayerId] = useState<string | null>(null);
+  const [reactionCover, setReactionCover] = useState<ReactionEvent | null>(null);
   const [reactionTarget, setReactionTarget] = useState<{
     id: string;
     name: string;
@@ -290,6 +293,10 @@ function LocalGameScreen() {
   }, [pendingBackstageCard, showBettingModal, setShowBettingModal]);
 
   const syncCanonicalResponse = useCallback((response: any) => {
+    if (playMode !== 'digital' && response?.event?.type === 'REACTION_CARD') {
+      // Con retraso para no abrirla mientras se cierra otro modal (bloquea iOS).
+      setTimeout(() => setReactionCover(response.event), 350);
+    }
     if (Array.isArray(response?.players)) {
       useGameStore.getState().syncPlayersFromBackend(response.players);
     }
@@ -323,7 +330,7 @@ function LocalGameScreen() {
       featuringPlayerId: featuring ? (backendToLocal[featuring.sourcePlayerId] || featuring.sourcePlayerId) : null,
       featuringTargetId: featuring ? (backendToLocal[featuring.targetPlayerIds?.[0]] || featuring.targetPlayerIds?.[0] || null) : null,
     } as any);
-  }, [playerIdMap]);
+  }, [playerIdMap, playMode]);
 
   const handleServerFeaturing = useCallback(async (portadorId: string, targetId: string) => {
     try {
@@ -985,6 +992,9 @@ function LocalGameScreen() {
           }
         }
 
+        // En Vinilo la portada ya cuenta lo que pasó.
+        if (playMode !== 'digital') return;
+
         const cardLabel = REACTION_CARDS.find((c) => c.type === cardType)?.label ?? cardType;
         if (response.event?.reason === 'ALREADY_ACTIVE') {
           showInfo(cardLabel, t('backstage.noEffect.ALREADY_ACTIVE'));
@@ -1412,9 +1422,16 @@ function LocalGameScreen() {
         targetPlayer={reactionTarget}
         disabledCards={reactionDisabledCards}
         hiddenCards={hiddenReactionCards}
-        leaderName={sortedPlayers[0]?.name}
+        // Con empate en cabeza el servidor sortea: no adelantamos un nombre.
+        leaderName={sortedPlayers[0]?.score !== sortedPlayers[1]?.score ? sortedPlayers[0]?.name : undefined}
         onSelect={handleReactionCard}
         onClose={() => setReactionTarget(null)}
+      />
+
+      <ReactionCoverModal
+        event={reactionCover}
+        players={players.map(({ id, name }) => ({ id: playerIdMap[id] ?? id, name }))}
+        onContinue={() => setReactionCover(null)}
       />
 
       <BackstageModal
