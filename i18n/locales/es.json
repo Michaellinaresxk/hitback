@@ -815,6 +815,8 @@
       "history": "Ciudades visitadas",
       "from": "Desde {{city}}",
       "stopOf": "Parada {{pos}} de 21",
+      "tourStart": "Inicio de la gira",
+      "ofStops": "de 21 paradas",
       "hypeLevel": "Hype: {{level}} de 3"
     },
     "noCitiesVisited": "Aún no hay ciudades visitadas"
@@ -855,7 +857,7 @@
       "MUTE": "{{target}} queda congelado y pierde su próximo turno.",
       "STOP_BLAST": "En la próxima ronda solo {{holder}} puede responder; los demás quedan congelados.",
       "ALLIANCE": "{{holder}} y {{target}} forman un pacto: si cualquiera de los dos acierta, ambos ganan 1 pt en la próxima ronda.",
-      "FEATURING": "Si {{target}} gana la ronda, {{holder}} recibe los mismos puntos (100 % / 100 %).",
+      "FEATURING": "La próxima vez que {{target}} gane una ronda, {{holder}} recibe los mismos puntos.",
       "DUEL": "En la próxima ronda solo {{holder}} y {{target}} pueden responder; los demás quedan congelados.",
       "ROYALTIES": "{{holder}} roba 1 pt al líder {{leader}}.",
       "ARTIST_HOLD": "{{leader}} queda bloqueado durante 2 rondas y no puede responder.",

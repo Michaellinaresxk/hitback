@@ -130,6 +130,7 @@ export default function TourLandingModal({
             fromCityName={fromCityId ? cityText(fromCityId, 'city', fromCityId) : undefined}
             cityName={cityName}
             country={country}
+            venueName={cityText(cityId, 'venue', cityId)}
             position={position}
             reduceMotion={reduceMotion}
             onNext={land}
@@ -138,7 +139,7 @@ export default function TourLandingModal({
           <Glass solid style={styles.card}>
             <View style={styles.hero}>
               <Image
-                source={{ uri: getCityImage(cityId, tileType) }}
+                source={{ uri: getCityImage(cityId) }}
                 style={StyleSheet.absoluteFill}
                 contentFit='cover'
                 transition={400}
@@ -214,14 +215,14 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: theme.scrim, justifyContent: 'center', padding: 18 },
   card: { width: '100%', maxWidth: 440, maxHeight: '90%', alignSelf: 'center', padding: 12, gap: 14 },
   hero: {
-    height: 210,
+    height: 270,
     borderRadius: 18,
     overflow: 'hidden',
     justifyContent: 'flex-end',
     padding: 18,
     backgroundColor: theme.hazeDeep,
   },
-  title: { color: theme.ink, fontSize: 34, fontWeight: '700' },
+  title: { color: theme.ink, fontSize: 48, fontWeight: '800', letterSpacing: -1 },
   heroText: { color: theme.ink, fontSize: 15, lineHeight: 21 },
   scroll: { flexGrow: 0, flexShrink: 1 },
   body: { gap: 12, paddingHorizontal: 8 },

@@ -132,7 +132,6 @@ export function usePointsActions({
       if (names.length > 0) setBSideNotification({ visible: true, playerNames: names });
     }
 
-    clearFeaturing();
     clearBets();
     setShowPointsModal(false);
 
@@ -140,7 +139,6 @@ export function usePointsActions({
   }, [
     revealAnswer,
     players,
-    clearFeaturing,
     clearBets,
     showInfo,
     showWarning,
@@ -188,17 +186,10 @@ export function usePointsActions({
             playerIdMap,
           );
         }
-        if (
-          featuringPlayerId &&
-          featuringTargetId &&
-          (playerId === featuringPlayerId || playerId === featuringTargetId)
-        ) {
-          const partnerId =
-            playerId === featuringPlayerId
-              ? featuringTargetId
-              : featuringPlayerId;
+        // FEATURING solo paga al portador, cuando gana el jugador elegido.
+        if (featuringPlayerId && playerId === featuringTargetId) {
           scoreModifiers.featuringPartnerId = getBackendPlayerId(
-            partnerId,
+            featuringPlayerId,
             players,
             playerIdMap,
           );

@@ -20,11 +20,12 @@ export default function StreamingCityPanel({ decision, player, hypeMax, canAct }
   const name = player?.name ?? '';
   const hype = player?.hype ?? 0;
 
-  const options = [
-    { choice: 'teaser', disabled: hype >= hypeMax },
-    { choice: 'release', disabled: hype === 0 },
-    { choice: 'skip', disabled: false },
-  ] as const;
+  // Solo lo que se puede hacer ahora, igual que en el móvil de cada jugador.
+  const choices = [
+    ...(hype < hypeMax ? (['teaser'] as const) : []),
+    ...(hype > 0 ? (['release'] as const) : []),
+    'skip' as const,
+  ];
 
   return (
     <Glass style={styles.panel}>
@@ -37,11 +38,11 @@ export default function StreamingCityPanel({ decision, player, hypeMax, canAct }
       </View>
       {canAct && (
         <View style={styles.row}>
-          {options.map(({ choice, disabled }) => (
+          {choices.map((choice) => (
             <GlassButton
               key={choice}
               label={t(`streaming.city.${choice}`)}
-              disabled={busy || disabled}
+              disabled={busy}
               onPress={() => void run(() => gameSessionService.submitCityDecision({ ...decision, choice }))}
             />
           ))}

@@ -815,6 +815,8 @@
       "history": "Odwiedzone miasta",
       "from": "Z miasta {{city}}",
       "stopOf": "Przystanek {{pos}} z 21",
+      "tourStart": "Start trasy",
+      "ofStops": "z 21 przystanków",
       "hypeLevel": "Hype: {{level}} z 3"
     },
     "noCitiesVisited": "Brak odwiedzonych miast"
@@ -855,7 +857,7 @@
       "MUTE": "{{target}} zostaje zamrożony i traci następne podejście.",
       "STOP_BLAST": "W następnej rundzie tylko {{holder}} może odpowiadać; pozostali są zamrożeni.",
       "ALLIANCE": "{{holder}} i {{target}} zawierają sojusz: jeśli którykolwiek z nich odpowie poprawnie, obaj zyskują 1 pkt w następnej rundzie.",
-      "FEATURING": "Jeśli {{target}} wygra rundę, {{holder}} otrzymuje tyle samo punktów (100% / 100%).",
+      "FEATURING": "Gdy {{target}} następnym razem wygra rundę, {{holder}} otrzyma tyle samo punktów.",
       "DUEL": "W następnej rundzie tylko {{holder}} i {{target}} mogą odpowiadać; pozostali są zamrożeni.",
       "ROYALTIES": "{{holder}} zabiera 1 pkt liderowi {{leader}}.",
       "ARTIST_HOLD": "{{leader}} jest zablokowany przez 2 rundy i nie może odpowiadać.",

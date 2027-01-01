@@ -1,48 +1,53 @@
-import { TileType } from '@/types/worldTour.types';
-
-// Concert/city atmosphere photos (Unsplash). Used as visual backdrop for city arrival.
-// Remote images keep the bundle small; expo-image handles caching + blur placeholders.
-const CONCERT = 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1200&q=80&auto=format&fit=crop';
-const FESTIVAL = 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=1200&q=80&auto=format&fit=crop';
-const STAGE = 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=1200&q=80&auto=format&fit=crop';
-const CROWD = 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1200&q=80&auto=format&fit=crop';
-const BAND = 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=1200&q=80&auto=format&fit=crop';
-const NEON = 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=1200&q=80&auto=format&fit=crop';
-const LIVE = 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1200&q=80&auto=format&fit=crop';
-const CLUB = 'https://images.unsplash.com/photo-1598387993441-a364f854c3e1?w=1200&q=80&auto=format&fit=crop';
-
-const TILE_FALLBACK: Record<TileType, string> = {
-  concert: CONCERT,
-  festival: FESTIVAL,
-  rival_band: BAND,
-  sold_out: STAGE,
+// Fotos de conciertos (Unsplash) elegidas según el tipo de sala. No son el lugar real.
+// Remotas para no engordar la app; expo-image las guarda en caché.
+// Mantener igual que src/data/cityPhotos.ts en la web.
+const DEFAULT_PHOTO = '1470229722913-7c0e2dbbafd3';
+const CITY_PHOTOS: Record<string, string> = {
+  theRoxy: '1605340406960-f5b496c38b3d',
+  clashClub: '1565035010268-a3816f98589a',
+  theGarage: '1499424017184-418f6808abf9',
+  scala: '1550219363-d0adfaa43d0f',
+  pointEphemere: '1575672913784-11a7cd4f25f4',
+  rockpalast: '1493225457124-a3eb161ffa5f',
+  firstAvenue: '1778011390422-a4d4bd8936a7',
+  nineThirty: '1781446989517-89a3c18b1b29',
+  metroChicago: '1541804627596-3b5b9ef58c93',
+  hydrozagadka: '1781447062681-93e42bdec5f7',
+  lindenpark: '1524368535928-5b5e00ddc76b',
+  madridRock: '1603190287605-e6ade32fa852',
+  bataclan: '1560184611-ff3e53f00e8f',
+  koko: '1759502418494-bee52af25972',
+  astoria: '1583787035686-91b82ad5d811',
+  maFoi: '1790501083263-9a63a5eb5878',
+  viejaUsina: '1514525253161-7a46d19cd819',
+  roundhouse: '1459749411175-04bf5292ceea',
+  tempodrom: '1540039155733-5bb30b53aa14',
+  sfrJazz: '1415201364774-f6f0bb35f28f',
+  tokyoJazz: '1511192336575-5a79af67a629',
+  palauSantJordi: '1758550445758-165aeab5b26e',
+  bercy: '1760539619529-cfd85a2a9cfd',
+  johannesburgDome: '1506157786151-b8491531f063',
+  tokyoDome: '1470229538611-16ba8c7ffbd7',
+  o2London: '1665035212282-3e117d618b36',
+  lanxessArena: '1688417846022-527b97f25619',
+  rodLaver: '1780703913917-c605a6f260d1',
+  torwar: '1692271931628-adc2b16670dd',
+  spodek: '1497911270199-1c552ee64aa4',
+  tauronArena: '1470229722913-7c0e2dbbafd3',
+  morumbiSP: '1563841930606-67e2bce48b78',
+  velezSarsfield: '1533174072545-7a4b6ad7a6c3',
+  estadioNacional: '1658227633934-b589ca17d602',
+  commonwealthStadium: '1556340346-5e30da977c4d',
+  foroSol: '1522601157550-4282ae97472d',
+  roseBowl: '1429962714451-bb934ecdc4ec',
+  sanSiro: '1459749411175-04bf5292ceea',
+  stadionNarodowy: '1470229538611-16ba8c7ffbd7',
+  nurburgring: '1619229725920-ac8b63b0631a',
+  lollapalooza: '1658227633934-b589ca17d602',
+  riverbend: '1522601157550-4282ae97472d',
+  palaisStockholm: '1533174072545-7a4b6ad7a6c3',
+  rioLento: '1429962714451-bb934ecdc4ec',
 };
 
-// Per-city overrides for variety (falls back by tile type).
-const CITY_IMAGES: Record<string, string> = {
-  cbgb: CLUB,
-  cavern: BAND,
-  whisky: NEON,
-  '100club': CLUB,
-  molotow: LIVE,
-  barbaNegra: STAGE,
-  blueNote: NEON,
-  cemento: CROWD,
-  fillmore: LIVE,
-  roxy: CLUB,
-  fabric: NEON,
-  berghain: NEON,
-  wacken: FESTIVAL,
-  coachella: FESTIVAL,
-  wembley: STAGE,
-  defJam: CROWD,
-  motown: BAND,
-  studio54: NEON,
-  sunStudio: BAND,
-  abbeyRoad: LIVE,
-  glastonbury: FESTIVAL,
-};
-
-export function getCityImage(cityId: string, tileType: TileType): string {
-  return CITY_IMAGES[cityId] ?? TILE_FALLBACK[tileType] ?? CONCERT;
-}
+export const getCityImage = (cityId: string): string =>
+  `https://images.unsplash.com/photo-${CITY_PHOTOS[cityId] ?? DEFAULT_PHOTO}?w=1200&q=75&auto=format&fit=crop`;
