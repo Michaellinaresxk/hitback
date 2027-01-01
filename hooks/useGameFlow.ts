@@ -95,11 +95,14 @@ export const useGameFlow = () => {
 
       const audioUrl = result.round?.track?.audioUrl || null;
 
-      if (roundNumber === 1) {
+      // Sin nadie con tokens no hay apuestas: la canción empieza directamente.
+      const someoneCanBet = useGameStore.getState().players.some((p) => p.availableTokens.length > 0);
+
+      if (roundNumber === 1 || !someoneCanBet) {
         // Sin audio → saltar directo a pregunta para no congelar el juego
         const hasAudio = !!audioUrl;
         if (!hasAudio) {
-          console.warn('⚠️ Ronda 1 sin audio — saltando directo a pregunta');
+          console.warn('⚠️ Ronda sin audio — saltando directo a pregunta');
         }
         setFlowState({
           phase: hasAudio ? 'audio' : 'question',
@@ -121,8 +124,8 @@ export const useGameFlow = () => {
         });
         console.log(
           hasAudio
-            ? '🎵 Ronda 1: Audio directo'
-            : '🎵 Ronda 1: Sin audio, mostrando pregunta',
+            ? '🎵 Audio directo, sin apuestas'
+            : '🎵 Sin audio, mostrando pregunta',
         );
       } else {
         setFlowState({

@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Glass, GlassButton, Scene } from '@/components/ui/Glass';
 import Vinyl from '@/components/ui/Vinyl';
+import { AWARD_EMOJI, FALLBACK_AWARD_ID } from '@/constants/awards';
 import { theme } from '@/constants/theme';
 import { Player } from '@/store/types/gameStoreTypes';
 import { formatTime } from '@/utils/timeFormatter';
@@ -26,7 +27,6 @@ interface GameEndModalProps {
   onBackToMenu: () => void;
 }
 
-const FALLBACK_AWARD_ID = 'METRO_MUSICIAN';
 const INITIAL_TOKENS = 3;
 const FAST_WIN_SECONDS = 600;
 const VIEWS = ['winner', 'stats', 'achievements'] as const;
@@ -136,16 +136,14 @@ export default function GameEndModal({
         <Glass style={styles.section}>
           <Text style={styles.title}>{t('awards.sectionTitle')}</Text>
           {ranking.map((player) => {
-            const id = awards.find((award) => award.playerId === player.id)?.awardId ?? FALLBACK_AWARD_ID;
+            const rawId = awards.find((award) => award.playerId === player.id)?.awardId ?? '';
+            const id = AWARD_EMOJI[rawId] ? rawId : FALLBACK_AWARD_ID;
             return (
-              <View key={player.id} style={styles.rowText}>
+              <View key={player.id} style={styles.award}>
+                <Text style={styles.awardEmoji}>{AWARD_EMOJI[id]}</Text>
                 <Text style={styles.mist}>{player.name}</Text>
-                <Text style={styles.name}>
-                  {t(`awards.${id}.title`, { defaultValue: t(`awards.${FALLBACK_AWARD_ID}.title`) })}
-                </Text>
-                <Text style={styles.mist}>
-                  {t(`awards.${id}.quote`, { defaultValue: t(`awards.${FALLBACK_AWARD_ID}.quote`) })}
-                </Text>
+                <Text style={styles.title}>{t(`awards.${id}.title`)}</Text>
+                <Text style={[styles.mist, styles.quote]}>{t(`awards.${id}.quote`)}</Text>
               </View>
             );
           })}
@@ -210,6 +208,9 @@ const styles = StyleSheet.create({
   lamp: { color: theme.lamp },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   rowText: { flexShrink: 1, flexGrow: 1 },
+  award: { alignItems: 'center', gap: 2, paddingVertical: 8 },
+  awardEmoji: { fontSize: 56, lineHeight: 68 },
+  quote: { textAlign: 'center' },
   position: { width: 22, color: theme.mist, fontSize: 18, fontWeight: '700', textAlign: 'center' },
   figures: { flexDirection: 'row', justifyContent: 'space-around', alignSelf: 'stretch', marginTop: 14 },
   figure: { alignItems: 'center' },

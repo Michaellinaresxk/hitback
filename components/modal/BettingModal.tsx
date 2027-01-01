@@ -34,14 +34,13 @@ export default function BettingModal({
   const { t } = useTranslation();
   if (!visible || !currentCard) return null;
 
+  // Quien ya gastó todos sus tokens no aparece.
+  const bettors = players.filter((player) => player.currentBet > 0 || player.availableTokens?.length > 0);
   const hasAnyBet = players.some((player) => player.currentBet > 0);
 
   const renderTokens = (player: Player) => {
     if (player.currentBet > 0) {
       return <Text style={styles.mist}>{t('bettingModal.alreadyBet')}: +{player.currentBet}</Text>;
-    }
-    if (!player.availableTokens?.length) {
-      return <Text style={styles.mist}>{t('bettingModal.noTokens')}</Text>;
     }
     return (
       <View style={styles.tokens}>
@@ -71,7 +70,7 @@ export default function BettingModal({
             <Text style={styles.mist}>{t('bettingModal.info.oneTokenPerRound')}</Text>
           </View>
           <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
-            {players.map((player) => (
+            {bettors.map((player) => (
               <View key={player.id} style={styles.player}>
                 <Text style={styles.name}>{player.name}</Text>
                 {renderTokens(player)}

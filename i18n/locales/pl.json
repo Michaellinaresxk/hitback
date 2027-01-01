@@ -382,7 +382,6 @@
     "noneYet": "Nie postawiono jeszcze zakładów",
     "alreadyBet": "Żeton postawiony",
     "availableTokens": "Dostępne: {{tokens}}",
-    "noTokens": "Brak żetonów",
     "noTokensAvailable": "Brak dostępnych żetonów",
     "info": {
       "oneTokenPerRound": "Każdy gracz może postawić 1 żeton na rundę",
@@ -867,7 +866,7 @@
       "MANAGEMENT_FEE": "Manager {{holder}} pobrał prowizję: {{holder}} traci 1 pkt.",
       "CHARITY_SHOW": "{{leader}} daje 1 pkt graczowi {{recipient}}.",
       "B_SIDE": "{{player}} otrzymuje +1 pkt za powrót.",
-      "RECORD_DEAL": "Jeśli {{target}} odpowie poprawnie w ciągu następnych 2 rund, {{holder}} otrzymuje te same punkty (100%)."
+      "RECORD_DEAL": "Jeśli {{target}} trafi w następnej rundzie, {{holder}} dostaje 1 punkt."
     },
     "copyrightsApplied": "{{holder}} zabiera {{amount}} pkt graczowi {{target}}.",
     "royaltiesApplied": "{{holder}} zabiera 1 pkt graczowi {{leader}}.",
@@ -882,11 +881,80 @@
     "selectTarget": "Wybierz, z kim",
     "stop": "Przystanek {{position}}",
     "charityApplied": "{{leader}} oddaje 1 pkt graczowi {{recipient}}.",
-    "backToCard": "Wróć do karty"
+    "backToCard": "Wróć do karty",
+    "stories": {
+      "ARTIST_HOLD": [
+        "Trzy dni imprezy i nikt nie wie, gdzie jest {{leader}}",
+        "{{leader}} wyrzuca hotelowy telewizor przez okno. Hotel był pełny",
+        "{{leader}} śpiewa na cudzym weselu po zbyt wielu drinkach"
+      ],
+      "MUTE": [
+        "{{holder}} śpiewa z playbacku i wpada: płyta się zacięła",
+        "{{holder}} traci głos po sześciu godzinach karaoke",
+        "{{holder}} bez telefonu: menedżer reaguje na tweet z 4 rano"
+      ],
+      "STOP_BLAST": [
+        "{{holder}} żąda całej sceny dla swojego wielkiego ego",
+        "{{holder}} zamyka na klucz garderoby pozostałych",
+        "Inne zespoły utknęły w windzie. {{holder}} nie"
+      ],
+      "DUEL": [
+        "{{holder}} i {{target}} prawie biją się na gali",
+        "{{holder}} kontra {{target}}: „Moja babcia śpiewa lepiej”",
+        "{{holder}} i {{target}} przychodzą w tym samym stroju. Będzie wojna"
+      ],
+      "ALLIANCE": [
+        "{{holder}} i {{target}} godzą się o 5 rano",
+        "Paparazzi: {{holder}} i {{target}} dzielą się kebabem i sekretami",
+        "{{holder}} i {{target}} robią sobie ten sam tatuaż. Z błędem"
+      ],
+      "FEATURING": [
+        "{{target}} nagrywa hit. {{holder}} mówi w nim „yeah” i bierze pieniądze",
+        "{{target}} kręci teledysk. {{holder}} wkrada się do kadru",
+        "{{target}} śpiewa, {{holder}} gra na tamburynie i chce połowy sławy"
+      ],
+      "RECORD_DEAL": [
+        "{{target}} podpisuje umowę bez czytania. {{holder}} zaciera ręce",
+        "{{holder}} podpisuje kontrakt w klubowej toalecie. Nowa gwiazda: {{target}}",
+        "Umowa na serwetce: {{holder}} rządzi, {{target}} śpiewa"
+      ],
+      "ROYALTIES": [
+        "{{holder}}: „To la, la, la było moje”",
+        "{{leader}} płaci za cudze kichnięcie na płycie. Kicha {{holder}}",
+        "Prawnik znajduje pieniądze w kanapie. {{leader}} płaci, {{holder}} liczy"
+      ],
+      "COPYRIGHTS": [
+        "{{target}} kopiuje hit. {{holder}} rozpoznaje nawet swój kaszel",
+        "Sędzia słucha obu piosenek i wybucha śmiechem",
+        "{{holder}} udowadnia kradzież refrenu. Podejrzenie: {{target}}"
+      ],
+      "SOLD_OUT": [
+        "{{holder}} wyprzedaje bilety. Mama kupiła 200",
+        "Trzy dni w kolejce po bilety. Gra {{holder}}",
+        "{{holder}} poci się na scenie. Pot trafia na sprzedaż"
+      ],
+      "BAD_REVIEW": [
+        "„Słyszałem pralki z lepszym rytmem niż {{holder}}”",
+        "Krytyk żąda zwrotu wieczoru. Na scenie: {{holder}}",
+        "{{holder}} kończy koncert. Publiczność wreszcie klaszcze"
+      ],
+      "MANAGEMENT_FEE": [
+        "Menedżer kupuje jacht. {{holder}} jeździ autobusem",
+        "Menedżer odpisuje „ok”. {{holder}} dostaje rachunek",
+        "{{holder}} płaci za wakacje menedżera. Znowu"
+      ],
+      "CHARITY_SHOW": [
+        "{{leader}} oddaje fanów i wspomina o tym 14 razy. Zyskuje {{recipient}}",
+        "Gala charytatywna: {{leader}} płacze, {{recipient}} zarabia",
+        "{{recipient}} gra przed gwiazdą wieczoru. {{leader}} traci publiczność"
+      ]
+    },
+    "drawn": "{{player}} (losowanie z {{total}})",
+    "somebody": "ktoś"
   },
   "recordDealModal": {
     "choosePlayer": "wybiera, kogo podpisać",
-    "rule": "Jeśli podpisany gracz odpowie poprawnie w ciągu następnych 2 rund, otrzymasz tyle samo punktów (100%).",
+    "rule": "Jeśli podpisany gracz odpowie poprawnie w następnej rundzie, dostajesz 1 punkt.",
     "committed": "Już ma kontrakt"
   },
   "awards": {
@@ -1120,8 +1188,9 @@
     },
     "card": {
       "waiting": "{{player}} kontynuuje na swoim telefonie.",
-      "copyrightsPreview": "{{holder}} kradnie punkty z ostatniej rundy wygranej przez innego gracza.",
-      "unmuted": "{{holder}} nie jest już zamrożony."
+      "copyrightsPreview": "{{holder}} kradnie punkty z ostatniej wygranej rundy. Traci: {{target}}.",
+      "unmuted": "{{holder}} nie jest już zamrożony.",
+      "watchTv": "Patrz na telewizor: samolot ląduje."
     },
     "errorTitle": "Coś poszło nie tak",
     "errorMessage": "Sprawdź połączenie i spróbuj ponownie.",

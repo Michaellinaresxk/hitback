@@ -16,17 +16,10 @@ export interface StreamingCard {
   playerId: string;
   cardType: ReactionCardType;
   position: number;
-}
-
-export interface StreamingReactionEvent {
-  cardType: ReactionCardType;
-  sourcePlayerId: string;
+  /** A quién afectará, ya decidido por el servidor. */
+  leaderId?: string | null;
+  recipientId?: string | null;
   targetPlayerId?: string | null;
-  targetPlayerIds?: string[];
-  leaderId?: string;
-  recipientId?: string;
-  deduction?: number;
-  action?: string;
-  noEffect?: boolean;
-  reason?: string;
+  tiedLeaders?: number;
+  tiedRecipients?: number;
 }

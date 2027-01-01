@@ -10,3 +10,21 @@ export interface BackstageCard {
   position: number;
   cityId: string;
 }
+
+/** What a Reaction Card did, as settled by the backend. */
+export interface ReactionEvent {
+  cardType: ReactionCardType;
+  sourcePlayerId: string;
+  targetPlayerId?: string | null;
+  leaderId?: string | null;
+  recipientId?: string | null;
+  /** How many were tied when the leader or the recipient was drawn. */
+  tiedLeaders?: number;
+  tiedRecipients?: number;
+  deduction?: number;
+  action?: string;
+  noEffect?: boolean;
+  reason?: string;
+  /** Which of the three headlines goes on the cover. */
+  story?: number;
+}
