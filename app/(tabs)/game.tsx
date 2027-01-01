@@ -1256,13 +1256,13 @@ export default function GameScreen() {
     const myAnswer = realtime.lastAnswer;
     const myAnswerIsMine = !!myAnswer && myAnswer.playerId === activePlayer?.id;
     const roundResolved = !!myAnswer?.roundResolved;
+    const roundWinnerName = stPlayers.find((p:any) => p.id === myAnswer?.winnerId)?.name || null;
     const isBettingRound = (st as any)?.currentRound?.status === 'betting';
     const roundBets = (((st as any)?.currentRound?.bets) || {}) as Record<string, { tokenValue?: number }>;
     const betDecisions = stPlayers.filter((p:any) => roundBets[p.id] !== undefined).length;
     const roundAnswers = (((st as any)?.currentRound?.answers) || {}) as Record<string, any>;
     const myRoundAnswer = activePlayer?.id ? roundAnswers[activePlayer.id] : null;
-    const answeredCount = Object.keys(roundAnswers).length;
-    const pendingAnswerCount = Math.max(0, stPlayers.length - answeredCount);
+    const pendingAnswerCount = stPlayers.filter((p:any) => !roundAnswers[p.id] && !p.isFrozen).length;
     const canAnswer = !!q && opts.length > 0 && !!activePlayer?.id && !roundResolved && !myRoundAnswer;
 
     return (
@@ -1436,9 +1436,9 @@ export default function GameScreen() {
             </View>
           )}
 
-          {myAnswer?.correct && myAnswer?.roundResolved && !(st as any)?.pendingCityDecision && !(st as any)?.backstageCard && (
+          {roundResolved && roundWinnerName && !(st as any)?.pendingCityDecision && !(st as any)?.backstageCard && (
             <View style={{ backgroundColor:'#1B1240', borderRadius:14, padding:12, borderWidth:1, borderColor:'#8B5CF6', marginBottom:12 }}>
-              <Text style={{ color:'#D8B4FE', fontWeight:'800' }}>✅ {stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} acertó y viajó a la ciudad. La TV muestra el venue automáticamente.</Text>
+              <Text style={{ color:'#D8B4FE', fontWeight:'800' }}>✅ {roundWinnerName} acertó y viajó a la ciudad. La TV muestra el venue automáticamente.</Text>
             </View>
           )}
 
@@ -1551,8 +1551,8 @@ export default function GameScreen() {
 
             <Text style={{ color:'#93C5FD', marginBottom:10, fontWeight:'700' }}>Responde aquí (GM) o deja que los jugadores respondan desde su celular.</Text>
             {opts.length > 0 ? opts.map((opt:any) => {
-              const isCorrectPick = !!myAnswer?.correct && myAnswer?.optionId === opt.id;
-              const isWrongPick = !!myAnswer && !myAnswer.correct && myAnswer?.optionId === opt.id;
+              const isCorrectPick = myAnswer?.correct === true && myAnswer?.optionId === opt.id;
+              const isWrongPick = myAnswer?.correct === false && myAnswer?.optionId === opt.id;
               const bg = isCorrectPick ? '#166534' : isWrongPick ? '#7F1D1D' : '#0F1530';
               const border = isCorrectPick ? '#4ADE80' : isWrongPick ? '#F87171' : '#2A335A';
               return (
@@ -1613,12 +1613,9 @@ export default function GameScreen() {
             </TouchableOpacity>
 
             {myAnswer && !roundResolved ? (
-              <View style={{ marginTop:8, padding:12, borderRadius:12, backgroundColor: myAnswer.correct ? '#052E1A' : '#3A0D12', borderWidth:1, borderColor: myAnswer.correct ? '#4ADE80' : '#F87171' }}>
-                <Text style={{ color: myAnswer.correct ? '#86EFAC' : '#FCA5A5', fontWeight:'900', fontSize:16 }}>
-                  {myAnswer.correct ? '✅ ¡Respuesta correcta!' : '❌ Respuesta incorrecta'}
-                </Text>
-                <Text style={{ color:'#F8FAFC', marginTop:4 }}>
-                  {`${stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} ${myAnswer.correct ? 'respondió bien.' : 'falló.'}`}
+              <View style={{ marginTop:8, padding:12, borderRadius:12, backgroundColor:'#0F1530', borderWidth:1, borderColor:'#6366F1' }}>
+                <Text style={{ color:'#F8FAFC', fontWeight:'900', fontSize:16 }}>
+                  {`📨 ${stPlayers.find((p:any)=>p.id===myAnswer.playerId)?.name || 'Jugador'} ya respondió`}
                 </Text>
                 <Text style={{ color:'#C7D2FE', marginTop:8, fontWeight:'800' }}>
                   {pendingAnswerCount > 0 ? `Faltan ${pendingAnswerCount} jugador(es) por responder...` : 'Todos respondieron. Procesando...'}
@@ -1641,7 +1638,7 @@ export default function GameScreen() {
           {roundResolved && (
             <View style={{ backgroundColor:'#052E1A', borderRadius:14, padding:14, borderWidth:1, borderColor:'#4ADE80' }}>
               <Text style={{ color:'#86EFAC', fontWeight:'900', fontSize:16 }}>✅ Ronda resuelta</Text>
-              <Text style={{ color:'#F8FAFC', marginTop:4 }}>{stPlayers.find((p:any)=>p.id===myAnswer?.playerId)?.name || 'Jugador'} acertó. Usa “Siguiente ronda” para continuar.</Text>
+              <Text style={{ color:'#F8FAFC', marginTop:4 }}>{roundWinnerName ? `${roundWinnerName} acertó.` : 'Nadie acertó.'} Usa “Continuar / Siguiente ronda” para seguir.</Text>
             </View>
           )}
 
