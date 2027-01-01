@@ -12,6 +12,7 @@ import {
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useTranslation } from 'react-i18next';
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import { theme } from '@/constants/theme';
 
 const { width, height } = Dimensions.get('window');
 
@@ -171,7 +172,7 @@ export default function QRScanner({
       >
         <View style={styles.container}>
           <View style={styles.permissionContainer}>
-            <IconSymbol name='camera' size={48} color='#4ECDC4' />
+            <IconSymbol name='camera' size={48} color={theme.mist} />
             <Text style={styles.permissionTitle}>{t('scanner.cameraRequired')}</Text>
             <Text style={styles.permissionText}>
               {t('scanner.cameraPermissionText')}
@@ -204,7 +205,7 @@ export default function QRScanner({
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={handleClose} style={styles.headerButton}>
-            <IconSymbol name='xmark' size={24} color='#FFFFFF' />
+            <IconSymbol name='xmark' size={24} color={theme.ink} />
           </TouchableOpacity>
           <Text style={styles.title}>{resolvedTitle}</Text>
           <TouchableOpacity
@@ -214,7 +215,7 @@ export default function QRScanner({
             <IconSymbol
               name={flashEnabled ? 'flashlight.on.fill' : 'flashlight.off.fill'}
               size={24}
-              color='#FFFFFF'
+              color={theme.ink}
             />
           </TouchableOpacity>
         </View>
@@ -268,7 +269,7 @@ export default function QRScanner({
                 setCameraActive(true);
               }}
             >
-              <Text style={styles.scanAgainText}>Escanear otra carta</Text>
+              <Text style={styles.scanAgainText}>{t('scanner.scanAnother')}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -280,7 +281,7 @@ export default function QRScanner({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: theme.clear,
   },
   header: {
     flexDirection: 'row',
@@ -289,7 +290,7 @@ const styles = StyleSheet.create({
     paddingTop: 50,
     paddingHorizontal: 20,
     paddingBottom: 20,
-    backgroundColor: 'rgba(0,0,0,0.8)',
+    backgroundColor: theme.well,
   },
   headerButton: {
     width: 40,
@@ -298,7 +299,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    color: '#FFFFFF',
+    color: theme.ink,
     fontSize: 18,
     fontWeight: '600',
   },
@@ -310,12 +311,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cameraPlaceholder: {
-    backgroundColor: '#1a1a1a',
+    backgroundColor: theme.glass,
     justifyContent: 'center',
     alignItems: 'center',
   },
   cameraPlaceholderText: {
-    color: '#666',
+    color: theme.mist,
     fontSize: 16,
   },
   scannerOverlay: {
@@ -336,7 +337,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 30,
     height: 30,
-    borderColor: '#4ECDC4',
+    borderColor: theme.edge,
     borderWidth: 3,
   },
   topLeft: {
@@ -364,35 +365,35 @@ const styles = StyleSheet.create({
     borderTopWidth: 0,
   },
   scanText: {
-    color: '#FFFFFF',
+    color: theme.ink,
     fontSize: 16,
     textAlign: 'center',
     marginTop: 30,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: theme.well,
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 20,
   },
   instructions: {
     padding: 20,
-    backgroundColor: 'rgba(0,0,0,0.8)',
+    backgroundColor: theme.well,
     alignItems: 'center',
   },
   instructionText: {
-    color: '#FFFFFF',
+    color: theme.ink,
     fontSize: 14,
     textAlign: 'center',
     opacity: 0.8,
   },
   scanAgainButton: {
     marginTop: 15,
-    backgroundColor: '#4ECDC4',
+    backgroundColor: theme.glassStrong,
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 20,
   },
   scanAgainText: {
-    color: '#000000',
+    color: theme.ink,
     fontWeight: '600',
   },
   permissionContainer: {
@@ -402,28 +403,28 @@ const styles = StyleSheet.create({
     padding: 40,
   },
   permissionTitle: {
-    color: '#FFFFFF',
+    color: theme.ink,
     fontSize: 24,
     fontWeight: '600',
     marginTop: 20,
     marginBottom: 10,
   },
   permissionText: {
-    color: '#FFFFFF',
+    color: theme.ink,
     fontSize: 16,
     textAlign: 'center',
     opacity: 0.8,
     marginBottom: 30,
   },
   permissionButton: {
-    backgroundColor: '#4ECDC4',
+    backgroundColor: theme.glassStrong,
     paddingHorizontal: 30,
     paddingVertical: 15,
     borderRadius: 25,
     marginBottom: 15,
   },
   permissionButtonText: {
-    color: '#000000',
+    color: theme.ink,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -433,12 +434,12 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   closeButtonText: {
-    color: '#FFFFFF',
+    color: theme.ink,
     fontSize: 16,
     opacity: 0.7,
   },
   message: {
-    color: '#FFFFFF',
+    color: theme.ink,
     fontSize: 16,
     textAlign: 'center',
     margin: 20,

@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { GameFlow } from '@/hooks/useGameFlow';
 import type { Player } from '@/store/types/gameStoreTypes';
 import { getBackendPlayerId } from '@/utils/game/gameHelpers';
@@ -30,6 +31,7 @@ export function useBettingActions({
   showError,
   showInfo,
 }: UseBettingActionsParams) {
+  const { t } = useTranslation();
   const [showBettingModal, setShowBettingModal] = useState(false);
   const submittingPlayersRef = useRef<Set<string>>(new Set());
 
@@ -45,15 +47,15 @@ export function useBettingActions({
       const player = players.find((p) => p.id === playerId);
 
       if (!player) {
-        showError('Error', 'Jugador no encontrado');
+        showError(t('common.error'), t('common.tryAgain'));
         return;
       }
       if (player.currentBet > 0) {
-        showError('Error', `${player.name} ya apostó en esta ronda`);
+        showInfo(t('game.betting.title'), t('gameScreen.alreadyBet', { player: player.name }));
         return;
       }
       if (!player.availableTokens.includes(tokenValue)) {
-        showError('Error', `Token +${tokenValue} ya fue usado o no disponible`);
+        showInfo(t('game.betting.title'), t('gameScreen.tokenUsed'));
         return;
       }
 
@@ -64,31 +66,31 @@ export function useBettingActions({
         try {
           result = await placeBetBackend(backendPlayerId, tokenValue);
         } catch {
-          showError('Error', 'No se pudo registrar en el servidor');
+          showError(t('common.error'), t('common.tryAgain'));
           return;
         }
 
         if (result.success) {
           placeBetStore(playerId, tokenValue);
-          showSuccess('Token Usado', `${player.name} usó token +${tokenValue} puntos`);
+          showSuccess(t('gameScreen.betPlacedTitle'), t('gameScreen.betPlaced', { player: player.name, amount: tokenValue }));
         } else {
-          showError('Error', 'No se pudo registrar en el servidor');
+          showError(t('common.error'), t('common.tryAgain'));
         }
       } finally {
         submittingPlayersRef.current.delete(playerId);
       }
     },
-    [players, playerIdMap, placeBetStore, placeBetBackend, showSuccess, showError],
+    [players, playerIdMap, placeBetStore, placeBetBackend, showSuccess, showError, showInfo, t],
   );
 
   const handleConfirmBets = useCallback(() => {
     const playersWithBets = players.filter((p) => p.currentBet > 0);
     if (playersWithBets.length === 0) {
-      showInfo('Sin apuestas', 'No se realizaron apuestas para esta ronda');
+      showInfo(t('gameScreen.noBetsTitle'), t('gameScreen.noBets'));
     }
     setShowBettingModal(false);
     skipBetting();
-  }, [players, showInfo, skipBetting]);
+  }, [players, showInfo, skipBetting, t]);
 
   const handleSkipBetting = useCallback(() => {
     skipBetting();

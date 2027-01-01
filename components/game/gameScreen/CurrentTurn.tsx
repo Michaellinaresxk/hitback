@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { theme } from '@/constants/theme';
 
 interface CurrentTurnProps {
   round: number;
@@ -9,34 +10,9 @@ interface CurrentTurnProps {
 
 export const CurrentTurn: React.FC<CurrentTurnProps> = ({ round }) => {
   const { t } = useTranslation();
-  return (
-    <View style={styles.container}>
-      <Text style={styles.turnLabel}>{t('game.round_label')}</Text>
-      <Text style={styles.currentTurnName}>{round}</Text>
-    </View>
-  );
+  return <Text style={styles.round}>{t('game.round_info', { round })}</Text>;
 };
 
 const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    marginVertical: 16,
-    paddingHorizontal: 24,
-  },
-  turnLabel: {
-    fontSize: 14,
-    color: '#64748B',
-    fontWeight: '500',
-    marginBottom: 4,
-  },
-  currentTurnName: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#F8FAFC',
-  },
-  phaseInfo: {
-    fontSize: 12,
-    color: '#94A3B8',
-    marginTop: 4,
-  },
+  round: { color: theme.mist, fontSize: 15, textAlign: 'center', marginVertical: 10 },
 });

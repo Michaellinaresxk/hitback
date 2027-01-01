@@ -1,6 +1,7 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { Glass, GlassButton } from '@/components/ui/Glass';
 import { gameSessionService } from '@/services/GameSessionService';
 import type { StreamingPlayer } from './types';
 import { styles } from './styles';
@@ -20,34 +21,32 @@ export default function StreamingCityPanel({ decision, player, hypeMax, canAct }
   const hype = player?.hype ?? 0;
 
   const options = [
-    { choice: 'teaser', color: styles.buttonBlue, disabled: hype >= hypeMax },
-    { choice: 'release', color: styles.buttonOrange, disabled: hype === 0 },
-    { choice: 'skip', color: null, disabled: false },
+    { choice: 'teaser', disabled: hype >= hypeMax },
+    { choice: 'release', disabled: hype === 0 },
+    { choice: 'skip', disabled: false },
   ] as const;
 
   return (
-    <View style={[styles.panel, styles.cityPanel]}>
-      <Text style={styles.eyebrow}>{t('streaming.city.title')}</Text>
-      <Text style={styles.title}>{t('streaming.city.arrived', { player: name })}</Text>
-      <Text style={styles.text}>
-        {canAct ? t('streaming.city.explain') : t('streaming.city.waiting', { player: name })}
-        {'\n'}
-        {t('streaming.city.hype', { level: hype, max: hypeMax })}
-      </Text>
+    <Glass style={styles.panel}>
+      <View style={styles.tight}>
+        <Text style={styles.title}>{t('streaming.city.title', { player: name })}</Text>
+        <Text style={styles.mist}>
+          {canAct ? t('streaming.city.explain') : t('streaming.city.waiting', { player: name })}
+        </Text>
+        <Text style={styles.mist}>{t('streaming.city.hype', { level: hype, max: hypeMax })}</Text>
+      </View>
       {canAct && (
         <View style={styles.row}>
-          {options.map(({ choice, color, disabled }) => (
-            <TouchableOpacity
+          {options.map(({ choice, disabled }) => (
+            <GlassButton
               key={choice}
+              label={t(`streaming.city.${choice}`)}
               disabled={busy || disabled}
-              style={[styles.button, color, (busy || disabled) && styles.buttonDisabled]}
-              onPress={() => run(() => gameSessionService.submitCityDecision({ ...decision, choice }))}
-            >
-              <Text style={styles.buttonText}>{t(`streaming.city.${choice}`)}</Text>
-            </TouchableOpacity>
+              onPress={() => void run(() => gameSessionService.submitCityDecision({ ...decision, choice }))}
+            />
           ))}
         </View>
       )}
-    </View>
+    </Glass>
   );
 }

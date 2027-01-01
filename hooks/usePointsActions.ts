@@ -93,10 +93,10 @@ export function usePointsActions({
       return true;
     } catch (error) {
       console.error('❌ Could not reconcile canonical scores:', error);
-      showError('Error', 'No se pudo sincronizar el estado con el servidor.');
+      showError(t('common.error'), t('common.tryAgain'));
       return false;
     }
-  }, [showError]);
+  }, [showError, t]);
 
   const handleWrongAnswer = useCallback(async () => {
     soundEffects.playWrong();
@@ -104,24 +104,24 @@ export function usePointsActions({
 
     if (!result) {
       await reconcileCanonicalScores();
-      showError('Error', 'No se pudo guardar el resultado de la ronda. Inténtalo de nuevo.');
+      showError(t('common.error'), t('common.tryAgain'));
       return;
     }
 
     showInfo(
-      'Nadie Acertó',
-      `La respuesta era: ${result.correctAnswer}\n"${result.trackInfo.title}" - ${result.trackInfo.artist}`,
+      t('game.modal.no_winner'),
+      t('gameScreen.answerWas', {
+        answer: result.correctAnswer,
+        title: result.trackInfo.title,
+        artist: result.trackInfo.artist,
+      }),
     );
 
     const playersWithBets = players.filter(
       (p) => p.currentBet && p.currentBet > 0,
     );
     if (playersWithBets.length > 0) {
-      const totalLost = playersWithBets.reduce(
-        (sum, p) => sum + (p.currentBet || 0),
-        0,
-      );
-      showWarning('Tokens Perdidos', `${totalLost} tokens perdidos`);
+      showWarning(t('gameScreen.tokensLostTitle'), t('gameScreen.tokensLost'));
     }
 
     // B-SIDE: server is canonical
@@ -148,6 +148,7 @@ export function usePointsActions({
     updateLossStreaks,
     reconcileCanonicalScores,
     showError,
+    t,
   ]);
 
   const handleAwardPoints = useCallback(
@@ -213,16 +214,21 @@ export function usePointsActions({
           lastAwardedPointsRef.current = pts;
 
           showSuccess(
-            '🎉 ¡Correcto!',
-            `${player.name} gana ${pts} pts\n"${result.trackInfo.title}" - ${result.trackInfo.artist}`,
+            t('gameScreen.correctTitle'),
+            t('gameScreen.correctMessage', {
+              player: player.name,
+              points: pts,
+              title: result.trackInfo.title,
+              artist: result.trackInfo.artist,
+            }),
           );
 
           // Near-win warning: 1 point away from target
           if (result.isCandidate && !candidateAdmittedRef.current) {
             const candidateName = result.candidatePlayerName || player.name;
             showWarning(
-              '⚠️ ¡Casi una leyenda!',
-              `${candidateName} está a 1 punto de ganar. ¡La próxima puede coronarlo como leyenda!`,
+              t('gameScreen.almostTitle'),
+              t('gameScreen.almostMessage', { player: candidateName }),
             );
             candidateAdmittedRef.current = true;
           }
@@ -235,18 +241,18 @@ export function usePointsActions({
           if (result.scoreModifiers?.some((m: any) => m.type === 'FEATURING')) {
             const partner = result.scoreModifiers.find((m: any) => m.type === 'FEATURING');
             const partnerName = players.find((p) => getBackendPlayerId(p.id, players, playerIdMap) === partner?.playerId)?.name;
-            showSuccess('🎤 ¡Featuring!', `${partnerName ?? 'Partner'} también recibe puntos`);
+            if (partnerName) showSuccess('Featuring', t('gameScreen.bonusFeaturing', { player: partnerName }));
             clearFeaturing();
           }
           if (result.scoreModifiers?.some((m: any) => m.type === 'RECORD_DEAL')) {
             const deals = result.scoreModifiers.filter((m: any) => m.type === 'RECORD_DEAL');
             deals.forEach((deal: any) => {
               const ownerName = players.find((p) => getBackendPlayerId(p.id, players, playerIdMap) === deal?.playerId)?.name;
-              showSuccess('✍️ Record Deal', `${ownerName ?? 'Manager'} recibe +${deal.points} por su artista firmado`);
+              if (ownerName) showSuccess('Record Deal', t('gameScreen.bonusRecordDeal', { player: ownerName, points: deal.points }));
             });
           }
           if (result.scoreModifiers?.some((m: any) => m.type === 'B_SIDE')) {
-            showSuccess('🎶 ¡B-SIDE!', `${player.name} recupera con +1 bonus`);
+            showSuccess('B-Side', t('gameScreen.bonusBSide', { player: player.name }));
           }
           if (Array.isArray(result.bSideActivatedPlayerIds) && result.bSideActivatedPlayerIds.length > 0) {
             const names = result.bSideActivatedPlayerIds
@@ -260,7 +266,7 @@ export function usePointsActions({
               .map((bid: string) => players.find((p) => getBackendPlayerId(p.id, players, playerIdMap) === bid)?.name)
               .filter((name: any): name is string => !!name);
             names.forEach((name: string) => {
-              showInfo('🧊 Hype', t('hype.cooled', { player: name, defaultValue: `${name}'s Hype cooled off` }));
+              showInfo('Hype', t('hype.cooled', { player: name }));
             });
           }
 
@@ -270,7 +276,7 @@ export function usePointsActions({
             if ((bp?.hype ?? 0) > 0 && bp?.hypeRoundsLeft === 1) {
               const local = players.find((p) => getBackendPlayerId(p.id, players, playerIdMap) === bp.id);
               if (local) {
-                showWarning('🔥 Hype', t('hype.coolingWarning', { player: local.name, defaultValue: `${local.name} has 1 round left to release their album` }));
+                showWarning('Hype', t('hype.coolingWarning', { player: local.name }));
               }
             }
           });
@@ -305,26 +311,13 @@ export function usePointsActions({
               useGameStore.getState().setPendingBackstageCard(null);
             }
             useGameStore.getState().setPendingCityDecision(null);
-            // Determinar mensaje final basado en si fue candidato o leyenda
-            let finalMessage = '';
-            if (result.isCandidate && !candidateAdmittedRef.current) {
-              finalMessage = `🌟 ¡Has sido admitido al Hall of Fame Musical!\n\nFelicidades ${player.name} por alcanzar la cúspide. Tu trayectoria y ${player.score} puntos te han consolidado como una leyenda del rock.`;
-            } else {
-              finalMessage = `🏆 ${player.name} ¡ES UNA LEYNA MUSICAL!\n\nGracias a tus fans y tu trayectoria. Has acumulado ${player.score} puntos, una verdadera hazaña musical.`;
-            }
-            
             setTimeout(async () => {
               await useGameStore.getState().endGame().catch((error) => {
                 console.error('Could not finalize the World Tour:', error);
-                showError(
-                  'Error',
-                  error instanceof Error
-                    ? error.message
-                    : 'No se pudo finalizar el tour.',
-                );
+                showError(t('common.error'), t('common.tryAgain'));
               });
               
-              showSuccess('🏆 ¡Juego Finalizado!', finalMessage);
+              showSuccess(t('gameScreen.tourOverTitle'), t('gameScreen.tourOver', { player: result.gameWinner.name ?? player.name }));
             }, 1500);
             return;
           }
@@ -363,8 +356,8 @@ export function usePointsActions({
               playerId,
               playerName: player.name,
               comboName: result.comboStatus.type.replace('_', ' '),
-              comboEmoji: '🔥',
-              comboDescription: result.comboStatus.message,
+              comboEmoji: '',
+              comboDescription: t('powerCardReward.threeInARow', { player: player.name }),
               cardAwarded: result.comboStatus.cardAwarded,
             });
             return;
@@ -383,17 +376,12 @@ export function usePointsActions({
           }
         } else {
           await reconcileCanonicalScores();
-          showError('Error', 'No se pudo guardar el resultado de la ronda. Inténtalo de nuevo.');
+          showError(t('common.error'), t('common.tryAgain'));
         }
       } catch (error) {
         console.error('❌ Failed to award points:', error);
         await reconcileCanonicalScores();
-        showError(
-          'Error',
-          error instanceof Error
-            ? error.message
-            : 'No se pudo guardar el resultado de la ronda.',
-        );
+        showError(t('common.error'), t('common.tryAgain'));
       } finally {
         isAwardingRef.current = false;
       }
@@ -417,6 +405,7 @@ export function usePointsActions({
       reconcileCanonicalScores,
       showError,
       onBackstageReady,
+      t,
     ],
   );
 

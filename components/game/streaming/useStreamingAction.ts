@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-/** Ejecuta una acción contra el servidor con guard de doble tap y aviso si falla. */
+/** Ejecuta una acción con guard de doble tap y un aviso que entienda el jugador. */
 export function useStreamingAction() {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
@@ -12,16 +12,10 @@ export function useStreamingAction() {
     setBusy(true);
     try {
       const res = await action();
-      if (!res?.success) {
-        const message = typeof res?.error === 'string' ? res.error : res?.error?.message;
-        Alert.alert(t('streaming.errorTitle'), message || t('streaming.errorMessage'));
-      }
+      if (!res?.success) throw new Error(res?.error?.message ?? res?.error ?? 'Streaming action rejected');
     } catch (error) {
       console.error('❌ Streaming action failed:', error);
-      Alert.alert(
-        t('streaming.errorTitle'),
-        error instanceof Error ? error.message : t('streaming.errorMessage'),
-      );
+      Alert.alert(t('streaming.errorTitle'), t('streaming.errorMessage'));
     } finally {
       setBusy(false);
     }

@@ -1,17 +1,19 @@
-import {
-  DarkTheme,
-  DefaultTheme,
-  ThemeProvider,
-} from '@react-navigation/native';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
-import { Text, useColorScheme, View } from 'react-native';
+import { Text, View } from 'react-native';
 import i18n, { i18nReady } from '@/i18n';
+import { Scene } from '@/components/ui/Glass';
+import { theme } from '@/constants/theme';
+
+// El fondo lo pinta <Scene />, no el navegador.
+const navigationTheme = {
+  ...DarkTheme,
+  colors: { ...DarkTheme.colors, background: 'transparent', text: theme.ink, primary: theme.lamp },
+};
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
   const [translationsReady, setTranslationsReady] = React.useState(
     i18n.isInitialized,
   );
@@ -44,18 +46,21 @@ export default function RootLayout() {
   if (translationError) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', padding: 24 }}>
-        <Text>HITBACK could not load its language resources. Restart the app.</Text>
+        <Text>HITBACK could not start. Please close it and open it again.</Text>
       </View>
     );
   }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name='(tabs)' options={{ headerShown: false }} />
-        <Stack.Screen name='+not-found' />
-      </Stack>
-      <StatusBar style='auto' />
+    <ThemeProvider value={navigationTheme}>
+      <View style={{ flex: 1 }}>
+        <Scene />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
+          <Stack.Screen name='(tabs)' />
+          <Stack.Screen name='+not-found' />
+        </Stack>
+      </View>
+      <StatusBar style='light' />
     </ThemeProvider>
   );
 }

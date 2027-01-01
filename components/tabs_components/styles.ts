@@ -1,4 +1,5 @@
 import { StyleSheet, Platform } from 'react-native';
+import { theme } from '@/constants/theme';
 
 export const styles = StyleSheet.create({
   dockContainer: {
@@ -8,7 +9,7 @@ export const styles = StyleSheet.create({
     right: 20,
     height: 80,
     borderRadius: 30,
-    shadowColor: '#000',
+    shadowColor: theme.shadow,
     shadowOffset: { width: 0, height: 15 },
     shadowOpacity: 0.2,
     shadowRadius: 25,
@@ -26,7 +27,7 @@ export const styles = StyleSheet.create({
   orb1: {
     width: 120,
     height: 120,
-    backgroundColor: '#3B82F6',
+    backgroundColor: theme.glassStrong,
     top: -60,
     left: -30,
   },
@@ -34,7 +35,7 @@ export const styles = StyleSheet.create({
   orb2: {
     width: 100,
     height: 100,
-    backgroundColor: '#10B981',
+    backgroundColor: theme.okSoft,
     bottom: -50,
     right: -20,
   },
@@ -72,7 +73,7 @@ export const styles = StyleSheet.create({
   },
 
   activeTabButtonContent: {
-    borderColor: 'rgba(255, 255, 255, 0.3)',
+    borderColor: theme.edge,
   },
 
   iconContainer: {
@@ -80,7 +81,7 @@ export const styles = StyleSheet.create({
   },
 
   activeIconContainer: {
-    shadowColor: '#3B82F6',
+    shadowColor: theme.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.4,
     shadowRadius: 6,
@@ -137,6 +138,6 @@ export const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: 'rgba(59, 130, 246, 0.3)',
+    backgroundColor: theme.glass,
   },
 });

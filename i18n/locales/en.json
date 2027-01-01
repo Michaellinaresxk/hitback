@@ -2,18 +2,25 @@
   "common": {
     "welcome": "Welcome to Hitback",
     "loading": "Loading...",
-    "error": "An error occurred"
+    "error": "Something went wrong",
+    "tryAgain": "Check your connection and try again.",
+    "cancel": "Cancel",
+    "back": "Back",
+    "close": "Close",
+    "continue": "Continue",
+    "notFound": "This screen does not exist",
+    "goHome": "Go to the start"
   },
   "home": {
-    "subtitle": "Music World Tour",
-    "description": "Guess songs, gain fans, and conquer cities on your tour.",
+    "subtitle": "The music tour",
+    "description": "Guess songs, win fans and take your band from a small club to the big stadium.",
     "new_game": {
-      "title": "New Tour",
-      "subtitle": "2-8 players • 21 stops"
+      "title": "New tour",
+      "subtitle": "2 to 8 players"
     },
     "resume_tour": {
-      "title": "Continue Tour",
-      "subtitle": "Resume your saved World Tour"
+      "title": "Resume tour",
+      "subtitle": "Pick up where you left off"
     },
     "resume_error": "Could not recover the saved tour. Check your connection and try again.",
     "resume_unavailable": "This saved tour is no longer available.",
@@ -21,51 +28,40 @@
     "settings": "Settings",
     "how_works": {
       "title": "How does it work?",
-      "step1": "Build your band",
-      "step2": "Guess songs and gain fans",
-      "step3": "Travel cities to the final show"
+      "step1": "Put your band together with 2 to 8 players.",
+      "step2": "Listen to the song and answer before anyone else.",
+      "step3": "Each right answer earns fans and takes you to another city. Win with 30 fans or by reaching stop 21."
     },
-    "footer": "Beta Version • Made with ❤️ for music lovers",
     "hallOfFame": {
-      "candidate": "🌟 Musical Hall of Fame Candidate",
-      "legend": "🏆 A MUSICAL LEGEND!"
-    },
-    "goal": {
-      "fans": "Goal: 30 fans",
-      "stops": "21 stops",
-      "hype": "Hype in cities"
-    },
-    "vibe": {
-      "eyebrow": "🎶 LIVE THE MUSIC",
-      "title": "From the first chord to the final show",
-      "text": "21 cities. 30 fans. One tour."
+      "candidate": "Musical Hall of Fame Candidate",
+      "legend": "Music legend"
     }
   },
   "setupGame": {
     "config_game": "Set up your tour",
-    "players_count": "PLAYERS ",
+    "players_count": "Players",
     "player_placeholder": "Player name",
     "empty_players": "Add players to start",
-    "how_to_play": "HOW TO PLAY",
+    "how_to_play": "How to play",
     "rule_1": "Scan QR cards to play audio",
     "rule_2": "Compete by shouting out the answers",
     "rule_3": "First player to reach 30 points wins",
     "rule_4": "Each game lasts 20 minutes max",
-    "start_game": "START GAME",
+    "start_game": "Start the tour",
     "min_players_warning": "You need at least 2 players",
     "genre_section_title": "Music genres",
-    "genre_section_hint": "Choose one or more genres. If you pick none, we'll use a Pop & Rock mix.",
+    "genre_section_hint": "Choose one or more genres. If you choose none, you get a mix of pop, rock and Latin.",
     "decade_section_title": "Decades (optional)",
     "decade_section_hint": "All eras are mixed by default. Pick decades only if you want to narrow it down.",
     "selection_title": "Your tour",
-    "all_genres": "Pop & Rock (mix)",
+    "all_genres": "A mix of pop, rock and Latin",
     "all_decades": "All decades",
-    "connecting": "Connecting...",
+    "connecting": "Getting the tour ready…",
     "step_indicator": "Step {{current}} of {{total}}",
     "step_players_title": "Build your band",
-    "step_music_title": "Choose the tour sound",
+    "step_music_title": "Choose the sound of the tour",
     "step_music_optional": "optional",
-    "continue": "CONTINUE",
+    "continue": "Continue",
     "back": "Back",
     "start_with_defaults": "Start with recommended mix",
     "genres": {
@@ -82,7 +78,7 @@
       "COUNTRY": "Country",
       "JAZZ": "Jazz",
       "DISCO": "Disco",
-      "EIGHTIES": "80s (Pop & Rock)",
+      "EIGHTIES": "The 80s",
       "SALSA": "Salsa"
     },
     "current_rules": {
@@ -93,54 +89,56 @@
     },
     "errors": {
       "invalid_name": "Enter a valid name.",
-      "add_player": "Could not add the player: {{details}}",
-      "session_create_failed": "Could not create the session.",
-      "session_start_failed": "Could not start the session on the server.",
-      "local_start_failed": "Could not start the game on this device.",
-      "connection_title": "Connection error",
-      "connection_message": "Could not connect to the server. Check that it is available.\n\n{{details}}"
+      "add_player": "Could not add the player. Try another name; there is room for up to 8 players.",
+      "session_create_failed": "Could not create the game.",
+      "session_start_failed": "Could not start the game.",
+      "local_start_failed": "Could not start the game.",
+      "connection_title": "Could not start the tour",
+      "connection_message": "Check your internet connection and try again."
     },
     "playMode": {
-      "title": "GAME MODE",
-      "subtitle": "Choose how the tour will be played. It cannot change during the game.",
+      "title": "Game mode",
+      "subtitle": "You cannot change it during the game.",
       "required": "Choose Vinyl or Streaming to start",
       "physical": {
-        "name": "💿 Vinyl",
-        "description": "The physical board says when there is a card. The GM registers the card the player drew."
+        "name": "Vinyl",
+        "description": "One phone and the cards from the board game. The GM runs everything."
       },
       "digital": {
-        "name": "📡 Streaming",
-        "description": "The route decides: each backstage reveals a surprise card in the app."
+        "name": "Streaming",
+        "description": "The game plays on the TV and everyone answers on their own phone."
       }
     },
-    "tour_goal_title": "How to win",
-    "tour_goal_1": "Guess songs → gain fans and move 1 city forward",
-    "tour_goal_2": "Win with 30 fans or by reaching stop 21",
-    "tour_goal_3": "In cities decide: teaser (raises Hype) or album (turns Hype into fans)",
-    "tour_goal_subtitle": "Everything you need to know before hitting the stage."
+    "add_player": "Add",
+    "remove_player": "Remove {{player}}",
+    "step_mode_title": "How will you play?",
+    "gm": {
+      "title": "Who is the GM?",
+      "hint": "They run the game on this phone and play too."
+    },
+    "room": {
+      "title": "Room code",
+      "hint": "It is the code shown on the TV."
+    },
+    "summary": "{{count}} players, {{mode}} mode"
   },
   "settingPage": {
     "sections": {
-      "game_config": "Language and preferences",
-      "features": "FEATURES",
-      "preferences": "PREFERENCES",
-      "advanced": "ADVANCED",
-      "selected_language": "SELECTED LANGUAGE",
-      "language_hint": "Language and preferences"
+      "game_config": "Language",
+      "features": "Features",
+      "preferences": "Preferences",
+      "advanced": "Advanced",
+      "language_hint": "Changes the language of the app and the cities."
     },
     "units": {
       "min": "{{count}} min",
       "pts": "{{count}} pts",
       "seg": "{{count}} sec"
     },
-    "info": {
-      "dev_title": "Settings under Development",
-      "dev_text": "These options will be available in future updates. For now, all games use standard settings."
-    },
     "duration": {
-      "title": "Game Duration",
+      "title": "Game length",
       "desc": "Maximum time per game",
-      "hint": "Game duration"
+      "hint": "Applies to the next tour you start."
     },
     "winning_score": {
       "title": "Winning Score",
@@ -186,37 +184,35 @@
   },
   "help": {
     "objective": {
-      "title": "🎯 Objective",
+      "title": "Goal",
       "text": "Travel the musical <1>World Tour</1>: guess songs, earn <1>fans</1>, and move through cities. Win by reaching <1>{{score}} fans</1> or completing all <1>21 stops</1>."
     },
     "setup": {
-      "title": "⚙️ Setup",
-      "step1": "Add 2-8 players (your band).",
-      "step2": "Pick a music style (optional): Pop, Rock, Latin, Hip Hop, Disco or 80s.",
-      "step3": "Start the tour. The app runs the game (no QR).",
-      "step4": "The Game Master plays audio and confirms who got it right."
+      "title": "Before you start",
+      "step1": "Add 2 to 8 players.",
+      "step2": "Choose the mode: Vinyl with the game cards, or Streaming with the TV and phones.",
+      "step3": "Choose the music if you like, and start the tour."
     },
     "flow": {
-      "title": "🎮 How to play",
-      "normal_round": "Music round",
-      "normal_steps": "1. Open a round\n2. The song plays\n3. Everyone can answer\n4. The GM picks the winner and fans are awarded",
-      "rotation": "Tour & cities",
-      "rotation_steps": "• Each correct answer = +fans and move 1 city forward\n• In cities choose Hype: 🎧 Teaser or 💿 Release album\n• Streaming has Backstage stops with surprises\n• Some tiles trigger duels or bonuses"
+      "title": "How to play",
+      "normal_round": "Each round",
+      "normal_steps": "A song plays and everyone can answer. Whoever gets it right wins fans and moves on to another city. If nobody does, nobody moves.",
+      "rotation": "Cities and hype",
+      "rotation_steps": "When you reach a city you can drop a teaser to raise your hype, release the album to turn hype into fans, or carry on without doing anything.",
+      "bets": "Bets",
+      "bets_text": "Before the song you can bet a token. If you are right, you add its value in fans. Each token works only once.",
+      "backstage_text": "In Streaming, at stops 3, 6, 9, 12, 15 and 18 you go backstage and a card comes up. It is something you won or lost at the venue: press Continue and it happens."
     },
-    "card_types_title": "🃏 CARD TYPES",
-    "special_modes_title": "🎮 SPECIAL MODES",
-    "tips": {
-      "title": "💡 Tips",
-      "list": "• Fans = tour points (goal {{score}}).\n• Hype turns into fans when you release the album.\n• If nobody gets it right, nobody moves.\n• First to {{score}} fans or the end of the tour wins."
-    },
+    "card_types_title": "Card types",
+    "special_modes_title": "Special modes",
     "hero": {
-      "eyebrow": "WORLD TOUR · RULES",
-      "subtitle": "Learn the basics and hit the stage."
+      "subtitle": "The basics to get on stage.",
+      "title": "Rules"
     }
   },
   "game": {
-    "viral": "VIRAL",
-    "pot_label": "GAME POT",
+    "viral": "Viral",
+    "pot_label": "Game pot",
     "pot_subtext": "Tokens lost in bets",
     "tokens_count": "{{count}} tokens",
     "current_turn": "Current Turn",
@@ -227,31 +223,31 @@
     "scanning": "Scanning...",
     "scan_button": "Scan Card",
     "phaseLabels": {
-      "idle": "READY",
-      "loading": "LOADING",
-      "audio": "AUDIO",
-      "betting": "BETTING",
-      "question": "QUESTION",
-      "answer": "ANSWER"
+      "idle": "Ready",
+      "loading": "Loading",
+      "audio": "Audio",
+      "betting": "Betting",
+      "question": "Question",
+      "answer": "Answer"
     },
     "flow": {
       "loading_round": "Loading round...",
-      "use_token": "🎰 USE TOKEN (+1, +2, +3)",
-      "skip_bet": "🎵 Listen to audio",
-      "round_question": "Round {{round}} - {{type}}",
-      "next_round": "NEXT ROUND",
-      "start_first_round": "START FIRST ROUND",
+      "use_token": "Bet a token",
+      "skip_bet": "Listen to audio",
+      "round_question": "Round {{round}}: {{type}}",
+      "next_round": "Next round",
+      "start_first_round": "Start first round",
       "round_completed": "Round {{round}} completed",
       "ready": "Ready to start",
-      "listening": "🎵 Listening to audio...",
+      "listening": "Listening to audio...",
       "prepare_to_answer": "Get ready to answer",
-      "waiting_for_answer": "❓ Waiting for an answer...",
+      "waiting_for_answer": "Waiting for an answer...",
       "select_correct_player": "Select who answered correctly",
-      "answer_revealed": "✅ Answer revealed",
+      "answer_revealed": "Answer revealed",
       "preparing_next_round": "Preparing the next round..."
     },
     "betting": {
-      "title": "🎲 BETTING TIME",
+      "title": "Betting time",
       "instructions": "Players can place their tokens on the table",
       "register": "Register Bets",
       "end": "Finish",
@@ -259,14 +255,14 @@
       "inactive": "No Bets"
     },
     "modal": {
-      "question_label": "Who answered correctly? ({{points}} pts)",
-      "answer_correct": "✅ {{answer}}",
-      "player_bet": "Bet: {{amount}} → {{mult}}x",
+      "question_label": "Who got it right? ({{points}} pts)",
+      "answer_correct": "{{answer}}",
+      "player_bet": "Bet: +{{amount}}",
       "no_winner": "No one correct"
     },
     "special": {
-      "stopBlastOnlyWinner": "🛑 STOP-BLAST — only one player can win",
-      "duelOnlyWinners": "⚔️ DUEL — only the duelists can win",
+      "stopBlastOnlyWinner": "Stop-Blast: only one player can win",
+      "duelOnlyWinners": "Duel: only the duelists can win",
       "pausedRound": "paused this round"
     },
     "phases": {
@@ -276,22 +272,47 @@
     },
     "scoreboard": {
       "title": "Tour Leaderboard",
-      "target": "Goal: {{score}} fans · 21 stops",
+      "target": "First to {{score}} fans or stop 21 wins",
       "fans": "fans",
-      "stop": "Stop {{pos}}/{{total}}"
+      "stop": "Stop {{pos}} of {{total}}",
+      "turn": "Their turn",
+      "paused": "Paused",
+      "hold": "Out for {{count}} rounds",
+      "featuring": "Featuring",
+      "alliance": "Alliance, {{count}} left",
+      "bSide": "B-Side +1",
+      "boost": "Next hit x2",
+      "blocked": "Sits out",
+      "duel": "In a duel",
+      "onlyAnswers": "Only {{player}} can answer this round",
+      "duelBanner": "Duel: {{a}} against {{b}}",
+      "hits": "Hits: {{count}}",
+      "streak": "Streak: {{count}}",
+      "bet": "Bet: +{{amount}}",
+      "misses": "Rounds without points: {{count}}",
+      "tokens": "Tokens: {{count}}",
+      "hype": "Hype: {{level}} of 3",
+      "winner": "{{player}} wins"
     },
     "kickoff": {
       "title": "Your tour begins",
       "subtitle": "You are about to hit the stage",
-      "start": "Stop 0/21 · ready to go",
+      "start": "You start at stop 0 of 21.",
       "goal": "Win with 30 fans or by completing all 21 stops",
-      "rule": "Each correct answer = gain fans and move to the next city",
+      "rule": "Each right answer earns fans and takes you to the next city.",
       "hype": "In cities you can build Hype or release your album",
       "cta": "Start the show"
+    },
+    "questionTypes": {
+      "song": "The song",
+      "artist": "The artist",
+      "decade": "The decade",
+      "lyrics": "The lyrics",
+      "challenge": "The challenge"
     }
   },
   "rewards": {
-    "title_main": "AWARDS WON",
+    "title_main": "Awards won",
     "tokens_bonus": "Tokens Bonus",
     "power_card": "Power Card",
     "awesome": "Awesome!",
@@ -313,51 +334,56 @@
         "message": "Hard question mastered!"
       },
       "expert": {
-        "title": "LEGENDARY!",
+        "title": "Legendary!",
         "message": "Expert level unlocked!"
       }
     },
     "continue": "Continue",
     "combo": "Combo!",
-    "great": "!Great!"
+    "great": "Great!"
   },
   "powerCardReward": {
     "title": "Power Card earned!",
     "awardedTo": "For {{player}}",
-    "effectTitle": "EFFECT",
+    "effectTitle": "Effect",
     "immediateEffect": "Immediate effect: {{points}} pts",
     "storedEffect": "Saved to your inventory. Use it when you're ready.",
-    "confirm": "Got it"
+    "confirm": "Got it",
+    "scanTitle": "You won a power card",
+    "scanHint": "Take a card from the deck and scan its code to keep it.",
+    "scan": "Scan card",
+    "notNow": "Not now",
+    "threeInARow": "{{player}} got three in a row"
   },
   "bettingModal": {
     "header": {
-      "title": "🎲 Betting System"
+      "title": "Bets"
     },
     "cardInfo": {
       "basePoints": "Base points: {{points}}"
     },
     "instructions": {
-      "title": "📋 How it works?",
+      "title": "How it works?",
       "step1": "• Bet tokens before answering",
       "step2": "• If correct: points × multiplier",
       "step3": "• If you fail: you lose the tokens"
     },
     "multipliers": {
-      "title": "🎯 Multipliers:",
+      "title": "Multipliers:",
       "option1": "1 token = 2x points",
       "option2": "2 tokens = 3x points",
       "option3": "3 tokens = 4x points"
     },
     "players": {
-      "selectionTitle": "👥 Select your bet:",
+      "selectionTitle": "Select your bet:",
       "tokenCount": "{{count}} tokens",
       "alreadyBet": "Already bet {{amount}} tokens"
     },
     "noneYet": "No bets yet",
-    "alreadyBet": "✅ Token bet placed",
+    "alreadyBet": "Token bet placed",
     "availableTokens": "Available: {{tokens}}",
     "noTokens": "No tokens",
-    "noTokensAvailable": "😅 No tokens available",
+    "noTokensAvailable": "No tokens available",
     "info": {
       "oneTokenPerRound": "Each player can bet 1 token per round",
       "bonusPoints": "Bet tokens are added to your score if you answer correctly"
@@ -367,11 +393,11 @@
       "multiplierSuffix": "{{value}}x",
       "bet": "Bet",
       "used": "Used",
-      "confirmAndContinue": "CONFIRM BETS AND CONTINUE"
+      "confirmAndContinue": "Confirm bets and continue"
     }
   },
   "allianceModal": {
-    "inAlliance": "🤝 In an alliance",
+    "inAlliance": "In an alliance",
     "playerOne": "Player 1",
     "playerTwo": "Player 2",
     "oneRoundRemaining": "{{count}} round remaining",
@@ -383,37 +409,37 @@
     "declareTab": "Declare",
     "activeTab": "Active",
     "rules": "Mutual pact: if either player answers correctly in the next round, both gain 1 pt.",
-    "declareButton": "🤝 Declare alliance",
+    "declareButton": "Declare alliance",
     "selectTwo": "Select 2 players",
     "empty": "There are no active alliances",
-    "emptyAction": "Declare one →"
+    "emptyAction": "Declare one"
   },
   "featuringModal": {
     "choosePartner": "chooses a partner",
     "rule": "If the partner wins the round, the card holder receives the same points (100% / 100%).",
-    "committed": "🎤 Featuring"
+    "committed": "Featuring"
   },
   "duelModal": {
-    "chooseOpponent": "choose a rival",
+    "chooseOpponent": "chooses a rival",
     "rule": "Only the two duelists can answer this round"
   },
   "lossStreakModal": {
-    "title": "B-SIDE ACTIVATED",
+    "title": "B-Side activated",
     "multiplePlayers": "{{count}} players have gone 4 rounds without scoring",
     "singlePlayer": "This player has gone 4 rounds without scoring",
     "bonus": "+1 next point",
-    "multipleInstruction": "Give each player a Reaction Card 🃏",
-    "singleInstruction": "Give them a Reaction Card from the physical deck 🃏",
-    "multipleDelivered": "Cards delivered ✓",
-    "singleDelivered": "Card delivered ✓",
-    "digitalSingleInstruction": "In streaming mode there is no physical deck: they only get +1 pt on their next correct answer.",
-    "digitalMultipleInstruction": "In streaming mode there is no physical deck: they only get +1 pt on their next correct answer.",
-    "digitalSingleDelivered": "Got it ✓",
-    "digitalMultipleDelivered": "Got it ✓"
+    "multipleInstruction": "Give each player a Reaction Card",
+    "singleInstruction": "Give them a Reaction Card from the physical deck",
+    "multipleDelivered": "Cards delivered",
+    "singleDelivered": "Card delivered",
+    "digitalSingleInstruction": "They get +1 extra fan on their next right answer.",
+    "digitalMultipleInstruction": "They get +1 extra fan on their next right answer.",
+    "digitalSingleDelivered": "Got it",
+    "digitalMultipleDelivered": "Got it"
   },
   "gameEnd": {
-    "winnerTitle": "WINNER!",
-    "winnerScore": "{{score}} points",
+    "winnerTitle": "Winner!",
+    "winnerScore": "{{score}} fans",
     "achievements": {
       "fastestWin": "Fast victory",
       "perfectGame": "Perfect game",
@@ -424,20 +450,20 @@
       "rounds": "Rounds",
       "players": "Players"
     },
-    "statsTitle": "📊 FINAL STATS",
-    "finalRanking": "🏆 FINAL RANKING",
+    "statsTitle": "Final stats",
+    "finalRanking": "Final ranking",
     "rankPosition": "#{{position}}",
     "pointsShort": "{{count}} pts",
-    "powerCardsCount": "{{count}} powers",
-    "correctAnswersCount": "{{count}} correct answers",
-    "mvpAwards": "🌟 MVP AWARDS",
+    "powerCardsCount": "Powers: {{count}}",
+    "correctAnswersCount": "Right answers: {{count}}",
+    "mvpAwards": "MVP awards",
     "tokenKing": "Token king",
     "powerMaster": "Power master",
     "highestScore": "Highest score",
-    "metricsTitle": "📈 GAME METRICS",
+    "metricsTitle": "Game metrics",
     "tokensSpent": "Tokens spent",
-    "pointsPerRound": "Pts/round",
-    "achievementsTitle": "🏅 UNLOCKED ACHIEVEMENTS",
+    "pointsPerRound": "Fans/round",
+    "achievementsTitle": "Unlocked achievements",
     "achievement": {
       "firstWin": {
         "name": "First victory",
@@ -449,15 +475,15 @@
       },
       "perfectGame": {
         "name": "Perfect game",
-        "description": "Win without losing tokens"
+        "description": "Win without spending tokens"
       },
       "domination": {
         "name": "Total domination",
-        "description": "Score 20 or more points"
+        "description": "Reach 20 or more fans"
       },
       "tokenMaster": {
         "name": "Token master",
-        "description": "Finish with 5 or more tokens"
+        "description": "Finish with all 3 tokens"
       },
       "powerCollector": {
         "name": "Power collector",
@@ -473,7 +499,7 @@
     "mainMenu": "Main menu"
   },
   "tour": {
-    "gameName": "WORLD TOUR",
+    "gameName": "World Tour",
     "gameSubtitle": "From Garage Band to Headliner",
     "acts": {
       "act1_underground": {
@@ -492,7 +518,7 @@
         "description": "Big arenas, intercontinental tours, ridiculous riders, and fans who tattoo your logo."
       },
       "act4_headliner": {
-        "name": "HEADLINER",
+        "name": "Headliner",
         "subtitle": "The sacred temples",
         "description": "Madison Square Garden. Wembley. Maracanã. Only the greatest play here. You are one of them."
       }
@@ -756,47 +782,48 @@
       }
     },
     "ui": {
-      "actTransition": "🎭 New Act!",
+      "actTransition": "New Act!",
       "actTransitionMessage": "Your band has reached {{actName}}",
       "stopsRemaining": "{{count}} stops to glory",
       "progress": "Tour Progress",
-      "reachedFinish": "🏆 YOU REACHED THE HALL OF FAME!",
-      "landingTitle": "📍 You've arrived at {{city}}",
-      "landingVenue": "🎤 {{venue}}",
-      "playerArrival": "{{player}} lands here",
+      "reachedFinish": "You reached the hall of fame!",
+      "landingTitle": "You've arrived at {{city}}",
+      "landingVenue": "{{venue}}",
+      "playerArrival": "{{player}} travels to",
       "tileTypeLabel": "Type: {{type}}",
-      "factLabel": "📖 Did you know...?",
-      "continueButton": "Continue Tour",
+      "factLabel": "Did you know...?",
+      "continueButton": "Continue",
       "viewRouteButton": "View Full Route",
       "hallOfFame": {
-        "candidate": "🌟 Hall of Fame Candidate",
-        "legend": "🏆 You're a Musical Legend!"
+        "candidate": "Hall of Fame Candidate",
+        "legend": "Music legend"
       },
-      "onTheWay": "ON THE WAY",
+      "onTheWay": "On the way",
       "travelingTo": "Traveling to {{city}}",
       "arrivingAtVenue": "Landing at {{venue}}",
-      "tourPass": "TOUR PASS",
+      "tourPass": "Tour pass",
       "landHere": "Land here",
       "skip": "Skip",
       "stepTravel": "Travel",
       "stepCity": "City",
-      "landed": "YOU LANDED IN",
-      "nowPlaying": "DESTINATION",
-      "stop": "STOP",
-      "live": "LIVE",
-      "worldTourTag": "WORLD TOUR",
-      "advanceReason": "You got the round right and your band moves to the next stop."
+      "landed": "You landed in",
+      "nowPlaying": "Destination",
+      "stop": "Stop",
+      "live": "Live",
+      "worldTourTag": "World Tour",
+      "advanceReason": "You got the round right and your band moves to the next stop.",
+      "history": "Cities visited",
+      "from": "From {{city}}",
+      "stopOf": "Stop {{pos}} of 21",
+      "hypeLevel": "Hype: {{level}} of 3"
     },
     "noCitiesVisited": "No cities visited yet"
   },
   "backstage": {
-    "title": "BACKSTAGE",
-    "oneHitAway": "🎟️ 1 hit away from Backstage",
-    "useCard": "Use card",
-    "discard": "Discard",
-    "obtained": "You got {{card}}",
+    "title": "Backstage",
+    "oneHitAway": "One right answer from backstage",
     "partnerRequiredTitle": "{{card}} needs more players",
-    "partnerRequiredMessage": "This card needs at least 3 players. Cancelling it and moving to the next round.",
+    "partnerRequiredMessage": "It takes at least 3 players, so nothing happens.",
     "atCity": "{{city}}",
     "scenes": {
       "FEATURING": "You met an artist who wants to record with you.",
@@ -817,7 +844,6 @@
       "MUTE": "The artist had a scandal and has to hide from the media for a while.",
       "RECORD_DEAL": "A record label wants to sign your artist."
     },
-    "effectLabel": "REAL EFFECT",
     "effectTargetFallback": "the chosen player",
     "effectHolderFallback": "the card holder",
     "effectLeaderFallback": "the leader",
@@ -841,20 +867,23 @@
       "B_SIDE": "{{player}} receives +1 pt for the comeback.",
       "RECORD_DEAL": "If {{target}} answers correctly during the next 2 rounds, {{holder}} gets the same points (100%)."
     },
-    "copyrightsApplied": "©️ Copyrights: {{holder}} steals {{amount}} pt from {{target}}.",
-    "royaltiesApplied": "💰 Royalties: {{holder}} steals 1 pt from leader {{leader}}.",
+    "copyrightsApplied": "{{holder}} takes {{amount}} pt from {{target}}.",
+    "royaltiesApplied": "{{holder}} takes 1 pt from {{leader}}.",
     "noEffect": {
-      "ROYALTIES": "No effect: the current player is already the leader, so there is nothing to steal.",
-      "COPYRIGHTS": "No effect: there were no points in the last round to steal.",
-      "CHARITY_SHOW_LEADER": "No effect: the leader has no points to give away.",
-      "CHARITY_SHOW_RECIPIENT": "No effect: there is no other player to receive the point.",
-      "GENERIC": "This card had no effect this round."
+      "ROYALTIES": "{{holder}} is already in the lead, so nothing is taken.",
+      "COPYRIGHTS": "Nobody else scored in the last round, so there is nothing to take.",
+      "CHARITY_SHOW_LEADER": "The leader has no points to give away.",
+      "CHARITY_SHOW_RECIPIENT": "There is no other player to receive the point.",
+      "GENERIC": "This card had no effect this round.",
+      "ALREADY_ACTIVE": "That effect was already running, so nothing changes."
     },
-    "selectTarget": "Choose who to apply the card to",
-    "tourScenario": "Tour scenario · card revealed here"
+    "selectTarget": "Choose who with",
+    "stop": "Stop {{position}}",
+    "charityApplied": "{{leader}} gives 1 pt to {{recipient}}.",
+    "backToCard": "Back to the card"
   },
   "recordDealModal": {
-    "choosePlayer": "choose who to sign:",
+    "choosePlayer": "chooses who to sign",
     "rule": "If the signed player answers correctly during the next 2 rounds, you get the same points they do (100%).",
     "committed": "Already signed"
   },
@@ -996,22 +1025,22 @@
     "processing": "Processing...",
     "startingCamera": "Starting camera...",
     "scanPrompt": "Point the camera at the QR code",
-    "instruction": "Find the QR code on your HITBACK card"
+    "instruction": "Find the QR code on your HITBACK card",
+    "scanAnother": "Scan another card"
   },
   "audioPlayer": {
-    "noAudio": "No audio URL available",
-    "error": "Error playing audio",
+    "noAudio": "This song is not available",
+    "error": "Could not play the song",
     "seconds": "sec"
   },
   "gameScreen": {
-    "backendDisconnectedTitle": "Backend Disconnected",
-    "backendDisconnectedMessage": "The server is not available.",
-    "initErrorTitle": "Error",
-    "initErrorMessage": "Could not initialize the game",
+    "backendDisconnectedTitle": "No connection",
+    "backendDisconnectedMessage": "Check your internet connection.",
+    "initErrorTitle": "Something went wrong",
+    "initErrorMessage": "Could not open the game. Try again.",
     "newRoundTitle": "New Round",
     "newRoundMessage": "Round {{number}} - {{type}}",
-    "discardBackstageError": "Could not discard the backstage card. Try again.",
-    "savedSessionDeleteError": "Could not safely delete the saved session.",
+    "savedSessionDeleteError": "Could not close the game. Try again.",
     "playerNotFound": "Player not found",
     "cardNotFound": "Card not found in inventory",
     "cardAlreadyUsed": "This card was already used",
@@ -1021,17 +1050,38 @@
     "boostToast": "{{player}} activated {{card}}. Their next correct answer is worth x2 points.",
     "cardActivateError": "Could not activate the card",
     "powerCardUseError": "Could not use the card",
-    "doublePlatinumError": "Could not activate Double Platinum on the server",
+    "doublePlatinumError": "Could not activate Double Platinum. Try again.",
     "listen": "Listen...",
     "reopenQuestion": "Show question",
-    "reactionPickerSubtitle": "{{score}} pts · Choose a reaction card"
+    "reactionPickerSubtitle": "{{score}} pts. Choose a reaction card",
+    "alreadyBet": "{{player}} already bet this round.",
+    "tokenUsed": "That token has already been used.",
+    "correctTitle": "Correct",
+    "correctMessage": "{{player}} wins {{points}} fans.\n{{title}}, {{artist}}",
+    "answerWas": "The answer was: {{answer}}.\n{{title}}, {{artist}}",
+    "tokensLostTitle": "Tokens lost",
+    "tokensLost": "This round’s bets are lost.",
+    "almostTitle": "Almost a legend",
+    "almostMessage": "{{player}} is 1 point away from winning the tour.",
+    "bonusFeaturing": "{{player}} also gets the points.",
+    "bonusRecordDeal": "{{player}} gets +{{points}} for their artist.",
+    "bonusBSide": "{{player}} adds +1 for the comeback.",
+    "betPlacedTitle": "Bet placed",
+    "betPlaced": "{{player}} bets +{{amount}}.",
+    "noBetsTitle": "No bets",
+    "noBets": "Nobody is betting this round.",
+    "cardWonTitle": "Power card",
+    "cardWon": "{{player}} gets {{card}}.",
+    "cardEffect": "{{player}}: {{text}}",
+    "tourOverTitle": "End of the tour",
+    "tourOver": "{{player}} is now a music legend."
   },
   "hype": {
     "label": "Hype",
     "current": "You have Hype {{flames}}",
     "teaser": {
       "title": "Drop a teaser",
-      "desc": "Your Hype rises to {{next}}. Your next album will be worth {{fans}} fans."
+      "desc": "Your Hype rises to {{next}}. Fans from your next album: {{fans}}."
     },
     "release": {
       "title": "Release the album",
@@ -1041,42 +1091,69 @@
     "maxed": "Max Hype",
     "cooled": "{{player}}'s Hype cooled off",
     "coolingWarning": "{{player}} has 1 round left to release their album",
-    "explain": "Hype = buzz for your next album. Save it or turn it into fans."
+    "explain": "Hype is the buzz for your next album. Save it or turn it into fans."
   },
   "settings": "Settings",
   "streaming": {
     "city": {
-      "title": "🏙️ CITY · OPTIONAL",
-      "arrived": "{{player}} reached a city",
-      "explain": "They can tease, release the album or do nothing. Moving to the next round skips it.",
-      "teaser": "📣 Teaser",
-      "release": "💿 Release album",
+      "title": "{{player}} landed in a city",
+      "explain": "Choose a move or carry on without one.",
+      "teaser": "Teaser",
+      "release": "Release album",
       "skip": "Not now",
-      "hype": "Hype: {{level}}/{{max}}",
+      "hype": "Hype: {{level}} of {{max}}",
       "waiting": "{{player}} decides on their phone. No need to wait."
     },
     "bets": {
-      "title": "WAITING ROOM · BETS",
-      "explain": "Each player decides on their own screen whether to bet and how much. Start whenever you like.",
-      "bet": "🎰 Bet",
+      "title": "Who is betting?",
+      "explain": "Each player decides on their phone. Start the round whenever you like.",
+      "bet": "Bet",
       "noBet": "No bet",
       "placed": "Bet +{{amount}}",
       "declined": "No bet",
       "undecided": "Undecided",
-      "ready": "{{done}}/{{total}} decided",
-      "blocked": "A card blocks you this round: you cannot answer or bet.",
-      "start": "▶ START ROUND"
+      "ready": "{{done}} of {{total}} have decided",
+      "blocked": "A card leaves you out of this round.",
+      "start": "Start the round"
     },
     "card": {
-      "waiting": "{{player}} decides on their phone.",
-      "applied": "CARD USED",
-      "confirmTitle": "There is an unused card",
-      "confirmMessage": "If you continue, {{player}}'s card is discarded.",
-      "confirm": "Continue",
+      "waiting": "{{player}} continues on their phone.",
       "copyrightsPreview": "{{holder}} steals the points of the last round won by another player.",
       "unmuted": "{{holder}} is no longer frozen."
     },
-    "errorTitle": "Could not complete",
-    "errorMessage": "Try again"
+    "errorTitle": "Something went wrong",
+    "errorMessage": "Check your connection and try again.",
+    "room": "Room {{code}}",
+    "online": "Online",
+    "reconnecting": "Reconnecting…",
+    "offline": "Disconnected",
+    "connecting": "Connecting to the room…",
+    "connectError": "We could not find the room. Check the code shown on the TV.",
+    "lobbyTitle": "Your band is joining",
+    "lobbyText": "Everyone joins on their phone with the code on the TV. Start when they are ready.",
+    "startGame": "Start the tour",
+    "playSong": "Play the song",
+    "players": "Players",
+    "playerLine": "Fans: {{fans}}. Stop {{stop}}",
+    "release": "Free up",
+    "releaseTitle": "Free up {{player}}'s seat?",
+    "releaseText": "They can join again and pick their name. Useful if they changed phones.",
+    "nextRound": "Next round",
+    "firstRound": "Ready to start",
+    "round": "Round {{n}}",
+    "yourAnswer": "Your answer",
+    "answerSent": "Answer sent.",
+    "pending": "Still to answer: {{count}}",
+    "allAnswered": "Everyone has answered.",
+    "outLoud": "Answer this round out loud. Who got it right?",
+    "confirmWinner": "Did {{player}} get it right?",
+    "yesWinner": "Yes",
+    "nobody": "Nobody got it",
+    "skip": "Skip this round",
+    "whoAnswered": "Who answered?",
+    "won": "{{player}} won the round",
+    "noWinner": "Nobody got this round",
+    "finished": "End of the tour",
+    "winner": "{{player}} wins"
   }
 }

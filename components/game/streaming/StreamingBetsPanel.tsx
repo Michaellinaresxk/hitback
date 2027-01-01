@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import BettingModal from '@/components/modal/BettingModal';
+import { Glass, GlassButton } from '@/components/ui/Glass';
 import { gameSessionService } from '@/services/GameSessionService';
 import type { StreamingPlayer } from './types';
 import { styles } from './styles';
@@ -39,57 +40,46 @@ export default function StreamingBetsPanel({ roundNumber, players, bets, gmPlaye
   };
 
   return (
-    <View style={styles.panel}>
-      <Text style={styles.eyebrow}>{t('streaming.bets.title')}</Text>
-      <Text style={styles.text}>{t('streaming.bets.explain')}</Text>
+    <Glass style={styles.panel}>
+      <View style={styles.tight}>
+        <Text style={styles.title}>{t('streaming.bets.title')}</Text>
+        <Text style={styles.mist}>{t('streaming.bets.explain')}</Text>
+      </View>
 
-      {players.map((p) => (
-        <View key={p.id} style={styles.playerRow}>
-          <Text style={styles.playerName}>{p.name}</Text>
-          <Text style={styles.playerStatus}>{statusOf(p.id)}</Text>
-        </View>
-      ))}
+      <View>
+        {players.map((p) => (
+          <View key={p.id} style={styles.playerRow}>
+            <Text style={styles.playerName}>{p.name}</Text>
+            <Text style={styles.mist}>{statusOf(p.id)}</Text>
+          </View>
+        ))}
+      </View>
 
       {canDecide && (
         <View style={styles.row}>
-          <TouchableOpacity
-            disabled={busy}
-            style={[styles.button, styles.buttonPurple, busy && styles.buttonDisabled]}
-            onPress={() => setShowModal(true)}
-          >
-            <Text style={styles.buttonText}>{t('streaming.bets.bet')}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            disabled={busy}
-            style={[styles.button, busy && styles.buttonDisabled]}
-            onPress={() => placeBet(0)}
-          >
-            <Text style={styles.buttonText}>{t('streaming.bets.noBet')}</Text>
-          </TouchableOpacity>
+          <GlassButton label={t('streaming.bets.bet')} disabled={busy} onPress={() => setShowModal(true)} />
+          <GlassButton label={t('streaming.bets.noBet')} disabled={busy} onPress={() => placeBet(0)} />
         </View>
       )}
-      {me?.isFrozen && <Text style={styles.text}>{t('streaming.bets.blocked')}</Text>}
+      {me?.isFrozen && <Text style={styles.mist}>{t('streaming.bets.blocked')}</Text>}
 
-      <Text style={[styles.playerName, styles.spaced]}>
-        {t('streaming.bets.ready', { done: decided, total: players.length })}
-      </Text>
-      <TouchableOpacity
+      <GlassButton
+        primary
+        label={t('streaming.bets.start')}
+        hint={t('streaming.bets.ready', { done: decided, total: players.length })}
         disabled={busy}
-        style={[styles.button, styles.buttonGreen, busy && styles.buttonDisabled]}
-        onPress={() => run(onStartRound)}
-      >
-        <Text style={styles.buttonTextDark}>{t('streaming.bets.start')}</Text>
-      </TouchableOpacity>
+        onPress={() => void run(onStartRound)}
+      />
 
       {me && (
         <BettingModal
           visible={showModal && canDecide}
           onClose={() => setShowModal(false)}
-          players={[{ id: me.id, name: me.name, score: me.score, availableTokens: me.availableTokens ?? [], currentBet: 0 }]}
+          players={[{ id: me.id, name: me.name, availableTokens: me.availableTokens ?? [], currentBet: 0 }]}
           currentCard={{ roundNumber }}
           onPlaceBet={(_playerId, tokenValue) => placeBet(tokenValue)}
         />
       )}
-    </View>
+    </Glass>
   );
 }

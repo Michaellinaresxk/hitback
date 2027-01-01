@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import { theme } from '@/constants/theme';
 
 interface BettingPhaseProps {
   bettingStatus: {
@@ -44,7 +45,7 @@ export const BettingPhase: React.FC<BettingPhaseProps> = ({
           style={styles.registerBetsButton}
           onPress={onOpenBetting}
         >
-          <IconSymbol name='bitcoinsign.circle.fill' size={18} color='#FFFFFF' />
+          <IconSymbol name='bitcoinsign.circle.fill' size={18} color={theme.ink} />
           <Text style={styles.registerBetsText}>Registrar Apuestas</Text>
         </TouchableOpacity>
 
@@ -52,7 +53,7 @@ export const BettingPhase: React.FC<BettingPhaseProps> = ({
           style={styles.endBettingButton}
           onPress={onEndBetting}
         >
-          <IconSymbol name='checkmark.circle' size={18} color='#FFFFFF' />
+          <IconSymbol name='checkmark.circle' size={18} color={theme.ink} />
           <Text style={styles.endBettingText}>Terminar</Text>
         </TouchableOpacity>
       </View>
@@ -72,17 +73,17 @@ export const BettingPhase: React.FC<BettingPhaseProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+    backgroundColor: theme.badSoft,
     margin: 20,
     padding: 20,
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: '#EF4444',
+    borderColor: theme.badEdge,
     alignItems: 'center',
   },
   urgentContainer: {
-    backgroundColor: 'rgba(239, 68, 68, 0.2)',
-    borderColor: '#DC2626',
+    backgroundColor: theme.badSoft,
+    borderColor: theme.badEdge,
   },
   header: {
     flexDirection: 'row',
@@ -93,25 +94,24 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#EF4444',
-    textTransform: 'uppercase',
+    fontWeight: '700',
+    color: theme.bad,
   },
   timer: {
     fontSize: 24,
-    fontWeight: '900',
-    color: '#F8FAFC',
-    backgroundColor: '#EF4444',
+    fontWeight: '700',
+    color: theme.ink,
+    backgroundColor: theme.badSoft,
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 8,
   },
   timerUrgent: {
-    backgroundColor: '#DC2626',
+    backgroundColor: theme.badSoft,
   },
   instructions: {
     fontSize: 14,
-    color: '#F8FAFC',
+    color: theme.ink,
     textAlign: 'center',
     marginBottom: 16,
     opacity: 0.9,
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   },
   registerBetsButton: {
     flex: 2,
-    backgroundColor: '#EF4444',
+    backgroundColor: theme.badSoft,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -134,12 +134,12 @@ const styles = StyleSheet.create({
   registerBetsText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: theme.ink,
     marginLeft: 6,
   },
   endBettingButton: {
     flex: 1,
-    backgroundColor: '#64748B',
+    backgroundColor: theme.glass,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   endBettingText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: theme.ink,
     marginLeft: 4,
   },
   progressContainer: {
@@ -161,9 +161,9 @@ const styles = StyleSheet.create({
   },
   progress: {
     height: '100%',
-    backgroundColor: '#EF4444',
+    backgroundColor: theme.badSoft,
   },
   progressUrgent: {
-    backgroundColor: '#DC2626',
+    backgroundColor: theme.badSoft,
   },
 });

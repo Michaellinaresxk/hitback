@@ -1,4 +1,5 @@
 import { useState, useCallback, MutableRefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 import { gameSessionService } from '@/services/GameSessionService';
 import { getBackendPlayerId } from '@/utils/game/gameHelpers';
 import type { Player } from '@/store/types/gameStoreTypes';
@@ -83,6 +84,7 @@ export function useComboFlow({
   isPowerCardProcessingRef,
   applyImmediateCardEffect,
 }: UseComboFlowParams) {
+  const { t } = useTranslation();
   const [comboFlowState, setComboFlowState] = useState<ComboFlowState>(INITIAL_COMBO_STATE);
 
   /** Activa el flujo de combo tras una respuesta correcta con streak. */
@@ -142,7 +144,7 @@ export function useComboFlow({
 
       if (!playerIdForScan) {
         console.error('❌ No player ID for scan');
-        showError('Error', 'No se encontró el jugador del combo');
+        showError(t('common.error'), t('common.tryAgain'));
         isPowerCardProcessingRef.current = false;
         setTimeout(() => advanceToNextTurn(), 200);
         return;
@@ -151,7 +153,7 @@ export function useComboFlow({
       const player = players.find((p) => p.id === playerIdForScan);
       if (!player) {
         console.error('❌ Player not found');
-        showError('Error', 'Jugador no encontrado');
+        showError(t('common.error'), t('common.tryAgain'));
         isPowerCardProcessingRef.current = false;
         setTimeout(() => advanceToNextTurn(), 200);
         return;
@@ -172,7 +174,7 @@ export function useComboFlow({
               await applyImmediateCardEffect(playerIdForScan, scoreChange);
             }
             showError(
-              `${result.data.emoji} ${result.data.cardName}`,
+              result.data.cardName,
               `${playerNameForScan}: ${result.data.description}`,
             );
           } else {
@@ -188,16 +190,16 @@ export function useComboFlow({
               isActive: false,
             });
             showSuccess(
-              '⚡ ¡Carta Obtenida!',
-              `${playerNameForScan} ha obtenido: ${result.data.emoji} ${result.data.cardName}`,
+              t('gameScreen.cardWonTitle'),
+              t('gameScreen.cardWon', { player: playerNameForScan, card: result.data.cardName }),
             );
           }
         } else {
-          showError('Error', 'No se pudo añadir la carta');
+          showError(t('common.error'), t('common.tryAgain'));
         }
       } catch (error: any) {
         console.error('❌ Error scanning power card:', error);
-        showError('Error', error.message || 'No se pudo escanear la carta');
+        showError(t('common.error'), t('common.tryAgain'));
       }
 
       console.log('🧹 Cleanup complete, advancing to next turn');
@@ -216,6 +218,7 @@ export function useComboFlow({
       showError,
       advanceToNextTurn,
       isPowerCardProcessingRef,
+      t,
     ],
   );
 
@@ -233,7 +236,7 @@ export function useComboFlow({
     setComboFlowState(INITIAL_COMBO_STATE);
 
     if (!cardAwarded || !playerIdForReward) {
-      showError('Error', 'No se encontró la carta obtenida');
+      showError(t('common.error'), t('common.tryAgain'));
       isPowerCardProcessingRef.current = false;
       setTimeout(() => advanceToNextTurn(), 300);
       return;
@@ -244,7 +247,7 @@ export function useComboFlow({
       if (scoreChange !== 0) {
         await applyImmediateCardEffect(playerIdForReward, scoreChange);
         showError(
-          `${cardAwarded.emoji} ${cardAwarded.name}`,
+          cardAwarded.name,
           `${playerNameForReward}: ${cardAwarded.description}`,
         );
       } else {
@@ -259,13 +262,13 @@ export function useComboFlow({
           isActive: false,
         });
         showSuccess(
-          '⚡ ¡Carta Obtenida!',
-          `${playerNameForReward} ha obtenido: ${cardAwarded.emoji} ${cardAwarded.name}`,
+          t('gameScreen.cardWonTitle'),
+          t('gameScreen.cardWon', { player: playerNameForReward, card: cardAwarded.name }),
         );
       }
     } catch (error: any) {
       console.error('❌ Error applying power card reward:', error);
-      showError('Error', error.message || 'No se pudo aplicar la carta');
+      showError(t('common.error'), t('common.tryAgain'));
     }
 
     isPowerCardProcessingRef.current = false;
@@ -278,6 +281,7 @@ export function useComboFlow({
     advanceToNextTurn,
     isPowerCardProcessingRef,
     applyImmediateCardEffect,
+    t,
   ]);
 
   /** El jugador omite el escáner (cierra el modal). */

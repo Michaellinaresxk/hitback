@@ -1,11 +1,12 @@
 import type { ReactionCardType } from '@/constants/ReactionCard';
 
-/** Jugador tal y como llega en `publicState` del servidor realtime. */
+/** Jugador tal y como llega en `publicState`. */
 export interface StreamingPlayer {
   id: string;
   name: string;
   score: number;
   hype?: number;
+  boardPosition?: number;
   connected?: boolean;
   isFrozen?: boolean;
   availableTokens?: number[];

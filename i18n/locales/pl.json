@@ -1,19 +1,26 @@
 {
   "common": {
-    "welcome": "Welcome to Hitback",
+    "welcome": "Witaj w Hitback",
     "loading": "Ładowanie...",
-    "error": "Wystąpił błąd"
+    "error": "Coś poszło nie tak",
+    "tryAgain": "Sprawdź połączenie i spróbuj ponownie.",
+    "cancel": "Anuluj",
+    "back": "Wróć",
+    "close": "Zamknij",
+    "continue": "Kontynuuj",
+    "notFound": "Ten ekran nie istnieje",
+    "goHome": "Wróć na start"
   },
   "home": {
-    "subtitle": "Muzyczne World Tour",
-    "description": "Zgaduj piosenki, zdobywaj fanów i podbijaj miasta na trasie.",
+    "subtitle": "Muzyczna trasa",
+    "description": "Zgaduj piosenki, zdobywaj fanów i zaprowadź swój zespół z małego klubu na wielki stadion.",
     "new_game": {
-      "title": "Nowa Trasa",
-      "subtitle": "2-8 graczy • 21 przystanków"
+      "title": "Nowa trasa",
+      "subtitle": "Od 2 do 8 graczy"
     },
     "resume_tour": {
-      "title": "Kontynuuj Trasę",
-      "subtitle": "Wznów zapisane World Tour"
+      "title": "Wznów trasę",
+      "subtitle": "Wróć tam, gdzie skończyłeś"
     },
     "resume_error": "Nie udało się odzyskać zapisanej trasy. Sprawdź połączenie i spróbuj ponownie.",
     "resume_unavailable": "Ta zapisana trasa nie jest już dostępna.",
@@ -21,51 +28,40 @@
     "settings": "Ustawienia",
     "how_works": {
       "title": "Jak grać?",
-      "step1": "Zbierz zespół",
-      "step2": "Zgaduj piosenki i zdobywaj fanów",
-      "step3": "Podróżuj po miastach aż do finału"
+      "step1": "Zbierz zespół: od 2 do 8 graczy.",
+      "step2": "Posłuchaj piosenki i odpowiedz przed innymi.",
+      "step3": "Każda dobra odpowiedź daje fanów i zabiera Cię do kolejnego miasta. Wygrywasz z 30 fanami lub na przystanku 21."
     },
-    "footer": "Wersja beta • Zrobione z ❤️ dla fanów muzyki",
     "hallOfFame": {
-      "candidate": "🌟 Kandydat do Muzycznej Galerii Sław",
-      "legend": "🏆 MUZYCZNA LEGENDA!"
-    },
-    "goal": {
-      "fans": "Cel: 30 fanów",
-      "stops": "21 przystanków",
-      "hype": "Hype w miastach"
-    },
-    "vibe": {
-      "eyebrow": "🎶 ŻYJ MUZYKĄ",
-      "title": "Od pierwszego akordu do finałowego show",
-      "text": "21 miast. 30 fanów. Jedna trasa."
+      "candidate": "Kandydat do Muzycznej Galerii Sław",
+      "legend": "Legenda muzyki"
     }
   },
   "setupGame": {
-    "config_game": "Przygotuj swoją trasę",
-    "players_count": "GRACZE",
+    "config_game": "Przygotuj trasę",
+    "players_count": "Gracze",
     "player_placeholder": "Nazwa gracza",
     "empty_players": "Dodaj graczy, aby rozpocząć",
-    "how_to_play": "JAK GRAĆ",
+    "how_to_play": "Jak grać",
     "rule_1": "Skanuj karty QR, aby odtwarzać dźwięk",
     "rule_2": "Rywalizuj wykrzykując odpowiedzi",
     "rule_3": "Pierwszy gracz, który zdobędzie 30 punktów, wygrywa",
     "rule_4": "Każda gra trwa maksymalnie 20 minut",
-    "start_game": "ROZPOCZNIJ GRĘ",
+    "start_game": "Rozpocznij trasę",
     "min_players_warning": "Potrzebujesz co najmniej 2 graczy",
     "genre_section_title": "Gatunki muzyczne",
-    "genre_section_hint": "Wybierz jeden lub więcej gatunków. Jeśli nie wybierzesz, użyjemy miksu Pop i Rock.",
+    "genre_section_hint": "Wybierz jeden lub kilka gatunków. Jeśli nie wybierzesz żadnego, usłyszysz mix popu, rocka i muzyki latino.",
     "decade_section_title": "Dekady (opcjonalnie)",
     "decade_section_hint": "Domyślnie mieszane są wszystkie epoki. Wybierz dekady tylko, jeśli chcesz zawęzić wybór.",
     "selection_title": "Twoja trasa",
-    "all_genres": "Pop & Rock (mix)",
+    "all_genres": "Mix popu, rocka i muzyki latino",
     "all_decades": "Wszystkie dekady",
-    "connecting": "Łączenie...",
+    "connecting": "Przygotowuję trasę…",
     "step_indicator": "Krok {{current}} z {{total}}",
     "step_players_title": "Zbierz zespół",
     "step_music_title": "Wybierz brzmienie trasy",
     "step_music_optional": "opcjonalne",
-    "continue": "DALEJ",
+    "continue": "Kontynuuj",
     "back": "Wstecz",
     "start_with_defaults": "Zacznij z polecaną mieszanką",
     "genres": {
@@ -82,7 +78,7 @@
       "COUNTRY": "Country",
       "JAZZ": "Jazz",
       "DISCO": "Disco",
-      "EIGHTIES": "Lata 80. (Pop & Rock)",
+      "EIGHTIES": "Lata 80.",
       "SALSA": "Salsa"
     },
     "current_rules": {
@@ -93,54 +89,56 @@
     },
     "errors": {
       "invalid_name": "Wpisz prawidłowe imię.",
-      "add_player": "Nie udało się dodać gracza: {{details}}",
-      "session_create_failed": "Nie udało się utworzyć sesji.",
-      "session_start_failed": "Nie udało się rozpocząć sesji na serwerze.",
-      "local_start_failed": "Nie udało się rozpocząć gry na tym urządzeniu.",
-      "connection_title": "Błąd połączenia",
-      "connection_message": "Nie można połączyć się z serwerem. Sprawdź, czy jest dostępny.\n\n{{details}}"
+      "add_player": "Nie udało się dodać gracza. Spróbuj innej nazwy; zmieści się do 8 graczy.",
+      "session_create_failed": "Nie udało się utworzyć gry.",
+      "session_start_failed": "Nie udało się rozpocząć gry.",
+      "local_start_failed": "Nie udało się rozpocząć gry.",
+      "connection_title": "Nie udało się rozpocząć trasy",
+      "connection_message": "Sprawdź połączenie z internetem i spróbuj ponownie."
     },
     "playMode": {
-      "title": "TRYB GRY",
-      "subtitle": "Wybierz, jak będzie rozgrywana trasa. Nie można tego zmienić w trakcie gry.",
+      "title": "Tryb gry",
+      "subtitle": "Nie można go zmienić w trakcie gry.",
       "required": "Wybierz Winyl lub Streaming, aby rozpocząć",
       "physical": {
-        "name": "💿 Winyl",
-        "description": "Fizyczna plansza mówi, kiedy jest karta. MG rejestruje kartę dobraną przez gracza."
+        "name": "Winyl",
+        "description": "Jeden telefon i karty z gry planszowej. Wszystko prowadzi GM."
       },
       "digital": {
-        "name": "📡 Streaming",
-        "description": "Trasa decyduje: każde backstage ujawnia w aplikacji kartę-niespodziankę."
+        "name": "Streaming",
+        "description": "Gra toczy się na telewizorze, a każdy odpowiada na swoim telefonie."
       }
     },
-    "tour_goal_title": "Jak wygrać",
-    "tour_goal_1": "Zgaduj piosenki → zdobywaj fanów i przejdź o 1 miasto",
-    "tour_goal_2": "Wygraj z 30 fanami albo docierając do przystanku 21",
-    "tour_goal_3": "W miastach zdecyduj: teaser (zwiększa Hype) lub album (zamienia Hype na fanów)",
-    "tour_goal_subtitle": "Wszystko, co musisz wiedzieć przed wyjściem na scenę."
+    "add_player": "Dodaj",
+    "remove_player": "Usuń: {{player}}",
+    "step_mode_title": "Jak chcecie grać?",
+    "gm": {
+      "title": "Kto jest GM-em?",
+      "hint": "Prowadzi grę z tego telefonu i też gra."
+    },
+    "room": {
+      "title": "Kod sali",
+      "hint": "To kod widoczny na telewizorze."
+    },
+    "summary": "Gracze: {{count}}, tryb: {{mode}}"
   },
   "settingPage": {
     "sections": {
-      "game_config": "Język i preferencje",
-      "features": "FUNKCJE",
-      "preferences": "PREFERENCJE",
-      "advanced": "ZAAWANSOWANE",
-      "selected_language": "Wybrany język:",
-      "language_hint": "Język i preferencje"
+      "game_config": "Język",
+      "features": "Funkcje",
+      "preferences": "Preferencje",
+      "advanced": "Zaawansowane",
+      "language_hint": "Zmienia język aplikacji i miast."
     },
     "units": {
       "min": "{{count}} min",
       "pts": "{{count}} pkt",
       "seg": "{{count}} sek"
     },
-    "info": {
-      "dev_title": "Ustawienia w przygotowaniu",
-      "dev_text": "Te opcje będą dostępne w przyszłych aktualizacjach. Obecnie wszystkie gry używają ustawień standardowych."
-    },
     "duration": {
-      "title": "Czas trwania gry",
+      "title": "Długość gry",
       "desc": "Maksymalny czas na grę",
-      "hint": "Czas trwania gry"
+      "hint": "Dotyczy następnej trasy."
     },
     "winning_score": {
       "title": "Punkty do wygrania",
@@ -186,37 +184,35 @@
   },
   "help": {
     "objective": {
-      "title": "🎯 Cel",
+      "title": "Cel",
       "text": "Przejdź muzyczne <1>World Tour</1>: zgaduj piosenki, zdobywaj <1>fanów</1> i przemieszczaj się po miastach. Wygraj, zdobywając <1>{{score}} fanów</1> albo kończąc <1>21 przystanków</1>."
     },
     "setup": {
-      "title": "⚙️ Przygotowanie",
-      "step1": "Dodaj 2-8 graczy (Twój zespół).",
-      "step2": "Wybierz styl muzyczny (opcjonalnie): Pop, Rock, Latino, Hip Hop, Disco lub lata 80.",
-      "step3": "Rozpocznij trasę. Aplikacja prowadzi grę (bez QR).",
-      "step4": "Game Master odtwarza audio i potwierdza, kto odpowiedział dobrze."
+      "title": "Przed startem",
+      "step1": "Dodaj od 2 do 8 graczy.",
+      "step2": "Wybierz tryb: Winyl z kartami z gry albo Streaming z telewizorem i telefonami.",
+      "step3": "Jeśli chcesz, wybierz muzykę i rozpocznij trasę."
     },
     "flow": {
-      "title": "🎮 Jak grać",
-      "normal_round": "Runda muzyczna",
-      "normal_steps": "1. Otwórz rundę\n2. Leć piosenka\n3. Wszyscy mogą odpowiadać\n4. GM wybiera zwycięzcę i przyznawane są fany",
-      "rotation": "Trasa i miasta",
-      "rotation_steps": "• Każda poprawna odpowiedź = +fani i ruch o 1 miasto\n• W miastach wybierz Hype: 🎧 Teaser lub 💿 Wydaj album\n• W trybie Streaming są przystanki Backstage z niespodziankami\n• Niektóre pola uruchamiają pojedynki lub bonusy"
+      "title": "Jak grać",
+      "normal_round": "Każda runda",
+      "normal_steps": "Gra piosenka i każdy może odpowiedzieć. Kto trafi, zdobywa fanów i jedzie do kolejnego miasta. Jeśli nikt nie trafi, nikt się nie rusza.",
+      "rotation": "Miasta i hype",
+      "rotation_steps": "W mieście możesz wypuścić teaser i podbić hype, wydać płytę i zamienić hype w fanów albo jechać dalej.",
+      "bets": "Zakłady",
+      "bets_text": "Przed piosenką możesz postawić żeton. Jeśli trafisz, dodasz jego wartość w fanach. Każdy żeton działa tylko raz.",
+      "backstage_text": "W trybie Streaming na przystankach 3, 6, 9, 12, 15 i 18 trafiasz za kulisy i pojawia się karta. To coś, co wygrywasz lub tracisz na miejscu: naciśnij Kontynuuj, a karta zadziała."
     },
-    "card_types_title": "🃏 TYPY KART",
-    "special_modes_title": "🎮 TRYBY SPECJALNE",
-    "tips": {
-      "title": "💡 Wskazówki",
-      "list": "• Fani = punkty trasy (cel {{score}}).\n• Hype zamienia się w fanów, gdy wydasz album.\n• Jeśli nikt nie trafi, nikt się nie przesuwa.\n• Wygrywa ten, kto pierwszy zdobędzie {{score}} fanów albo dotrze do końca trasy."
-    },
+    "card_types_title": "Typy kart",
+    "special_modes_title": "Tryby specjalne",
     "hero": {
-      "eyebrow": "WORLD TOUR · ZASADY",
-      "subtitle": "Poznaj podstawy i wyjdź na scenę."
+      "subtitle": "Podstawy przed wejściem na scenę.",
+      "title": "Zasady"
     }
   },
   "game": {
-    "viral": "WIRALOWY",
-    "pot_label": "PULA GRY",
+    "viral": "Wiralowy",
+    "pot_label": "Pula gry",
     "pot_subtext": "Żetony utracone w zakładach",
     "tokens_count": "{{count}} żetonów",
     "current_turn": "Obecna tura",
@@ -227,31 +223,31 @@
     "scanning": "Skanowanie...",
     "scan_button": "Skanuj kartę",
     "phaseLabels": {
-      "idle": "GOTOWY",
-      "loading": "ŁADOWANIE",
-      "audio": "AUDIO",
-      "betting": "ZAKŁADY",
-      "question": "PYTANIE",
-      "answer": "ODPOWIEDŹ"
+      "idle": "Gotowy",
+      "loading": "Ładowanie",
+      "audio": "Audio",
+      "betting": "Zakłady",
+      "question": "Pytanie",
+      "answer": "Odpowiedź"
     },
     "flow": {
       "loading_round": "Ładowanie rundy...",
-      "use_token": "🎰 UŻYJ ŻETONU (+1, +2, +3)",
-      "skip_bet": "🎵 Posłuchaj nagrania",
-      "round_question": "Runda {{round}} - {{type}}",
-      "next_round": "NASTĘPNA RUNDA",
-      "start_first_round": "ROZPOCZNIJ PIERWSZĄ RUNDĘ",
+      "use_token": "Postaw żeton",
+      "skip_bet": "Posłuchaj nagrania",
+      "round_question": "Runda {{round}}: {{type}}",
+      "next_round": "Następna runda",
+      "start_first_round": "Rozpocznij pierwszą rundę",
       "round_completed": "Runda {{round}} zakończona",
       "ready": "Gotowy do rozpoczęcia",
-      "listening": "🎵 Odtwarzanie nagrania...",
+      "listening": "Odtwarzanie nagrania...",
       "prepare_to_answer": "Przygotuj się do odpowiedzi",
-      "waiting_for_answer": "❓ Oczekiwanie na odpowiedź...",
+      "waiting_for_answer": "Oczekiwanie na odpowiedź...",
       "select_correct_player": "Wybierz osobę, która odpowiedziała poprawnie",
-      "answer_revealed": "✅ Odpowiedź ujawniona",
+      "answer_revealed": "Odpowiedź ujawniona",
       "preparing_next_round": "Przygotowywanie następnej rundy..."
     },
     "betting": {
-      "title": "🎲 CZAS NA ZAKŁADY",
+      "title": "Czas na zakłady",
       "instructions": "Gracze mogą położyć swoje żetony na stole",
       "register": "Zarejestruj zakłady",
       "end": "Zakończ",
@@ -260,13 +256,13 @@
     },
     "modal": {
       "question_label": "Kto odpowiedział poprawnie? ({{points}} pkt)",
-      "answer_correct": "✅ {{answer}}",
-      "player_bet": "Zakład: {{amount}} → {{mult}}x",
+      "answer_correct": "{{answer}}",
+      "player_bet": "Zakład: +{{amount}}",
       "no_winner": "Nikt nie zgadł"
     },
     "special": {
-      "stopBlastOnlyWinner": "🛑 STOP-BLAST — wygrać może tylko jeden gracz",
-      "duelOnlyWinners": "⚔️ POJEDYNEK — wygrać mogą tylko pojedynkujący się gracze",
+      "stopBlastOnlyWinner": "Stop-Blast: tylko jeden gracz może wygrać",
+      "duelOnlyWinners": "Pojedynek: wygrać mogą tylko pojedynkujący się",
       "pausedRound": "wstrzymany w tej rundzie"
     },
     "phases": {
@@ -276,22 +272,47 @@
     },
     "scoreboard": {
       "title": "Tabela Trasy",
-      "target": "Cel: {{score}} fanów · 21 przystanków",
+      "target": "Wygrywa, kto zdobędzie {{score}} fanów lub dojedzie do przystanku 21",
       "fans": "fanów",
-      "stop": "Przystanek {{pos}}/{{total}}"
+      "stop": "Przystanek {{pos}} z {{total}}",
+      "turn": "Teraz gra",
+      "paused": "Pauza",
+      "hold": "Poza grą, rundy: {{count}}",
+      "featuring": "Featuring",
+      "alliance": "Sojusz, zostało: {{count}}",
+      "bSide": "B-Side +1",
+      "boost": "Następne trafienie x2",
+      "blocked": "Nie odpowiada",
+      "duel": "W pojedynku",
+      "onlyAnswers": "W tej rundzie odpowiada tylko {{player}}",
+      "duelBanner": "Pojedynek: {{a}} kontra {{b}}",
+      "hits": "Trafienia: {{count}}",
+      "streak": "Seria: {{count}}",
+      "bet": "Zakład: +{{amount}}",
+      "misses": "Rundy bez punktów: {{count}}",
+      "tokens": "Żetony: {{count}}",
+      "hype": "Hype: {{level}} z 3",
+      "winner": "Wygrywa {{player}}"
     },
     "kickoff": {
       "title": "Twoja trasa zaczyna się",
       "subtitle": "Zaraz wejdziesz na scenę",
-      "start": "Przystanek 0/21 · gotowi do startu",
+      "start": "Startujesz z przystanku 0 z 21.",
       "goal": "Wygraj z 30 fanami albo przechodząc 21 przystanków",
-      "rule": "Każda poprawna odpowiedź = fani i przejście do następnego miasta",
+      "rule": "Każda dobra odpowiedź daje fanów i zabiera Cię do kolejnego miasta.",
       "hype": "W miastach możesz budować Hype albo wydać album",
       "cta": "Rozpocznij show"
+    },
+    "questionTypes": {
+      "song": "Piosenka",
+      "artist": "Artysta",
+      "decade": "Dekada",
+      "lyrics": "Tekst",
+      "challenge": "Wyzwanie"
     }
   },
   "rewards": {
-    "title_main": "ZDOBYTE NAGRODY",
+    "title_main": "Zdobyte nagrody",
     "tokens_bonus": "Bonusowe Żetony",
     "power_card": "Karta Mocy",
     "awesome": "Świetnie!",
@@ -313,51 +334,56 @@
         "message": "Trudne pytanie opanowane!"
       },
       "expert": {
-        "title": "LEGENDA!",
+        "title": "Legenda!",
         "message": "Poziom ekspercki odblokowany!"
       }
     },
     "continue": "Kontynuuj",
-    "combo": "Kombo",
+    "combo": "Combo!",
     "great": "Świetnie!"
   },
   "powerCardReward": {
     "title": "Zdobyta Karta Mocy!",
     "awardedTo": "Dla {{player}}",
-    "effectTitle": "EFEKT",
+    "effectTitle": "Efekt",
     "immediateEffect": "Efekt natychmiastowy: {{points}} pkt",
     "storedEffect": "Zapisana w ekwipunku. Użyj jej, gdy będziesz gotowy.",
-    "confirm": "Rozumiem"
+    "confirm": "Rozumiem",
+    "scanTitle": "Zdobywasz kartę mocy",
+    "scanHint": "Weź kartę z talii i zeskanuj jej kod, aby ją zachować.",
+    "scan": "Skanuj kartę",
+    "notNow": "Nie teraz",
+    "threeInARow": "{{player}}: trzy trafienia z rzędu"
   },
   "bettingModal": {
     "header": {
-      "title": "🎲 System Zakładów"
+      "title": "Zakłady"
     },
     "cardInfo": {
       "basePoints": "Punkty bazowe: {{points}}"
     },
     "instructions": {
-      "title": "📋 Jak to działa?",
+      "title": "Jak to działa?",
       "step1": "• Postaw żetony przed odpowiedzią",
       "step2": "• Jeśli trafisz: punkty × mnożnik",
       "step3": "• Jeśli przegrasz: tracisz żetony"
     },
     "multipliers": {
-      "title": "🎯 Mnożniki:",
+      "title": "Mnożniki:",
       "option1": "1 żeton = 2x punkty",
       "option2": "2 żetony = 3x punkty",
       "option3": "3 żetony = 4x punkty"
     },
     "players": {
-      "selectionTitle": "👥 Wybierz swój zakład:",
+      "selectionTitle": "Wybierz swój zakład:",
       "tokenCount": "{{count}} żetonów",
       "alreadyBet": "Już postawił {{amount}} żetonów"
     },
     "noneYet": "Nie postawiono jeszcze zakładów",
-    "alreadyBet": "✅ Żeton postawiony",
+    "alreadyBet": "Żeton postawiony",
     "availableTokens": "Dostępne: {{tokens}}",
     "noTokens": "Brak żetonów",
-    "noTokensAvailable": "😅 Brak dostępnych żetonów",
+    "noTokensAvailable": "Brak dostępnych żetonów",
     "info": {
       "oneTokenPerRound": "Każdy gracz może postawić 1 żeton na rundę",
       "bonusPoints": "Postawione żetony zwiększą wynik po poprawnej odpowiedzi"
@@ -367,11 +393,11 @@
       "multiplierSuffix": "{{value}}x",
       "bet": "Postaw",
       "used": "Użyto",
-      "confirmAndContinue": "POTWIERDŹ ZAKŁADY I KONTYNUUJ"
+      "confirmAndContinue": "Potwierdź zakłady i kontynuuj"
     }
   },
   "allianceModal": {
-    "inAlliance": "🤝 W sojuszu",
+    "inAlliance": "W sojuszu",
     "playerOne": "Gracz 1",
     "playerTwo": "Gracz 2",
     "oneRoundRemaining": "Pozostała {{count}} runda",
@@ -383,37 +409,37 @@
     "declareTab": "Zawrzyj",
     "activeTab": "Aktywne",
     "rules": "Pakt wzajemny: jeśli którykolwiek z dwóch graczy odpowie poprawnie w następnej rundzie, obaj zyskują 1 pkt.",
-    "declareButton": "🤝 Zawrzyj sojusz",
+    "declareButton": "Zawrzyj sojusz",
     "selectTwo": "Wybierz 2 graczy",
     "empty": "Brak aktywnych sojuszy",
-    "emptyAction": "Zawrzyj sojusz →"
+    "emptyAction": "Zawrzyj sojusz"
   },
   "featuringModal": {
     "choosePartner": "wybiera partnera",
     "rule": "Jeśli partner wygra rundę, posiadacz karty otrzymuje tyle samo punktów (100% / 100%).",
-    "committed": "🎤 W duecie"
+    "committed": "W duecie"
   },
   "duelModal": {
     "chooseOpponent": "wybiera rywala",
     "rule": "W tej rundzie odpowiadać może tylko dwoje pojedynkujących się graczy"
   },
   "lossStreakModal": {
-    "title": "B-SIDE AKTYWOWANY",
+    "title": "B-Side aktywowany",
     "multiplePlayers": "{{count}} graczy nie zdobywa punktów od 4 rund",
     "singlePlayer": "Ten gracz nie zdobywa punktów od 4 rund",
     "bonus": "+1 do następnego punktu",
-    "multipleInstruction": "Wręcz każdemu graczowi kartę Reaction Card 🃏",
-    "singleInstruction": "Wręcz kartę Reaction Card z fizycznej talii 🃏",
-    "multipleDelivered": "Karty przekazane ✓",
-    "singleDelivered": "Karta przekazana ✓",
-    "digitalSingleInstruction": "W trybie streamingowym nie ma fizycznej talii: gracz otrzymuje tylko +1 pkt przy następnej poprawnej odpowiedzi.",
-    "digitalMultipleInstruction": "W trybie streamingowym nie ma fizycznej talii: gracze otrzymują tylko +1 pkt przy następnej poprawnej odpowiedzi.",
-    "digitalSingleDelivered": "Rozumiem ✓",
-    "digitalMultipleDelivered": "Rozumiem ✓"
+    "multipleInstruction": "Wręcz każdemu graczowi kartę Reaction Card",
+    "singleInstruction": "Wręcz kartę Reaction Card z fizycznej talii",
+    "multipleDelivered": "Karty przekazane",
+    "singleDelivered": "Karta przekazana",
+    "digitalSingleInstruction": "Otrzyma +1 dodatkowego fana za następną dobrą odpowiedź.",
+    "digitalMultipleInstruction": "Otrzymają +1 dodatkowego fana za następną dobrą odpowiedź.",
+    "digitalSingleDelivered": "Rozumiem",
+    "digitalMultipleDelivered": "Rozumiem"
   },
   "gameEnd": {
-    "winnerTitle": "ZWYCIĘZCA!",
-    "winnerScore": "{{score}} pkt",
+    "winnerTitle": "Zwycięzca!",
+    "winnerScore": "Fani: {{score}}",
     "achievements": {
       "fastestWin": "Szybkie zwycięstwo",
       "perfectGame": "Perfekcyjna gra",
@@ -424,20 +450,20 @@
       "rounds": "Rundy",
       "players": "Gracze"
     },
-    "statsTitle": "📊 STATYSTYKI KOŃCOWE",
-    "finalRanking": "🏆 KOŃCOWY RANKING",
+    "statsTitle": "Statystyki końcowe",
+    "finalRanking": "Końcowy ranking",
     "rankPosition": "{{position}}.",
     "pointsShort": "{{count}} pkt",
-    "powerCardsCount": "{{count}} mocy",
-    "correctAnswersCount": "{{count}} poprawnych odpowiedzi",
-    "mvpAwards": "🌟 NAGRODY MVP",
+    "powerCardsCount": "Moce: {{count}}",
+    "correctAnswersCount": "Poprawne odpowiedzi: {{count}}",
+    "mvpAwards": "Nagrody MVP",
     "tokenKing": "Mistrz żetonów",
     "powerMaster": "Mistrz kart mocy",
     "highestScore": "Najwyższy wynik",
-    "metricsTitle": "📈 WYNIKI GRY",
+    "metricsTitle": "Wyniki gry",
     "tokensSpent": "Wydane żetony",
-    "pointsPerRound": "Pkt/runda",
-    "achievementsTitle": "🏅 ODBLOKOWANE OSIĄGNIĘCIA",
+    "pointsPerRound": "Fani/runda",
+    "achievementsTitle": "Odblokowane osiągnięcia",
     "achievement": {
       "firstWin": {
         "name": "Pierwsze zwycięstwo",
@@ -449,15 +475,15 @@
       },
       "perfectGame": {
         "name": "Perfekcyjna gra",
-        "description": "Wygrana bez utraty żetonów"
+        "description": "Wygrana bez wydawania żetonów"
       },
       "domination": {
         "name": "Pełna dominacja",
-        "description": "Zdobycie co najmniej 20 punktów"
+        "description": "Zdobycie co najmniej 20 fanów"
       },
       "tokenMaster": {
         "name": "Mistrz żetonów",
-        "description": "Zakończenie z co najmniej 5 żetonami"
+        "description": "Zakończenie ze wszystkimi 3 żetonami"
       },
       "powerCollector": {
         "name": "Kolekcjoner kart mocy",
@@ -473,7 +499,7 @@
     "mainMenu": "Menu główne"
   },
   "tour": {
-    "gameName": "WORLD TOUR",
+    "gameName": "World Tour",
     "gameSubtitle": "Od garażowego zespołu do headlinera",
     "acts": {
       "act1_underground": {
@@ -492,7 +518,7 @@
         "description": "Wielkie areny, trasy po kontynentach, absurdalne ridery i fani, którzy tatuują sobie twoje logo."
       },
       "act4_headliner": {
-        "name": "HEADLINER",
+        "name": "Headliner",
         "subtitle": "Święte świątynie",
         "description": "Madison Square Garden. Wembley. Maracanã. Tylko najwięksi tu grają. Ty jesteś jednym z nich."
       }
@@ -756,47 +782,48 @@
       }
     },
     "ui": {
-      "actTransition": "🎭 Nowy Akt!",
+      "actTransition": "Nowy Akt!",
       "actTransitionMessage": "Twój zespół dotarł do {{actName}}",
       "stopsRemaining": "{{count}} przystanków do chwały",
       "progress": "Postęp trasy",
-      "reachedFinish": "🏆 DOTARŁEŚ DO HALL OF FAME!",
-      "landingTitle": "📍 Dotarłeś do {{city}}",
-      "landingVenue": "🎤 {{venue}}",
-      "playerArrival": "{{player}} dociera tutaj",
+      "reachedFinish": "Dotarłeś do hall of fame!",
+      "landingTitle": "Dotarłeś do {{city}}",
+      "landingVenue": "{{venue}}",
+      "playerArrival": "{{player}} jedzie do",
       "tileTypeLabel": "Typ: {{type}}",
-      "factLabel": "📖 Czy wiesz, że...?",
-      "continueButton": "Kontynuuj trasę",
+      "factLabel": "Czy wiesz, że...?",
+      "continueButton": "Dalej",
       "viewRouteButton": "Zobacz pełną trasę",
       "hallOfFame": {
-        "candidate": "🌟 Kandidat do Hall of Fame",
-        "legend": "🏆 Jesteś Legendą Muzyczną!"
+        "candidate": "Kandidat do Hall of Fame",
+        "legend": "Legenda muzyki"
       },
-      "onTheWay": "W DRODZE",
+      "onTheWay": "W drodze",
       "travelingTo": "Podróż do {{city}}",
       "arrivingAtVenue": "Lądowanie w {{venue}}",
-      "tourPass": "KARNET TRASY",
+      "tourPass": "Karnet trasy",
       "landHere": "Ląduj tutaj",
       "skip": "Pomiń",
       "stepTravel": "Podróż",
       "stepCity": "Miasto",
-      "landed": "WYLĄDOWAŁEŚ W",
+      "landed": "Wylądowałeś w",
       "nowPlaying": "CEL",
-      "stop": "PRZYSTANEK",
-      "live": "NA ŻYWO",
-      "worldTourTag": "WORLD TOUR",
-      "advanceReason": "Odpowiedziałeś poprawnie i Twój zespół jedzie do następnego przystanku."
+      "stop": "Przystanek",
+      "live": "Na żywo",
+      "worldTourTag": "World Tour",
+      "advanceReason": "Odpowiedziałeś poprawnie i Twój zespół jedzie do następnego przystanku.",
+      "history": "Odwiedzone miasta",
+      "from": "Z miasta {{city}}",
+      "stopOf": "Przystanek {{pos}} z 21",
+      "hypeLevel": "Hype: {{level}} z 3"
     },
     "noCitiesVisited": "Brak odwiedzonych miast"
   },
   "backstage": {
-    "title": "BACKSTAGE",
-    "oneHitAway": "🎟️ 1 trafienie do Backstage",
-    "useCard": "Użyj karty",
-    "discard": "Odrzuć",
-    "obtained": "Otrzymujesz {{card}}",
+    "title": "Backstage",
+    "oneHitAway": "Jedno trafienie od backstage",
     "partnerRequiredTitle": "{{card}} wymaga więcej graczy",
-    "partnerRequiredMessage": "Ta karta wymaga co najmniej 3 graczy. Anulujemy ją i przechodzimy do następnej rundy.",
+    "partnerRequiredMessage": "Potrzeba co najmniej 3 graczy, więc nic się nie dzieje.",
     "atCity": "{{city}}",
     "scenes": {
       "FEATURING": "Poznałeś artystę, który chce z tobą nagrać.",
@@ -817,7 +844,6 @@
       "MUTE": "Artysta miał skandal i musi ukrywać się przed mediami przez jakiś czas.",
       "RECORD_DEAL": "Wytwórnia chce podpisać kontrakt z twoim artystą."
     },
-    "effectLabel": "PRAWY EFECT",
     "effectTargetFallback": "wybrany gracz",
     "effectHolderFallback": "posiadacz karty",
     "effectLeaderFallback": "lider",
@@ -841,20 +867,23 @@
       "B_SIDE": "{{player}} otrzymuje +1 pkt za powrót.",
       "RECORD_DEAL": "Jeśli {{target}} odpowie poprawnie w ciągu następnych 2 rund, {{holder}} otrzymuje te same punkty (100%)."
     },
-    "copyrightsApplied": "©️ Copyrights: {{holder}} zabiera {{amount}} pkt graczowi {{target}}.",
-    "royaltiesApplied": "💰 Royalties: {{holder}} zabiera 1 pkt liderowi {{leader}}.",
+    "copyrightsApplied": "{{holder}} zabiera {{amount}} pkt graczowi {{target}}.",
+    "royaltiesApplied": "{{holder}} zabiera 1 pkt graczowi {{leader}}.",
     "noEffect": {
-      "ROYALTIES": "Brak efektu: obecny gracz jest już liderem, nie ma od kogo zabierać punktów.",
-      "COPYRIGHTS": "Brak efektu: w poprzedniej rundzie nie było punktów do zabrania.",
-      "CHARITY_SHOW_LEADER": "Brak efektu: lider nie ma punktów, którymi mógłby się podzielić.",
-      "CHARITY_SHOW_RECIPIENT": "Brak efektu: nie ma innego gracza, któremu można dać punkt.",
-      "GENERIC": "Ta karta nie miała efektu w tej rundzie."
+      "ROYALTIES": "{{holder}} już prowadzi, więc nic nie zabiera.",
+      "COPYRIGHTS": "Nikt inny nie zdobył punktów w ostatniej rundzie, więc nie ma czego zabrać.",
+      "CHARITY_SHOW_LEADER": "Lider nie ma punktów do oddania.",
+      "CHARITY_SHOW_RECIPIENT": "Nie ma innego gracza, który mógłby dostać punkt.",
+      "GENERIC": "Ta karta nie miała efektu w tej rundzie.",
+      "ALREADY_ACTIVE": "Ten efekt już działał, więc nic się nie zmienia."
     },
-    "selectTarget": "Wybierz, na kogo zastosować kartę",
-    "tourScenario": "Scenariusz trasy · karta ujawnia się tutaj"
+    "selectTarget": "Wybierz, z kim",
+    "stop": "Przystanek {{position}}",
+    "charityApplied": "{{leader}} oddaje 1 pkt graczowi {{recipient}}.",
+    "backToCard": "Wróć do karty"
   },
   "recordDealModal": {
-    "choosePlayer": "wybierz, kogo podpisać:",
+    "choosePlayer": "wybiera, kogo podpisać",
     "rule": "Jeśli podpisany gracz odpowie poprawnie w ciągu następnych 2 rund, otrzymasz tyle samo punktów (100%).",
     "committed": "Już ma kontrakt"
   },
@@ -996,22 +1025,22 @@
     "processing": "Przetwarzanie...",
     "startingCamera": "Uruchamianie kamery...",
     "scanPrompt": "Skieruj kamerę na kod QR",
-    "instruction": "Znajdź kod QR na swojej karcie HITBACK"
+    "instruction": "Znajdź kod QR na swojej karcie HITBACK",
+    "scanAnother": "Skanuj inną kartę"
   },
   "audioPlayer": {
-    "noAudio": "Brak adresu URL audio",
-    "error": "Błąd odtwarzania audio",
+    "noAudio": "Ta piosenka jest niedostępna",
+    "error": "Nie udało się odtworzyć piosenki",
     "seconds": "s"
   },
   "gameScreen": {
-    "backendDisconnectedTitle": "Backend odłączony",
-    "backendDisconnectedMessage": "Serwer jest niedostępny.",
-    "initErrorTitle": "Błąd",
-    "initErrorMessage": "Nie udało się zainicjalizować gry",
+    "backendDisconnectedTitle": "Brak połączenia",
+    "backendDisconnectedMessage": "Sprawdź połączenie z internetem.",
+    "initErrorTitle": "Coś poszło nie tak",
+    "initErrorMessage": "Nie udało się otworzyć gry. Spróbuj ponownie.",
     "newRoundTitle": "Nowa runda",
     "newRoundMessage": "Runda {{number}} - {{type}}",
-    "discardBackstageError": "Nie udało się odrzucić karty backstage. Spróbuj ponownie.",
-    "savedSessionDeleteError": "Nie udało się bezpiecznie usunąć zapisanej sesji.",
+    "savedSessionDeleteError": "Nie udało się zamknąć gry. Spróbuj ponownie.",
     "playerNotFound": "Nie znaleziono gracza",
     "cardNotFound": "Nie znaleziono karty w ekwipunku",
     "cardAlreadyUsed": "Ta karta została już użyta",
@@ -1021,17 +1050,38 @@
     "boostToast": "{{player}} aktywował(a) {{card}}. Następna poprawna odpowiedź jest warta x2 punkty.",
     "cardActivateError": "Nie udało się aktywować karty",
     "powerCardUseError": "Nie udało się użyć karty",
-    "doublePlatinumError": "Nie udało się aktywować Double Platinum na serwerze",
+    "doublePlatinumError": "Nie udało się aktywować Double Platinum. Spróbuj ponownie.",
     "listen": "Słuchaj...",
     "reopenQuestion": "Pokaż pytanie",
-    "reactionPickerSubtitle": "{{score}} pkt · Wybierz kartę reakcji"
+    "reactionPickerSubtitle": "{{score}} pkt. Wybierz kartę reakcji",
+    "alreadyBet": "{{player}} już obstawił(a) w tej rundzie.",
+    "tokenUsed": "Ten żeton został już użyty.",
+    "correctTitle": "Dobrze",
+    "correctMessage": "{{player}} zdobywa fanów: {{points}}.\n{{title}}, {{artist}}",
+    "answerWas": "Odpowiedź: {{answer}}.\n{{title}}, {{artist}}",
+    "tokensLostTitle": "Stracone żetony",
+    "tokensLost": "Zakłady z tej rundy przepadają.",
+    "almostTitle": "Prawie legenda",
+    "almostMessage": "{{player}}: 1 punkt do wygrania trasy.",
+    "bonusFeaturing": "{{player}} też dostaje punkty.",
+    "bonusRecordDeal": "{{player}} dostaje +{{points}} za swojego artystę.",
+    "bonusBSide": "{{player}} dostaje +1 za powrót do gry.",
+    "betPlacedTitle": "Zakład przyjęty",
+    "betPlaced": "{{player}} stawia +{{amount}}.",
+    "noBetsTitle": "Bez zakładów",
+    "noBets": "Nikt nie obstawia tej rundy.",
+    "cardWonTitle": "Karta mocy",
+    "cardWon": "{{player}} zdobywa kartę {{card}}.",
+    "cardEffect": "{{player}}: {{text}}",
+    "tourOverTitle": "Koniec trasy",
+    "tourOver": "{{player}} to już legenda muzyki."
   },
   "hype": {
     "label": "Hype",
     "current": "Masz Hype {{flames}}",
     "teaser": {
       "title": "Wypuść teaser",
-      "desc": "Twój Hype wzrośnie do {{next}}. Twoja następna płyta będzie warta {{fans}} fanów."
+      "desc": "Twój Hype wzrośnie do {{next}}. Fani z następnej płyty: {{fans}}."
     },
     "release": {
       "title": "Wydaj płytę",
@@ -1041,42 +1091,69 @@
     "maxed": "Maksymalny Hype",
     "cooled": "Hype gracza {{player}} ostygł",
     "coolingWarning": "{{player}} ma 1 rundę, aby wydać płytę",
-    "explain": "Hype = oczekiwanie na Twój następny album. Zbieraj go albo zamień na fanów."
+    "explain": "Hype to oczekiwanie na Twoją płytę. Zbieraj go albo zamień na fanów."
   },
   "settings": "Ustawienia",
   "streaming": {
     "city": {
-      "title": "🏙️ MIASTO · OPCJONALNIE",
-      "arrived": "{{player}} dociera do miasta",
-      "explain": "Może wypuścić teaser, wydać płytę albo nic nie robić. Przejście do następnej rundy to pomija.",
-      "teaser": "📣 Teaser",
-      "release": "💿 Wydaj płytę",
+      "title": "{{player}} jest w nowym mieście",
+      "explain": "Wybierz ruch albo graj dalej bez niego.",
+      "teaser": "Teaser",
+      "release": "Wydaj płytę",
       "skip": "Nie teraz",
-      "hype": "Hype: {{level}}/{{max}}",
+      "hype": "Hype: {{level}} z {{max}}",
       "waiting": "{{player}} decyduje na swoim telefonie. Nie trzeba czekać."
     },
     "bets": {
-      "title": "POCZEKALNIA · ZAKŁADY",
-      "explain": "Każdy gracz decyduje na swoim ekranie, czy i ile postawić. Zacznij, kiedy chcesz.",
-      "bet": "🎰 Postaw",
+      "title": "Kto obstawia?",
+      "explain": "Każdy decyduje na swoim telefonie. Zacznij rundę, kiedy chcesz.",
+      "bet": "Obstaw",
       "noBet": "Nie obstawiam",
       "placed": "Stawka +{{amount}}",
       "declined": "Nie obstawia",
       "undecided": "Bez decyzji",
-      "ready": "Zdecydowało: {{done}}/{{total}}",
-      "blocked": "Karta blokuje Cię w tej rundzie: nie możesz odpowiadać ani obstawiać.",
-      "start": "▶ ROZPOCZNIJ RUNDĘ"
+      "ready": "Zdecydowało: {{done}} z {{total}}",
+      "blocked": "Karta wyklucza Cię z tej rundy.",
+      "start": "Zacznij rundę"
     },
     "card": {
-      "waiting": "{{player}} decyduje na swoim telefonie.",
-      "applied": "KARTA UŻYTA",
-      "confirmTitle": "Jest niewykorzystana karta",
-      "confirmMessage": "Jeśli przejdziesz dalej, karta gracza {{player}} przepadnie.",
-      "confirm": "Dalej",
+      "waiting": "{{player}} kontynuuje na swoim telefonie.",
       "copyrightsPreview": "{{holder}} kradnie punkty z ostatniej rundy wygranej przez innego gracza.",
       "unmuted": "{{holder}} nie jest już zamrożony."
     },
-    "errorTitle": "Nie udało się",
-    "errorMessage": "Spróbuj ponownie"
+    "errorTitle": "Coś poszło nie tak",
+    "errorMessage": "Sprawdź połączenie i spróbuj ponownie.",
+    "room": "Sala {{code}}",
+    "online": "Online",
+    "reconnecting": "Łączę ponownie…",
+    "offline": "Rozłączony",
+    "connecting": "Łączę z salą…",
+    "connectError": "Nie znaleźliśmy sali. Sprawdź kod na telewizorze.",
+    "lobbyTitle": "Twój zespół dołącza",
+    "lobbyText": "Każdy dołącza telefonem, używając kodu z telewizora. Zacznijcie, gdy wszyscy będą gotowi.",
+    "startGame": "Rozpocznij trasę",
+    "playSong": "Włącz piosenkę",
+    "players": "Gracze",
+    "playerLine": "Fani: {{fans}}. Przystanek {{stop}}",
+    "release": "Zwolnij",
+    "releaseTitle": "Zwolnić miejsce gracza {{player}}?",
+    "releaseText": "Będzie można dołączyć ponownie i wybrać swoje imię. Przydatne po zmianie telefonu.",
+    "nextRound": "Następna runda",
+    "firstRound": "Gotowi do startu",
+    "round": "Runda {{n}}",
+    "yourAnswer": "Twoja odpowiedź",
+    "answerSent": "Odpowiedź wysłana.",
+    "pending": "Jeszcze nie odpowiedzieli: {{count}}",
+    "allAnswered": "Wszyscy odpowiedzieli.",
+    "outLoud": "W tej rundzie odpowiadacie na głos. Kto trafił?",
+    "confirmWinner": "Czy {{player}} odpowiada dobrze?",
+    "yesWinner": "Tak",
+    "nobody": "Nikt nie trafił",
+    "skip": "Pomiń tę rundę",
+    "whoAnswered": "Kto odpowiedział?",
+    "won": "Rundę wygrywa {{player}}",
+    "noWinner": "Nikt nie trafił w tej rundzie",
+    "finished": "Koniec trasy",
+    "winner": "Wygrywa {{player}}"
   }
 }

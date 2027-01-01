@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import { theme } from '@/constants/theme';
 
 interface RewardItemProps {
   icon: string;
@@ -12,7 +13,7 @@ interface RewardItemProps {
 
 export const RewardItem = ({
   icon,
-  iconColor = '#FFFFFF',
+  iconColor = theme.ink,
   title,
   description,
   subtext,
@@ -54,18 +55,18 @@ const styles = StyleSheet.create({
   rewardTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: theme.ink,
     marginBottom: 2,
   },
   rewardDescription: {
     fontSize: 14,
-    color: '#FFFFFF',
+    color: theme.ink,
     fontWeight: '600',
     marginBottom: 2,
   },
   rewardSubtext: {
     fontSize: 12,
-    color: '#FFFFFF',
+    color: theme.ink,
     opacity: 0.8,
   },
 });
