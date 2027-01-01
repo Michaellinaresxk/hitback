@@ -14,8 +14,9 @@ import { gameSessionService } from '@/services/GameSessionService';
 import type { ScoreModifiers } from '@/services/GameSessionService';
 import type { BackstageCard } from '@/types/backstage.types';
 
-interface BSideNotification {
-  visible: boolean;
+/** 'active' = entra en B-SIDE. 'comeback' = acierta estando en B-SIDE. */
+export interface BSideNotice {
+  kind: 'active' | 'comeback';
   playerNames: string[];
 }
 
@@ -75,8 +76,8 @@ export function usePointsActions({
 }: UsePointsActionsParams) {
   const { t } = useTranslation();
   const [showPointsModal, setShowPointsModal] = useState(false);
-  const [bSideNotification, setBSideNotification] =
-    useState<BSideNotification | null>(null);
+  /** Avisos de B-SIDE por enseñar, en orden. */
+  const [bSideNotices, setBSideNotices] = useState<BSideNotice[]>([]);
   /** Puntos ganados en la última ronda — usado por COPYRIGHTS para calcular la deducción. */
   const lastAwardedPointsRef = useRef<number>(0);
   /** Guard: evita que dos taps simultáneos lancen dos revealAnswer en paralelo. */
@@ -97,6 +98,21 @@ export function usePointsActions({
       return false;
     }
   }, [showError, t]);
+
+  /** El servidor decide; aquí solo se pone en cola lo que hay que contar. */
+  const announceBSide = useCallback((result: any) => {
+    const nameOf = (backendId: string) =>
+      players.find((p) => getBackendPlayerId(p.id, players, playerIdMap) === backendId)?.name;
+    const comeback = result.scoreModifiers?.find((m: any) => m.type === 'B_SIDE');
+    const notices: BSideNotice[] = [
+      { kind: 'comeback', playerNames: comeback ? [nameOf(comeback.playerId)] : [] },
+      { kind: 'active', playerNames: (result.bSideActivatedPlayerIds ?? []).map(nameOf) },
+    ].map(({ kind, playerNames }) => ({
+      kind: kind as BSideNotice['kind'],
+      playerNames: playerNames.filter((name: string | undefined): name is string => !!name),
+    }));
+    setBSideNotices((queue) => [...queue, ...notices.filter((notice) => notice.playerNames.length > 0)]);
+  }, [players, playerIdMap]);
 
   const handleWrongAnswer = useCallback(async () => {
     soundEffects.playWrong();
@@ -124,13 +140,7 @@ export function usePointsActions({
       showWarning(t('gameScreen.tokensLostTitle'), t('gameScreen.tokensLost'));
     }
 
-    // B-SIDE: server is canonical
-    if (Array.isArray(result.bSideActivatedPlayerIds) && result.bSideActivatedPlayerIds.length > 0) {
-      const names = result.bSideActivatedPlayerIds
-        .map((bid: string) => players.find((p) => getBackendPlayerId(p.id, players, playerIdMap) === bid)?.name)
-        .filter((name: any): name is string => !!name);
-      if (names.length > 0) setBSideNotification({ visible: true, playerNames: names });
-    }
+    announceBSide(result);
 
     clearBets();
     setShowPointsModal(false);
@@ -145,6 +155,7 @@ export function usePointsActions({
     advanceToNextTurn,
     updateLossStreaks,
     reconcileCanonicalScores,
+    announceBSide,
     showError,
     t,
   ]);
@@ -242,15 +253,7 @@ export function usePointsActions({
               if (ownerName) showSuccess('Record Deal', t('gameScreen.bonusRecordDeal', { player: ownerName, points: deal.points }));
             });
           }
-          if (result.scoreModifiers?.some((m: any) => m.type === 'B_SIDE')) {
-            showSuccess('B-Side', t('gameScreen.bonusBSide', { player: player.name }));
-          }
-          if (Array.isArray(result.bSideActivatedPlayerIds) && result.bSideActivatedPlayerIds.length > 0) {
-            const names = result.bSideActivatedPlayerIds
-              .map((bid: string) => players.find((p) => getBackendPlayerId(p.id, players, playerIdMap) === bid)?.name)
-              .filter((name: any): name is string => !!name);
-            if (names.length > 0) setBSideNotification({ visible: true, playerNames: names });
-          }
+          if (!result.gameOver) announceBSide(result);
 
           if (Array.isArray(result.hypeCooled) && result.hypeCooled.length > 0) {
             const names = result.hypeCooled
@@ -394,6 +397,7 @@ export function usePointsActions({
       clearFeaturing,
       activateCombo,
       reconcileCanonicalScores,
+      announceBSide,
       showError,
       onBackstageReady,
       t,
@@ -403,8 +407,8 @@ export function usePointsActions({
   return {
     showPointsModal,
     setShowPointsModal,
-    bSideNotification,
-    setBSideNotification,
+    bSideNotices,
+    setBSideNotices,
     lastAwardedPointsRef,
     landingEvent,
     setLandingEvent,

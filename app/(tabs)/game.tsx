@@ -436,8 +436,8 @@ function LocalGameScreen() {
   const {
     showPointsModal,
     setShowPointsModal,
-    bSideNotification,
-    setBSideNotification,
+    bSideNotices,
+    setBSideNotices,
     lastAwardedPointsRef,
     handleAwardPoints,
     handleWrongAnswer,
@@ -529,7 +529,11 @@ function LocalGameScreen() {
     return ids;
   }, [featuringPlayerId, featuringTargetId]);
 
-  const canShowBSideNotification =
+  const canShowBSide =
+    bSideNotices.length > 0 &&
+    !showKickoff &&
+    !showCityHistory &&
+    reactionCover === null &&
     !landingEvent &&
     !showPointsModal &&
     !showBettingModal &&
@@ -543,6 +547,18 @@ function LocalGameScreen() {
     !backstageTargetType &&
     reactionTarget === null &&
     !showGameEndModal;
+
+  // iOS no abre un modal mientras otro se cierra (el de la llegada a la ciudad):
+  // sin esta espera, el aviso de B-SIDE no salía.
+  const [showBSide, setShowBSide] = useState(false);
+  useEffect(() => {
+    if (!canShowBSide) {
+      setShowBSide(false);
+      return;
+    }
+    const timer = setTimeout(() => setShowBSide(true), 600);
+    return () => clearTimeout(timer);
+  }, [canShowBSide]);
 
   const initializeGame = useCallback(async () => {
     try {
@@ -691,6 +707,7 @@ function LocalGameScreen() {
     }
 
     setShowGameEndModal(false);
+    setBSideNotices([]);
     setGameActive(false);
     setGameStarted(false);
     gameInitializedRef.current = false;
@@ -698,7 +715,7 @@ function LocalGameScreen() {
     soundEffects.dispose();
     createNewGame();
     return true;
-  }, [setShowGameEndModal, setGameActive, resetFlow, createNewGame, showError, t]);
+  }, [setShowGameEndModal, setBSideNotices, setGameActive, resetFlow, createNewGame, showError, t]);
 
   const handleBackToMenu = useCallback(async () => {
     if (await handleNewGame()) router.replace('/');
@@ -1391,12 +1408,8 @@ function LocalGameScreen() {
       />
 
       <LossStreakModal
-        visible={Boolean(
-          bSideNotification?.visible && canShowBSideNotification,
-        )}
-        playerNames={bSideNotification?.playerNames ?? []}
-        onClose={() => setBSideNotification(null)}
-        playMode={playMode}
+        notice={showBSide ? bSideNotices[0] : undefined}
+        onClose={() => setBSideNotices((queue) => queue.slice(1))}
       />
 
       <DuelModal

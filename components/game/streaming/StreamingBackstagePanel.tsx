@@ -15,13 +15,15 @@ interface Props {
   card: StreamingCard;
   players: StreamingPlayer[];
   canAct: boolean;
+  /** Lo que la tele enseña antes del vuelo. */
+  extraWaitMs: number;
 }
 
 /** Lo que tarda el avión en la tele (FLIGHT_MS en la web). */
 const TV_FLIGHT_MS = 5000;
 
 /** Lo que pasó en el backstage. No se puede rechazar: solo se continúa. */
-export default function StreamingBackstagePanel({ card, players, canAct }: Props) {
+export default function StreamingBackstagePanel({ card, players, canAct, extraWaitMs }: Props) {
   const { t } = useTranslation();
   const { busy, run } = useStreamingAction();
   const [targetId, setTargetId] = useState<string>();
@@ -30,9 +32,10 @@ export default function StreamingBackstagePanel({ card, players, canAct }: Props
   const needsTarget = PARTNER_REQUIRED_CARDS.includes(card.cardType);
   // La tele enseña antes el viaje: el móvil no debe adelantar la carta.
   useEffect(() => {
-    const timer = setTimeout(() => setRevealed(true), TV_FLIGHT_MS);
+    const timer = setTimeout(() => setRevealed(true), extraWaitMs + TV_FLIGHT_MS);
     return () => clearTimeout(timer);
-  }, []);
+    // Solo cuenta lo que faltaba al aparecer la carta.
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!revealed) {
     return (

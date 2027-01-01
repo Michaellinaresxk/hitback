@@ -13,6 +13,9 @@ import type { StreamingPlayer } from './types';
 import { styles } from './styles';
 import { useStreamingAction } from './useStreamingAction';
 
+/** Lo que dura cada pantalla de B-SIDE en la tele (BSIDE_MS en la web). */
+const TV_BSIDE_MS = 4500;
+
 interface Props {
   roomCode: string;
   onExit: (finished: boolean) => void;
@@ -35,6 +38,8 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
   const pendingCard = state?.backstageCard;
   const pendingCity = state?.pendingCityDecision;
   const lastAnswer = realtime.lastAnswer;
+  const bSide = state?.bSide?.round === state?.round ? state?.bSide : null;
+  const bSideScreens = (bSide?.comebackId ? 1 : 0) + (bSide?.activatedIds?.length ? 1 : 0);
 
   const isFinished = state?.status === 'finished' || !!lastAnswer?.gameOver;
   const isPlaying = state?.status === 'playing' && !isFinished;
@@ -42,6 +47,9 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
   const isResolved = !!lastAnswer?.roundResolved;
   const isAsking = isPlaying && !!question && !isBetting && !isResolved;
   const myAnswer = gmPlayerId ? answers[gmPlayerId] : null;
+  // Una carta deja al GM fuera: no ve las respuestas, como cualquier otro jugador.
+  const gmBlocked = !!players.find((p) => p.id === gmPlayerId)?.isFrozen;
+  const canAnswer = players.filter((p) => !p.isFrozen);
   const pendingCount = players.filter((p) => !answers[p.id] && !p.isFrozen).length;
 
   const nameOf = (id?: string | null) => players.find((p) => p.id === id)?.name ?? '';
@@ -65,7 +73,7 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
     const send = (playerId: string) => void run(() => realtime.sendAnswer({ optionId, playerId }));
     if (gmPlayerId) return send(gmPlayerId);
     Alert.alert(t('streaming.whoAnswered'), undefined, [
-      ...players.map((p) => ({ text: p.name, onPress: () => send(p.id) })),
+      ...canAnswer.map((p) => ({ text: p.name, onPress: () => send(p.id) })),
       { text: t('common.cancel'), style: 'cancel' as const },
     ]);
   };
@@ -163,10 +171,17 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
 
       {options.length > 0 ? (
         <>
-          <Text style={styles.mist}>
-            {myAnswer ? t('streaming.answerSent') : t('streaming.yourAnswer')}
-          </Text>
-          {!myAnswer && options.map((option) => (
+          {gmBlocked ? (
+            <>
+              <Text style={styles.title}>{t('streaming.youAreOut')}</Text>
+              <Text style={styles.text}>{t('streaming.bets.blocked')}</Text>
+            </>
+          ) : (
+            <Text style={styles.mist}>
+              {myAnswer ? t('streaming.answerSent') : t('streaming.yourAnswer')}
+            </Text>
+          )}
+          {!myAnswer && !gmBlocked && options.map((option) => (
             <GlassButton
               key={option.id}
               label={`${option.id}. ${option.text}`}
@@ -182,7 +197,7 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
         <>
           <Text style={styles.text}>{t('streaming.outLoud')}</Text>
           <View style={styles.row}>
-            {players.map((p) => (
+            {canAnswer.map((p) => (
               <GlassButton key={p.id} label={p.name} disabled={busy} onPress={() => confirmWinner(p)} />
             ))}
           </View>
@@ -220,6 +235,7 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
           card={pendingCard}
           players={players}
           canAct={gmActsFor(pendingCard.playerId)}
+          extraWaitMs={bSideScreens * TV_BSIDE_MS}
         />
       )}
       {isPlaying && pendingCity && (
