@@ -815,6 +815,8 @@
       "history": "Cities visited",
       "from": "From {{city}}",
       "stopOf": "Stop {{pos}} of 21",
+      "tourStart": "Tour start",
+      "ofStops": "of 21 stops",
       "hypeLevel": "Hype: {{level}} of 3"
     },
     "noCitiesVisited": "No cities visited yet"
@@ -855,7 +857,7 @@
       "MUTE": "{{target}} is frozen and loses their next turn.",
       "STOP_BLAST": "In the next round only {{holder}} can answer; everyone else is frozen.",
       "ALLIANCE": "{{holder}} and {{target}} form a pact: if either of them answers correctly, both gain 1 pt in the next round.",
-      "FEATURING": "If {{target}} wins the round, {{holder}} receives the same points (100% / 100%).",
+      "FEATURING": "The next time {{target}} wins a round, {{holder}} gets the same points.",
       "DUEL": "In the next round only {{holder}} and {{target}} can answer; everyone else is frozen.",
       "ROYALTIES": "{{holder}} steals 1 pt from leader {{leader}}.",
       "ARTIST_HOLD": "{{leader}} is blocked for 2 rounds and cannot answer.",

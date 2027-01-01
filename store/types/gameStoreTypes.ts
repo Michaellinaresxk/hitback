@@ -128,8 +128,8 @@ export interface GameStore extends GameState {
   /**
    * Featuring 100/100
    * Llama después de awardAllianceBonus.
-   * Da los mismos puntos que el ganador al partner del featuring.
-   * El featuring se consume (uso único) — clearFeaturing() se llama desde game.tsx.
+   * Si gana el jugador elegido, el portador recibe los mismos puntos (no al revés).
+   * El featuring se consume al cobrar (uso único) — clearFeaturing() se llama desde game.tsx.
    */
   applyFeaturingBonus: (partnerId: string, pointsAwarded: number) => void;
 
