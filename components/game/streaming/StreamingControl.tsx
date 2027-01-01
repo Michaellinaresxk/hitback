@@ -54,6 +54,15 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
 
   const nameOf = (id?: string | null) => players.find((p) => p.id === id)?.name ?? '';
   const winner = nameOf(lastAnswer?.winnerId);
+  const solution = isResolved ? lastAnswer?.solution : null;
+  const isTheSong = !solution?.answer || [solution.title, solution.artist].includes(solution.answer);
+  const solutionText = solution?.title
+    ? t(isTheSong ? 'streaming.solution' : 'streaming.solutionOther', {
+        answer: solution.answer ?? '',
+        title: solution.title,
+        artist: solution.artist ?? '',
+      })
+    : null;
 
   // Cada jugador decide en su pantalla; el GM solo por sí mismo o por quien se desconectó.
   const gmActsFor = (playerId: string) =>
@@ -61,13 +70,13 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
 
   const goToNextRound = () =>
     run(async () => {
-      if (round && round.status !== 'resolved' && !isResolved) {
-        const closed = await realtime.emitGm('gm:resolve', { winnerId: null });
-        if (!closed?.success) return closed;
-      }
       realtime.setLastAnswer(null);
       return realtime.emitGm('gm:next_round');
     });
+
+  // Cierra la ronda sin abrir la siguiente: la tele tiene que contar qué pasó.
+  // Si alguien ya había acertado, el servidor le da la ronda.
+  const closeRound = () => run(() => realtime.emitGm('gm:resolve', { winnerId: null }));
 
   const answer = (optionId: string) => {
     const send = (playerId: string) => void run(() => realtime.sendAnswer({ optionId, playerId }));
@@ -145,9 +154,10 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
       <Glass style={styles.panel}>
         <Text accessibilityLiveRegion='polite' style={styles.title}>
           {!isResolved
-            ? t('streaming.firstRound')
+            ? state.round > 0 ? t('streaming.roundOver', { n: state.round }) : t('streaming.firstRound')
             : winner ? t('streaming.won', { player: winner }) : t('streaming.noWinner')}
         </Text>
+        {solutionText && <Text style={styles.text}>{solutionText}</Text>}
         <GlassButton primary={!pendingCard && !pendingCity} label={t('streaming.nextRound')} disabled={busy} onPress={() => void goToNextRound()} />
       </Glass>
     );
@@ -204,11 +214,17 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
           <GlassButton
             label={t('streaming.nobody')}
             disabled={busy}
-            onPress={() => void run(() => realtime.emitGm('gm:resolve', { winnerId: null }))}
+            onPress={() => void closeRound()}
           />
         </>
       )}
-      <GlassButton label={t('streaming.skip')} disabled={busy} onPress={() => void goToNextRound()} />
+      {options.length > 0 && (
+        <GlassButton
+          label={t(Object.keys(answers).length > 0 ? 'streaming.closeRound' : 'streaming.skip')}
+          disabled={busy}
+          onPress={() => void closeRound()}
+        />
+      )}
     </Glass>
   );
 

@@ -425,15 +425,14 @@
   "lossStreakModal": {
     "active": {
       "title": "B-Side: {{player}}",
-      "effect": "4 rounds without a right answer. The next one is worth +1 point.",
-      "card": "They will also take a Reaction Card from the deck.",
-      "button": "Got it"
+      "effect": "4 rounds without a right answer, but some of the best songs are on the B-side. The next one adds +1.",
+      "card": "To get back in the game: one Reaction Card from the physical deck.",
+      "button": "Card delivered"
     },
     "comeback": {
-      "title": "{{player}} is back!",
-      "effect": "They were on the B-Side: +1 extra point.",
-      "card": "Now take a Reaction Card from the physical deck.",
-      "button": "Card delivered"
+      "title": "B-side hit! {{player}} is back",
+      "effect": "A rough streak ends with +1 extra point.",
+      "button": "Continue"
     }
   },
   "gameEnd": {
@@ -865,7 +864,6 @@
       "BAD_REVIEW": "{{holder}} loses 1 point.",
       "MANAGEMENT_FEE": "{{holder}}'s manager took their cut: {{holder}} loses 1 point.",
       "CHARITY_SHOW": "{{leader}} gives 1 point to {{recipient}}.",
-      "B_SIDE": "{{player}} receives +1 point for the comeback.",
       "RECORD_DEAL": "If {{target}} answers correctly in the next round, {{holder}} gains 1 point."
     },
     "copyrightsApplied": "{{holder}} takes {{amount}} pt from {{target}}.",
@@ -1225,6 +1223,10 @@
     "noWinner": "Nobody got this round",
     "finished": "End of the tour",
     "winner": "{{player}} wins",
-    "youAreOut": "You sit this round out"
+    "youAreOut": "You sit this round out",
+    "closeRound": "Close the round",
+    "roundOver": "Round {{n}} is over",
+    "solution": "It was “{{title}}” by {{artist}}.",
+    "solutionOther": "It was {{answer}}. The song was “{{title}}” by {{artist}}."
   }
 }

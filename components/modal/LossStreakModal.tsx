@@ -12,7 +12,7 @@ interface LossStreakModalProps {
   onClose: () => void;
 }
 
-/** B-SIDE en Vinilo: avisa al entrar y, al remontar, manda tomar la carta del mazo. */
+/** B-SIDE no es una carta: anima a quien lleva una mala racha y celebra su remontada. */
 export default function LossStreakModal({ notice, onClose }: LossStreakModalProps) {
   const { t } = useTranslation();
   const kind = notice?.kind ?? 'active';
@@ -25,7 +25,7 @@ export default function LossStreakModal({ notice, onClose }: LossStreakModalProp
           <Vinyl size={120} playing={kind === 'comeback'} />
           <Text style={styles.title}>{t(`lossStreakModal.${kind}.title`, { player })}</Text>
           <Text style={styles.effect}>{t(`lossStreakModal.${kind}.effect`)}</Text>
-          <Text style={styles.effect}>{t(`lossStreakModal.${kind}.card`)}</Text>
+          {kind === 'active' && <Text style={styles.effect}>{t('lossStreakModal.active.card')}</Text>}
           <GlassButton primary label={t(`lossStreakModal.${kind}.button`)} onPress={onClose} style={styles.button} />
         </Glass>
       </View>
