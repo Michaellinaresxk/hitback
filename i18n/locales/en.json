@@ -1043,5 +1043,40 @@
     "coolingWarning": "{{player}} has 1 round left to release their album",
     "explain": "Hype = buzz for your next album. Save it or turn it into fans."
   },
-  "settings": "Settings"
+  "settings": "Settings",
+  "streaming": {
+    "city": {
+      "title": "🏙️ CITY · OPTIONAL",
+      "arrived": "{{player}} reached a city",
+      "explain": "They can tease, release the album or do nothing. Moving to the next round skips it.",
+      "teaser": "📣 Teaser",
+      "release": "💿 Release album",
+      "skip": "Not now",
+      "hype": "Hype: {{level}}/{{max}}",
+      "waiting": "{{player}} decides on their phone. No need to wait."
+    },
+    "bets": {
+      "title": "WAITING ROOM · BETS",
+      "explain": "Each player decides on their own screen whether to bet and how much. Start whenever you like.",
+      "bet": "🎰 Bet",
+      "noBet": "No bet",
+      "placed": "Bet +{{amount}}",
+      "declined": "No bet",
+      "undecided": "Undecided",
+      "ready": "{{done}}/{{total}} decided",
+      "blocked": "A card blocks you this round: you cannot answer or bet.",
+      "start": "▶ START ROUND"
+    },
+    "card": {
+      "waiting": "{{player}} decides on their phone.",
+      "applied": "CARD USED",
+      "confirmTitle": "There is an unused card",
+      "confirmMessage": "If you continue, {{player}}'s card is discarded.",
+      "confirm": "Continue",
+      "copyrightsPreview": "{{holder}} steals the points of the last round won by another player.",
+      "unmuted": "{{holder}} is no longer frozen."
+    },
+    "errorTitle": "Could not complete",
+    "errorMessage": "Try again"
+  }
 }

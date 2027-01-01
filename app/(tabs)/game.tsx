@@ -39,6 +39,10 @@ import { usePointsActions } from '@/hooks/usePointsActions';
 import { gameSessionService } from '@/services/GameSessionService';
 import { useRealtimeRoom } from '@/hooks/useRealtimeRoom';
 import { RealtimeRoomBadge } from '@/components/game/RealtimeRoomBadge';
+import StreamingBackstagePanel from '@/components/game/streaming/StreamingBackstagePanel';
+import StreamingBetsPanel from '@/components/game/streaming/StreamingBetsPanel';
+import StreamingCityPanel from '@/components/game/streaming/StreamingCityPanel';
+import StreamingReactionResult from '@/components/game/streaming/StreamingReactionResult';
 import { soundEffects } from '@/services/SoundEffectsService';
 import { useGameStore } from '@/store/gameStore';
 import { useTranslation } from 'react-i18next';
@@ -47,7 +51,7 @@ import { useTranslation } from 'react-i18next';
 import { REPRODUCTION_TIME_LIMIT } from '@/constants/TrackConfig';
 import { SCORE_TO_WIN } from '@/constants/Points';
 import { buildPlayerIdMap, getBackendPlayerId } from '@/utils/game/gameHelpers';
-import { REACTION_CARDS, ReactionCardType } from '@/constants/ReactionCard';
+import { PARTNER_REQUIRED_CARDS, REACTION_CARDS, ReactionCardType } from '@/constants/ReactionCard';
 
 // Screens
 import GameSetupScreen from './setup-game';
@@ -56,7 +60,6 @@ import TourLandingModal from '@/components/modal/TourLandingModal';
 import { MechanicTrigger } from '@/types/worldTour.types';
 import { TILE_MECHANICS } from '@/constants/worldTour';
 
-const PARTNER_REQUIRED_CARDS: ReactionCardType[] = ['FEATURING', 'DUEL', 'ALLIANCE', 'RECORD_DEAL'];
 
 export default function GameScreen() {
   const { t } = useTranslation();
@@ -1251,7 +1254,8 @@ export default function GameScreen() {
     const q = st?.currentRound?.question;
     const opts = q?.options || [];
     const stPlayers = st?.players || players.map((p:any)=>({id:p.id,name:p.name,score:p.score}));
-    const activePlayerId = selectedAnswerPlayerId || stPlayers[0]?.id || null;
+    const gmPlayerId: string | null = (st as any)?.gmPlayerId || null;
+    const activePlayerId = selectedAnswerPlayerId || gmPlayerId || stPlayers[0]?.id || null;
     const activePlayer = stPlayers.find((p:any) => p.id === activePlayerId) || stPlayers[0] || null;
     const myAnswer = realtime.lastAnswer;
     const myAnswerIsMine = !!myAnswer && myAnswer.playerId === activePlayer?.id;
@@ -1259,7 +1263,16 @@ export default function GameScreen() {
     const roundWinnerName = stPlayers.find((p:any) => p.id === myAnswer?.winnerId)?.name || null;
     const isBettingRound = (st as any)?.currentRound?.status === 'betting';
     const roundBets = (((st as any)?.currentRound?.bets) || {}) as Record<string, { tokenValue?: number }>;
-    const betDecisions = stPlayers.filter((p:any) => roundBets[p.id] !== undefined).length;
+    const pendingCard = (st as any)?.backstageCard || null;
+    const pendingCity = (st as any)?.pendingCityDecision || null;
+    const lastReaction = (st as any)?.lastReaction || null;
+    // Cada jugador decide en su pantalla; el GM solo por sí mismo o por quien se desconectó.
+    const gmActsFor = (playerId: string) =>
+      !gmPlayerId || playerId === gmPlayerId || !stPlayers.find((p:any) => p.id === playerId)?.connected;
+    const goToNextRound = async () => {
+      realtime.setLastAnswer(null);
+      await realtime.emitGm('gm:next_round');
+    };
     const roundAnswers = (((st as any)?.currentRound?.answers) || {}) as Record<string, any>;
     const myRoundAnswer = activePlayer?.id ? roundAnswers[activePlayer.id] : null;
     const pendingAnswerCount = stPlayers.filter((p:any) => !roundAnswers[p.id] && !p.isFrozen).length;
@@ -1292,7 +1305,6 @@ export default function GameScreen() {
                   <Text style={{ color:'#fff', fontWeight:'800' }}>▶ Iniciar juego</Text>
                 </TouchableOpacity>
               )}
-              {(st as any)?.pendingCityDecision && <Text style={{ color:'#FCD34D', fontWeight:'700', alignSelf:'center' }}>Resuelve la decisión de ciudad primero</Text>}
               <TouchableOpacity style={{ backgroundColor:'#334155', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }} onPress={() => setShowStreamingPlayers(v=>!v)}>
                 <Text style={{ color:'#fff', fontWeight:'700' }}>👥 Sala</Text>
               </TouchableOpacity>
@@ -1342,101 +1354,27 @@ export default function GameScreen() {
           </View>
           )}
 
-          {(st as any)?.backstageCard && (
-            <View style={{ backgroundColor:'#2A1A10', borderRadius:16, padding:16, borderWidth:1, borderColor:'#F59E0B', marginBottom:12 }}>
-              <Text style={{ color:'#FCD34D', marginBottom:8, fontWeight:'800' }}>🎟️ BACKSTAGE CARD</Text>
-              <Text style={{ color:'#fff', fontSize:22, fontWeight:'900', marginBottom:6 }}>{(st as any).backstageCard.cardType}</Text>
-              <Text style={{ color:'#CBD5E1', marginBottom:12 }}>
-                Para: {stPlayers.find((p:any)=>p.id===(st as any).backstageCard.playerId)?.name || (st as any).backstageCard.playerId} · pos {(st as any).backstageCard.position}
-              </Text>
-              <View style={{ flexDirection:'row', gap:10, flexWrap:'wrap' }}>
-                <TouchableOpacity
-                  style={{ backgroundColor:'#B45309', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }}
-                  onPress={async () => {
-                    const bc = (st as any).backstageCard;
-                    if (!bc) return;
-                    try {
-                      // Simple apply: no-target cards work directly; targeted cards need manual handling for now.
-                      const needsTarget = ['DUEL','FEATURING','ALLIANCE','RECORD_DEAL','COPYRIGHTS','CHARITY_SHOW'].includes(String(bc.cardType));
-                      if (needsTarget) {
-                        const candidates = stPlayers.filter((p:any) => p.id !== bc.playerId);
-                        if (candidates.length === 0) {
-                          Alert.alert('Sin objetivo', 'No hay otro jugador para esta carta.');
-                          return;
-                        }
-                        Alert.alert('Elegir objetivo', `Carta ${bc.cardType}: elige el jugador objetivo`, [
-                          ...candidates.map((p:any) => ({ text: p.name, onPress: async () => {
-                            const res = await gameSessionService.applyReactionCard({ sourcePlayerId: bc.playerId, cardType: bc.cardType, targetPlayerId: p.id });
-                            if (!res?.success) Alert.alert('No se pudo usar', res?.error || 'Error');
-                          }})),
-                          { text: 'Cancelar', style: 'cancel' as const },
-                        ]);
-                        return;
-                      }
-                      const res = await gameSessionService.applyReactionCard({ sourcePlayerId: bc.playerId, cardType: bc.cardType });
-                      if (!res?.success) Alert.alert('No se pudo usar', res?.error || 'Error');
-                    } catch (e:any) {
-                      Alert.alert('Error', e?.message || 'No se pudo usar la carta');
-                    }
-                  }}
-                >
-                  <Text style={{ color:'#fff', fontWeight:'800' }}>Usar carta</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={{ backgroundColor:'#475569', paddingVertical:12, paddingHorizontal:14, borderRadius:12 }}
-                  onPress={async () => {
-                    const bc = (st as any).backstageCard;
-                    if (!bc) return;
-                    try {
-                      const res = await gameSessionService.discardBackstageCard(bc.playerId);
-                      if (!res?.success) Alert.alert('No se pudo descartar', res?.error || 'Error');
-                    } catch (e:any) {
-                      Alert.alert('Error', e?.message || 'No se pudo descartar');
-                    }
-                  }}
-                >
-                  <Text style={{ color:'#fff', fontWeight:'800' }}>Descartar</Text>
-                </TouchableOpacity>
-              </View>
-              <Text style={{ color:'#9CA3AF', marginTop:10, fontSize:12 }}>Debes usar o descartar antes de continuar.</Text>
-            </View>
+          {lastReaction && <StreamingReactionResult event={lastReaction} players={stPlayers} />}
+
+          {pendingCard && (
+            <StreamingBackstagePanel
+              key={`${pendingCard.playerId}-${pendingCard.position}`}
+              card={pendingCard}
+              players={stPlayers}
+              canAct={gmActsFor(pendingCard.playerId)}
+            />
           )}
 
-          {(st as any)?.pendingCityDecision && (
-            <View style={{ backgroundColor:'#2A1A4A', borderRadius:16, padding:16, borderWidth:1, borderColor:'#8B5CF6', marginBottom:12 }}>
-              <Text style={{ color:'#D8B4FE', marginBottom:8, fontWeight:'800' }}>DECISIÓN DE CIUDAD</Text>
-              <Text style={{ color:'#fff', fontSize:20, fontWeight:'900', marginBottom:6 }}>
-                {st?.players?.find((p:any)=>p.id===(st as any).pendingCityDecision?.playerId)?.name || 'Jugador'} llegó a una ciudad
-              </Text>
-              <Text style={{ color:'#CBD5E1', marginBottom:14 }}>Elige qué hacer con su hype.</Text>
-              <View style={{ flexDirection:'row', gap:10 }}>
-                <TouchableOpacity
-                  style={{ flex:1, backgroundColor:'#2563EB', paddingVertical:14, borderRadius:12, alignItems:'center' }}
-                  onPress={async () => {
-                    const d = (st as any).pendingCityDecision;
-                    if (!d) return;
-                    try { await gameSessionService.submitCityDecision({ playerId: d.playerId, position: d.position, choice: 'teaser' }); }
-                    catch (e:any) { Alert.alert('Error', e?.message || 'No se pudo enviar la decisión'); }
-                  }}
-                >
-                  <Text style={{ color:'#fff', fontWeight:'900' }}>📣 Teaser</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={{ flex:1, backgroundColor:'#D97706', paddingVertical:14, borderRadius:12, alignItems:'center' }}
-                  onPress={async () => {
-                    const d = (st as any).pendingCityDecision;
-                    if (!d) return;
-                    try { await gameSessionService.submitCityDecision({ playerId: d.playerId, position: d.position, choice: 'release' }); }
-                    catch (e:any) { Alert.alert('Error', e?.message || 'No se pudo enviar la decisión'); }
-                  }}
-                >
-                  <Text style={{ color:'#fff', fontWeight:'900' }}>💿 Lanzar disco</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
+          {pendingCity && (
+            <StreamingCityPanel
+              decision={pendingCity}
+              player={stPlayers.find((p:any) => p.id === pendingCity.playerId)}
+              hypeMax={(st as any)?.hype?.max ?? 0}
+              canAct={gmActsFor(pendingCity.playerId)}
+            />
           )}
 
-          {roundResolved && roundWinnerName && !(st as any)?.pendingCityDecision && !(st as any)?.backstageCard && (
+          {roundResolved && roundWinnerName && !pendingCity && !pendingCard && (
             <View style={{ backgroundColor:'#1B1240', borderRadius:14, padding:12, borderWidth:1, borderColor:'#8B5CF6', marginBottom:12 }}>
               <Text style={{ color:'#D8B4FE', fontWeight:'800' }}>✅ {roundWinnerName} acertó y viajó a la ciudad. La TV muestra el venue automáticamente.</Text>
             </View>
@@ -1451,89 +1389,28 @@ export default function GameScreen() {
                 await realtime.emitGm('gm:next_round');
                 return;
               }
-              const hasPending = !!(st as any)?.pendingCityDecision || !!(st as any)?.backstageCard;
-              if (hasPending) {
-                Alert.alert(
-                  'Hay algo pendiente',
-                  (st as any)?.pendingCityDecision ? 'Resuelve la decisión de ciudad (Teaser/Lanzar disco) o usa "Continuar" dentro de ese panel.' : 'Usa o descarta la Backstage Card primero.',
-                );
+              if (pendingCard) {
+                const owner = stPlayers.find((p:any) => p.id === pendingCard.playerId)?.name ?? '';
+                Alert.alert(t('streaming.card.confirmTitle'), t('streaming.card.confirmMessage', { player: owner }), [
+                  { text: t('bettingModal.buttons.cancel'), style: 'cancel' },
+                  { text: t('streaming.card.confirm'), onPress: () => { void goToNextRound(); } },
+                ]);
                 return;
               }
-              realtime.setLastAnswer(null);
-              await realtime.emitGm('gm:next_round');
+              await goToNextRound();
             }}>
               <Text style={{ color:'#111827', fontWeight:'900', fontSize:16 }}>⏭ CONTINUAR / SIGUIENTE RONDA</Text>
             </TouchableOpacity>
           )}
 
           {isBettingRound && (
-            <View style={{ backgroundColor:'#151B31', borderRadius:16, padding:16, borderWidth:1, borderColor:'#6366F1', marginBottom:12 }}>
-              <Text style={{ color:'#C7D2FE', marginBottom:6, fontWeight:'800' }}>SALA DE ESPERA · APUESTAS</Text>
-              <Text style={{ color:'#9CA3AF', marginBottom:12 }}>Los jugadores eligen su token en el celular. Puedes empezar aunque falte alguien.</Text>
-              <View style={{ gap:8, marginBottom:14 }}>
-                {stPlayers.map((p:any) => {
-                  const b = roundBets[p.id];
-                  const decided = b !== undefined;
-                  const label = !decided ? 'Pensando…' : (Number(b?.tokenValue) === 0 ? 'No apuesta' : `Apostó +${b?.tokenValue}`);
-                  const availableTokens = Array.isArray(p.availableTokens) ? p.availableTokens : [1,2,3];
-                  return (
-                    <View key={p.id} style={{ paddingVertical:10, paddingHorizontal:12, borderRadius:12, backgroundColor: decided ? '#1E1B4B' : '#0F1530', borderWidth:1, borderColor: decided ? '#6366F1' : '#2A335A' }}>
-                      <View style={{ flexDirection:'row', justifyContent:'space-between', alignItems:'center' }}>
-                        <Text style={{ color:'#fff', fontWeight:'700' }}>{p.name}</Text>
-                        <Text style={{ color: decided ? (Number(b?.tokenValue) === 0 ? '#CBD5E1' : '#86EFAC') : '#94A3B8', fontWeight:'800' }}>{label}</Text>
-                      </View>
-                      {!decided && (
-                        <View style={{ flexDirection:'row', gap:8, marginTop:10, flexWrap:'wrap' }}>
-                          {[1,2,3].map((tok) => {
-                            const used = !availableTokens.includes(tok);
-                            return (
-                              <TouchableOpacity
-                                key={tok}
-                                disabled={used}
-                                style={{ backgroundColor: used ? '#1F2937' : '#334155', paddingVertical:8, paddingHorizontal:12, borderRadius:10, opacity: used ? 0.4 : 1 }}
-                                onPress={async () => {
-                                  try {
-                                    const res: any = await gameSessionService.placeBet(p.id, tok);
-                                    if (res?.success === false) Alert.alert('No se pudo apostar', res?.error || 'Intenta de nuevo');
-                                  } catch (e:any) {
-                                    Alert.alert('No se pudo apostar', e?.message || 'Intenta de nuevo');
-                                  }
-                                }}
-                              >
-                                <Text style={{ color:'#fff', fontWeight:'800' }}>+{tok}</Text>
-                              </TouchableOpacity>
-                            );
-                          })}
-                          <TouchableOpacity
-                            style={{ backgroundColor:'#475569', paddingVertical:8, paddingHorizontal:12, borderRadius:10 }}
-                            onPress={async () => {
-                              try {
-                                const res: any = await gameSessionService.placeBet(p.id, 0);
-                                if (res?.success === false) Alert.alert('No se pudo registrar', res?.error || 'Intenta de nuevo');
-                              } catch (e:any) {
-                                Alert.alert('No se pudo registrar', e?.message || 'Intenta de nuevo');
-                              }
-                            }}
-                          >
-                            <Text style={{ color:'#fff', fontWeight:'700' }}>No apuesta</Text>
-                          </TouchableOpacity>
-                        </View>
-                      )}
-                    </View>
-                  );
-                })}
-                {stPlayers.length === 0 && <Text style={{ color:'#9CA3AF' }}>Sin jugadores.</Text>}
-              </View>
-              <Text style={{ color:'#E5E7EB', fontWeight:'800', marginBottom:10 }}>{betDecisions}/{stPlayers.length} listos</Text>
-              <TouchableOpacity style={{ backgroundColor:'#22C55E', paddingVertical:16, paddingHorizontal:16, borderRadius:14, alignItems:'center' }} onPress={async () => {
-                const ack = await realtime.emitGm('gm:start_round');
-                if (!ack?.success) {
-                  Alert.alert('No se pudo iniciar la ronda', ack?.error?.message || 'Intenta de nuevo');
-                }
-              }}>
-                <Text style={{ color:'#052E16', fontWeight:'900', fontSize:16 }}>▶ EMPEZAR RONDA</Text>
-              </TouchableOpacity>
-            </View>
+            <StreamingBetsPanel
+              roundNumber={(st as any).currentRound.roundNumber}
+              players={stPlayers}
+              bets={roundBets}
+              gmPlayerId={gmPlayerId}
+              onStartRound={() => realtime.emitGm('gm:start_round')}
+            />
           )}
 
           {!q && !roundResolved && !isBettingRound && st?.status === 'playing' && (
@@ -1562,7 +1439,6 @@ export default function GameScreen() {
                   style={{ backgroundColor: bg, borderWidth:1, borderColor: border, padding:14, borderRadius:14, marginBottom:10, opacity: canAnswer ? 1 : 0.9 }}
                   onPress={async () => {
                     if (!stPlayers.length) return;
-                    const gmPlayerId = (st as any)?.gmPlayerId || null;
                     const sendFor = async (pid: string) => {
                       const ack = await realtime.sendAnswer({ optionId: opt.id, playerId: pid });
                       if (!ack?.success) Alert.alert('No se pudo responder', ack?.error?.message || 'Intenta de nuevo');

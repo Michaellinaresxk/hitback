@@ -768,7 +768,7 @@ class GameSessionService {
   async submitCityDecision(command: {
     playerId: string;
     position: number;
-    choice: 'teaser' | 'release';
+    choice: 'teaser' | 'release' | 'skip';
   }): Promise<{
     success: boolean;
     result?: CityDecisionResult;

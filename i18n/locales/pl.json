@@ -1043,5 +1043,40 @@
     "coolingWarning": "{{player}} ma 1 rundę, aby wydać płytę",
     "explain": "Hype = oczekiwanie na Twój następny album. Zbieraj go albo zamień na fanów."
   },
-  "settings": "Ustawienia"
+  "settings": "Ustawienia",
+  "streaming": {
+    "city": {
+      "title": "🏙️ MIASTO · OPCJONALNIE",
+      "arrived": "{{player}} dociera do miasta",
+      "explain": "Może wypuścić teaser, wydać płytę albo nic nie robić. Przejście do następnej rundy to pomija.",
+      "teaser": "📣 Teaser",
+      "release": "💿 Wydaj płytę",
+      "skip": "Nie teraz",
+      "hype": "Hype: {{level}}/{{max}}",
+      "waiting": "{{player}} decyduje na swoim telefonie. Nie trzeba czekać."
+    },
+    "bets": {
+      "title": "POCZEKALNIA · ZAKŁADY",
+      "explain": "Każdy gracz decyduje na swoim ekranie, czy i ile postawić. Zacznij, kiedy chcesz.",
+      "bet": "🎰 Postaw",
+      "noBet": "Nie obstawiam",
+      "placed": "Stawka +{{amount}}",
+      "declined": "Nie obstawia",
+      "undecided": "Bez decyzji",
+      "ready": "Zdecydowało: {{done}}/{{total}}",
+      "blocked": "Karta blokuje Cię w tej rundzie: nie możesz odpowiadać ani obstawiać.",
+      "start": "▶ ROZPOCZNIJ RUNDĘ"
+    },
+    "card": {
+      "waiting": "{{player}} decyduje na swoim telefonie.",
+      "applied": "KARTA UŻYTA",
+      "confirmTitle": "Jest niewykorzystana karta",
+      "confirmMessage": "Jeśli przejdziesz dalej, karta gracza {{player}} przepadnie.",
+      "confirm": "Dalej",
+      "copyrightsPreview": "{{holder}} kradnie punkty z ostatniej rundy wygranej przez innego gracza.",
+      "unmuted": "{{holder}} nie jest już zamrożony."
+    },
+    "errorTitle": "Nie udało się",
+    "errorMessage": "Spróbuj ponownie"
+  }
 }

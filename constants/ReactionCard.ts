@@ -36,6 +36,9 @@ export interface ReactionCardPickerModalProps {
   onClose: () => void;
 }
 
+/** Cartas que necesitan elegir a otro jugador (mínimo 3 en la partida). */
+export const PARTNER_REQUIRED_CARDS: ReactionCardType[] = ['FEATURING', 'DUEL', 'ALLIANCE', 'RECORD_DEAL'];
+
 export const REACTION_CARDS: ReactionCardDef[] = [
   {
     type: 'MUTE',

@@ -1043,5 +1043,40 @@
     "coolingWarning": "A {{player}} le queda 1 ronda para lanzar su disco",
     "explain": "Hype = expectativa por tu próximo disco. Guárdalo o conviértelo en fans."
   },
-  "settings": "Configuración"
+  "settings": "Configuración",
+  "streaming": {
+    "city": {
+      "title": "🏙️ CIUDAD · OPCIONAL",
+      "arrived": "{{player}} llegó a una ciudad",
+      "explain": "Puede sacar un teaser, lanzar el disco o no hacer nada. Si sigues a la próxima ronda, se omite.",
+      "teaser": "📣 Teaser",
+      "release": "💿 Lanzar disco",
+      "skip": "Ahora no",
+      "hype": "Hype: {{level}}/{{max}}",
+      "waiting": "{{player}} decide en su celular. No hace falta esperar."
+    },
+    "bets": {
+      "title": "SALA DE ESPERA · APUESTAS",
+      "explain": "Cada jugador decide en su pantalla si apuesta y cuánto. Puedes empezar cuando quieras.",
+      "bet": "🎰 Apostar",
+      "noBet": "No apostar",
+      "placed": "Apostó +{{amount}}",
+      "declined": "No apuesta",
+      "undecided": "Sin decidir",
+      "ready": "{{done}}/{{total}} decididos",
+      "blocked": "Una carta te bloquea esta ronda: no puedes responder ni apostar.",
+      "start": "▶ EMPEZAR RONDA"
+    },
+    "card": {
+      "waiting": "{{player}} decide en su celular.",
+      "applied": "CARTA USADA",
+      "confirmTitle": "Hay una carta sin usar",
+      "confirmMessage": "Si sigues, la carta de {{player}} se descarta.",
+      "confirm": "Seguir",
+      "copyrightsPreview": "{{holder}} roba los puntos de la última ronda que ganó otro jugador.",
+      "unmuted": "{{holder}} ya no está congelado."
+    },
+    "errorTitle": "No se pudo completar",
+    "errorMessage": "Intenta de nuevo"
+  }
 }
