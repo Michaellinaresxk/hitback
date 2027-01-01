@@ -425,15 +425,14 @@
   "lossStreakModal": {
     "active": {
       "title": "B-Side: {{player}}",
-      "effect": "4 rondas sin acertar. Su próxima respuesta correcta vale +1 punto.",
-      "card": "Además, al acertar tomará una Reaction Card del mazo.",
-      "button": "Entendido"
+      "effect": "4 rondas sin acertar, pero los mejores temas a veces están en el lado B. El próximo acierto suma +1.",
+      "card": "Para volver a la partida: una Reaction Card del mazo físico.",
+      "button": "Carta entregada"
     },
     "comeback": {
-      "title": "¡{{player}} remonta!",
-      "effect": "Estaba en B-Side: gana +1 punto extra.",
-      "card": "Ahora toma una Reaction Card del mazo físico.",
-      "button": "Carta entregada"
+      "title": "¡Temazo del lado B! {{player}} remonta",
+      "effect": "Llevaba una mala racha y vuelve con +1 punto extra.",
+      "button": "Continuar"
     }
   },
   "gameEnd": {
@@ -865,7 +864,6 @@
       "BAD_REVIEW": "{{holder}} pierde 1 punto.",
       "MANAGEMENT_FEE": "El manager de {{holder}} cobró su comisión: {{holder}} pierde 1 punto.",
       "CHARITY_SHOW": "{{leader}} le regala 1 punto a {{recipient}}.",
-      "B_SIDE": "{{player}} recibe +1 punto por su remontada.",
       "RECORD_DEAL": "Si {{target}} acierta en la próxima ronda, {{holder}} gana 1 punto."
     },
     "copyrightsApplied": "{{holder}} roba {{amount}} pt a {{target}}.",
@@ -1225,6 +1223,10 @@
     "noWinner": "Nadie acertó esta ronda",
     "finished": "Fin de la gira",
     "winner": "Gana {{player}}",
-    "youAreOut": "No respondes esta ronda"
+    "youAreOut": "No respondes esta ronda",
+    "closeRound": "Cerrar la ronda",
+    "roundOver": "Ronda {{n}} terminada",
+    "solution": "Era «{{title}}», de {{artist}}.",
+    "solutionOther": "Era {{answer}}. Sonaba «{{title}}», de {{artist}}."
   }
 }

@@ -18,7 +18,7 @@ export interface ReactionCardEffectNames {
 }
 
 interface Props {
-  cardType: ReactionCardType | 'B_SIDE';
+  cardType: ReactionCardType;
   names?: ReactionCardEffectNames;
   style?: StyleProp<TextStyle>;
   numberOfLines?: number;

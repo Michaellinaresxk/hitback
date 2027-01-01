@@ -425,15 +425,14 @@
   "lossStreakModal": {
     "active": {
       "title": "B-Side: {{player}}",
-      "effect": "4 rundy bez dobrej odpowiedzi. Następna dobra odpowiedź daje +1 punkt.",
-      "card": "Do tego dojdzie Reaction Card z talii.",
-      "button": "Rozumiem"
+      "effect": "4 rundy bez dobrej odpowiedzi, ale najlepsze utwory bywają na stronie B. Następna daje +1.",
+      "card": "Na powrót do gry: jedna Reaction Card z fizycznej talii.",
+      "button": "Karta przekazana"
     },
     "comeback": {
-      "title": "{{player}} wraca do gry!",
-      "effect": "Strona B daje +1 dodatkowy punkt.",
-      "card": "Teraz czas na Reaction Card z fizycznej talii.",
-      "button": "Karta przekazana"
+      "title": "Hit ze strony B! {{player}} wraca",
+      "effect": "Koniec złej passy: +1 dodatkowy punkt.",
+      "button": "Dalej"
     }
   },
   "gameEnd": {
@@ -865,7 +864,6 @@
       "BAD_REVIEW": "{{holder}} traci 1 pkt.",
       "MANAGEMENT_FEE": "Manager {{holder}} pobrał prowizję: {{holder}} traci 1 pkt.",
       "CHARITY_SHOW": "{{leader}} daje 1 pkt graczowi {{recipient}}.",
-      "B_SIDE": "{{player}} otrzymuje +1 pkt za powrót.",
       "RECORD_DEAL": "Jeśli {{target}} trafi w następnej rundzie, {{holder}} dostaje 1 punkt."
     },
     "copyrightsApplied": "{{holder}} zabiera {{amount}} pkt graczowi {{target}}.",
@@ -1225,6 +1223,10 @@
     "noWinner": "Nikt nie trafił w tej rundzie",
     "finished": "Koniec trasy",
     "winner": "Wygrywa {{player}}",
-    "youAreOut": "Nie odpowiadasz w tej rundzie"
+    "youAreOut": "Nie odpowiadasz w tej rundzie",
+    "closeRound": "Zakończ rundę",
+    "roundOver": "Koniec rundy {{n}}",
+    "solution": "To było „{{title}}”, {{artist}}.",
+    "solutionOther": "Odpowiedź: {{answer}}. Grało „{{title}}”, {{artist}}."
   }
 }
