@@ -1,9 +1,11 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import FloatingDockTabBar from '@/components/tabs_components/FloatingDockTabBar';
 import { TabBarIcon } from '@/components/Tabbaricon';
+import { Scene } from '@/components/ui/Glass';
 
 export default function TabLayout() {
   const { t } = useTranslation();
@@ -14,6 +16,13 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
       }}
+      // Fondo propio y opaco: las pestañas anteriores siguen montadas debajo.
+      screenLayout={({ children }) => (
+        <View style={{ flex: 1 }}>
+          <Scene />
+          {children}
+        </View>
+      )}
     >
       <Tabs.Screen
         name='index'

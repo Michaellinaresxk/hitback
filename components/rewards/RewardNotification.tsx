@@ -16,6 +16,7 @@ import {
 } from '@/helpers/gameUI.helpers';
 import { RewardItem } from './RewardItem';
 import { useTranslation } from 'react-i18next';
+import { theme } from '@/constants/theme';
 
 const { width, height } = Dimensions.get('window');
 
@@ -89,7 +90,7 @@ export default function RewardNotification({
         >
           <View style={styles.header}>
             <View style={styles.heroIconWrap}>
-              <IconSymbol name={visual.icon} size={40} color='#FFFFFF' />
+              <IconSymbol name={visual.icon} size={40} color={theme.ink} />
             </View>
             <Text style={styles.title}>
               {t(`difficulty.${difficulty}.title`)}
@@ -109,7 +110,7 @@ export default function RewardNotification({
               {bonusTokens > 0 && (
                 <RewardItem
                   icon='bitcoinsign.circle.fill'
-                  iconColor='#FCD34D'
+                  iconColor={theme.lamp}
                   title={t('rewards.tokens_bonus')}
                   description={`+${bonusTokens} ${t(
                     bonusTokens > 1
@@ -122,7 +123,7 @@ export default function RewardNotification({
               {powerCardWon && (
                 <RewardItem
                   icon='bolt.fill'
-                  iconColor='#C4B5FD'
+                  iconColor={theme.ink}
                   title={t('rewards.power_card')}
                   description={powerCardWon.name}
                   subtext={powerCardWon.description}
@@ -133,7 +134,7 @@ export default function RewardNotification({
                 <RewardItem
                   key={i}
                   icon='flame.fill'
-                  iconColor='#FDBA74'
+                  iconColor={theme.lamp}
                   title={t('rewards.combo')}
                   description={getComboDescription(combo, t)}
                 />
@@ -145,7 +146,7 @@ export default function RewardNotification({
             <IconSymbol
               name='checkmark.circle.fill'
               size={24}
-              color='#FFFFFF'
+              color={theme.ink}
             />
             <Text style={styles.continueText}>{t('rewards.continue')}</Text>
           </TouchableOpacity>
@@ -158,7 +159,7 @@ export default function RewardNotification({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.8)',
+    backgroundColor: theme.scrim,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -184,19 +185,19 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontWeight: '700',
+    color: theme.ink,
     marginBottom: 5,
   },
   playerName: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: theme.ink,
     marginBottom: 10,
   },
   message: {
     fontSize: 16,
-    color: '#FFFFFF',
+    color: theme.ink,
     textAlign: 'center',
     opacity: 0.9,
   },
@@ -210,7 +211,7 @@ const styles = StyleSheet.create({
   rewardsTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: theme.ink,
     textAlign: 'center',
     marginBottom: 15,
   },
@@ -240,18 +241,18 @@ const styles = StyleSheet.create({
   rewardTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: theme.ink,
     marginBottom: 2,
   },
   rewardDescription: {
     fontSize: 14,
-    color: '#FFFFFF',
+    color: theme.ink,
     fontWeight: '600',
     marginBottom: 2,
   },
   rewardSubtext: {
     fontSize: 12,
-    color: '#FFFFFF',
+    color: theme.ink,
     opacity: 0.8,
   },
   continueButton: {
@@ -262,12 +263,12 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     borderRadius: 25,
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: theme.edge,
   },
   continueText: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: theme.ink,
     marginLeft: 8,
   },
 });

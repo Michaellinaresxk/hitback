@@ -8,12 +8,13 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { styles } from './styles';
+import { theme } from '@/constants/theme';
 
 interface ParticleEffectProps {
   isVisible: boolean;
 }
 
-const PARTICLE_COLORS = ['#3B82F6', '#8B5CF6', '#F59E0B', '#10B981'];
+const PARTICLE_COLORS = [theme.mist, theme.mist, theme.lamp, theme.ok];
 const PARTICLE_COUNT = 6;
 
 export default function ParticleEffect({ isVisible }: ParticleEffectProps) {

@@ -751,24 +751,10 @@ class GameSessionService {
     });
   }
 
-  async discardBackstageCard(playerId?: string): Promise<{
-    success: boolean;
-    discarded?: boolean;
-    session?: GameSession;
-    error?: string;
-  }> {
-    const id = this.currentSessionId;
-    if (!id) throw new Error('No hay sesión activa');
-    return this.fetchAPI(`/session/${id}/backstage/discard`, {
-      method: 'POST',
-      body: JSON.stringify(playerId ? { playerId } : {}),
-    });
-  }
-
   async submitCityDecision(command: {
     playerId: string;
     position: number;
-    choice: 'teaser' | 'release';
+    choice: 'teaser' | 'release' | 'skip';
   }): Promise<{
     success: boolean;
     result?: CityDecisionResult;

@@ -1,0 +1,268 @@
+import React from 'react';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Glass, GlassButton } from '@/components/ui/Glass';
+import { theme } from '@/constants/theme';
+import { useRealtimeRoom } from '@/hooks/useRealtimeRoom';
+import StreamingBackstagePanel from './StreamingBackstagePanel';
+import StreamingBetsPanel from './StreamingBetsPanel';
+import StreamingCityPanel from './StreamingCityPanel';
+import StreamingReactionResult from './StreamingReactionResult';
+import type { StreamingPlayer } from './types';
+import { styles } from './styles';
+import { useStreamingAction } from './useStreamingAction';
+
+interface Props {
+  roomCode: string;
+  onExit: (finished: boolean) => void;
+}
+
+/** Mando del GM en Streaming. La partida se ve en la tele; aquí se lleva el ritmo. */
+export default function StreamingControl({ roomCode, onExit }: Props) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const realtime = useRealtimeRoom(true);
+  const { busy, run } = useStreamingAction();
+
+  const state = realtime.publicState;
+  const round = state?.currentRound;
+  const question = round?.question;
+  const options: { id: string; text: string }[] = question?.options ?? [];
+  const players: StreamingPlayer[] = state?.players ?? [];
+  const gmPlayerId: string | null = state?.gmPlayerId ?? null;
+  const answers: Record<string, unknown> = round?.answers ?? {};
+  const pendingCard = state?.backstageCard;
+  const pendingCity = state?.pendingCityDecision;
+  const lastAnswer = realtime.lastAnswer;
+
+  const isFinished = state?.status === 'finished' || !!lastAnswer?.gameOver;
+  const isPlaying = state?.status === 'playing' && !isFinished;
+  const isBetting = round?.status === 'betting';
+  const isResolved = !!lastAnswer?.roundResolved;
+  const isAsking = isPlaying && !!question && !isBetting && !isResolved;
+  const myAnswer = gmPlayerId ? answers[gmPlayerId] : null;
+  const pendingCount = players.filter((p) => !answers[p.id] && !p.isFrozen).length;
+
+  const nameOf = (id?: string | null) => players.find((p) => p.id === id)?.name ?? '';
+  const winner = nameOf(lastAnswer?.winnerId);
+
+  // Cada jugador decide en su pantalla; el GM solo por sí mismo o por quien se desconectó.
+  const gmActsFor = (playerId: string) =>
+    !gmPlayerId || playerId === gmPlayerId || !players.find((p) => p.id === playerId)?.connected;
+
+  const goToNextRound = () =>
+    run(async () => {
+      if (round && round.status !== 'resolved' && !isResolved) {
+        const closed = await realtime.emitGm('gm:resolve', { winnerId: null });
+        if (!closed?.success) return closed;
+      }
+      realtime.setLastAnswer(null);
+      return realtime.emitGm('gm:next_round');
+    });
+
+  const answer = (optionId: string) => {
+    const send = (playerId: string) => void run(() => realtime.sendAnswer({ optionId, playerId }));
+    if (gmPlayerId) return send(gmPlayerId);
+    Alert.alert(t('streaming.whoAnswered'), undefined, [
+      ...players.map((p) => ({ text: p.name, onPress: () => send(p.id) })),
+      { text: t('common.cancel'), style: 'cancel' as const },
+    ]);
+  };
+
+  const confirmWinner = (player: StreamingPlayer) =>
+    Alert.alert(t('streaming.confirmWinner', { player: player.name }), undefined, [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('streaming.yesWinner'), onPress: () => void run(() => realtime.emitGm('gm:resolve', { winnerId: player.id })) },
+    ]);
+
+  const confirmRelease = (player: StreamingPlayer) =>
+    Alert.alert(t('streaming.releaseTitle', { player: player.name }), t('streaming.releaseText'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('streaming.release'), onPress: () => void run(() => realtime.emitGm('gm:release_player', { playerId: player.id })) },
+    ]);
+
+  const renderStatus = () => {
+    if (!state?.sessionId) {
+      return (
+        <Glass style={styles.panel}>
+          <Text accessibilityLiveRegion='polite' style={styles.text}>
+            {t(realtime.error ? 'streaming.connectError' : 'streaming.connecting')}
+          </Text>
+          {realtime.error && <GlassButton label={t('common.back')} onPress={() => onExit(false)} />}
+        </Glass>
+      );
+    }
+    if (isFinished) {
+      const champion = [...players].sort((a, b) => b.score - a.score)[0];
+      return (
+        <Glass style={styles.panel}>
+          <View style={styles.tight}>
+            <Text style={styles.mist}>{t('streaming.finished')}</Text>
+            <Text style={styles.question}>{t('streaming.winner', { player: champion?.name ?? '' })}</Text>
+          </View>
+          <GlassButton primary label={t('gameEnd.mainMenu')} onPress={() => onExit(true)} />
+        </Glass>
+      );
+    }
+    if (!isPlaying) {
+      return (
+        <Glass style={styles.panel}>
+          <View style={styles.tight}>
+            <Text style={styles.title}>{t('streaming.lobbyTitle')}</Text>
+            <Text style={styles.mist}>{t('streaming.lobbyText')}</Text>
+          </View>
+          <GlassButton
+            primary
+            label={t('streaming.startGame')}
+            disabled={busy}
+            onPress={() => void run(() => realtime.emitGm('gm:start_game'))}
+          />
+        </Glass>
+      );
+    }
+    if (isBetting) {
+      return (
+        <StreamingBetsPanel
+          roundNumber={round.roundNumber}
+          players={players}
+          bets={round.bets ?? {}}
+          gmPlayerId={gmPlayerId}
+          onStartRound={() => realtime.emitGm('gm:start_round')}
+        />
+      );
+    }
+    if (isAsking) return renderQuestion();
+    return (
+      <Glass style={styles.panel}>
+        <Text accessibilityLiveRegion='polite' style={styles.title}>
+          {!isResolved
+            ? t('streaming.firstRound')
+            : winner ? t('streaming.won', { player: winner }) : t('streaming.noWinner')}
+        </Text>
+        <GlassButton primary={!pendingCard && !pendingCity} label={t('streaming.nextRound')} disabled={busy} onPress={() => void goToNextRound()} />
+      </Glass>
+    );
+  };
+
+  const renderQuestion = () => (
+    <Glass style={styles.panel}>
+      <View style={styles.tight}>
+        <Text style={styles.mist}>{t('streaming.round', { n: round.roundNumber })}</Text>
+        <Text style={styles.question}>{question.text}</Text>
+      </View>
+
+      {!!round.track?.audioUrl && (
+        <GlassButton
+          primary={options.length > 0}
+          label={t('streaming.playSong')}
+          disabled={busy}
+          onPress={() => void run(() => realtime.emitGm('gm:play_audio'))}
+        />
+      )}
+
+      {options.length > 0 ? (
+        <>
+          <Text style={styles.mist}>
+            {myAnswer ? t('streaming.answerSent') : t('streaming.yourAnswer')}
+          </Text>
+          {!myAnswer && options.map((option) => (
+            <GlassButton
+              key={option.id}
+              label={`${option.id}. ${option.text}`}
+              disabled={busy}
+              onPress={() => answer(option.id)}
+            />
+          ))}
+          <Text accessibilityLiveRegion='polite' style={styles.mist}>
+            {pendingCount > 0 ? t('streaming.pending', { count: pendingCount }) : t('streaming.allAnswered')}
+          </Text>
+        </>
+      ) : (
+        <>
+          <Text style={styles.text}>{t('streaming.outLoud')}</Text>
+          <View style={styles.row}>
+            {players.map((p) => (
+              <GlassButton key={p.id} label={p.name} disabled={busy} onPress={() => confirmWinner(p)} />
+            ))}
+          </View>
+          <GlassButton
+            label={t('streaming.nobody')}
+            disabled={busy}
+            onPress={() => void run(() => realtime.emitGm('gm:resolve', { winnerId: null }))}
+          />
+        </>
+      )}
+      <GlassButton label={t('streaming.skip')} disabled={busy} onPress={() => void goToNextRound()} />
+    </Glass>
+  );
+
+  return (
+    <ScrollView
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={[local.content, { paddingTop: insets.top + 20 }]}
+    >
+      <View style={local.header}>
+        <Text accessibilityRole='header' style={styles.question}>
+          {t('streaming.room', { code: realtime.roomCode ?? roomCode })}
+        </Text>
+        <Text style={styles.mist}>
+          {t(realtime.connected ? 'streaming.online' : state ? 'streaming.reconnecting' : 'streaming.offline')}
+        </Text>
+      </View>
+
+      {isPlaying && state?.lastReaction && (
+        <StreamingReactionResult event={state.lastReaction} players={players} />
+      )}
+      {isPlaying && pendingCard && (
+        <StreamingBackstagePanel
+          key={`${pendingCard.playerId}-${pendingCard.position}`}
+          card={pendingCard}
+          players={players}
+          canAct={gmActsFor(pendingCard.playerId)}
+        />
+      )}
+      {isPlaying && pendingCity && (
+        <StreamingCityPanel
+          decision={pendingCity}
+          player={players.find((p) => p.id === pendingCity.playerId)}
+          hypeMax={state?.hype?.max ?? 0}
+          canAct={gmActsFor(pendingCity.playerId)}
+        />
+      )}
+
+      {renderStatus()}
+
+      {players.length > 0 && (
+        <Glass style={styles.panel}>
+          <Text style={styles.title}>{t('streaming.players')}</Text>
+          {players.map((p) => {
+            const seat = realtime.presence?.players.find((entry) => entry.playerId === p.id);
+            const online = p.connected || !!seat?.connected;
+            return (
+              <View key={p.id} style={styles.playerRow}>
+                <View style={[local.dot, online && local.dotOn]} accessibilityLabel={t(online ? 'streaming.online' : 'streaming.offline')} />
+                <View style={styles.grow}>
+                  <Text style={styles.playerName}>{p.name}</Text>
+                  <Text style={styles.mist}>{t('streaming.playerLine', { fans: p.score ?? 0, stop: p.boardPosition ?? 0 })}</Text>
+                </View>
+                {/* También sin conexión: es justo cuando alguien cambia de móvil. */}
+                {!isFinished && (online || seat) && p.id !== gmPlayerId && (
+                  <GlassButton label={t('streaming.release')} disabled={busy} onPress={() => confirmRelease(p)} style={local.release} />
+                )}
+              </View>
+            );
+          })}
+        </Glass>
+      )}
+    </ScrollView>
+  );
+}
+
+const local = StyleSheet.create({
+  content: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 60, gap: 16 },
+  header: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
+  dot: { width: 10, height: 10, borderRadius: 5, borderWidth: 1.5, borderColor: theme.mist },
+  dotOn: { backgroundColor: theme.ok, borderColor: theme.ok },
+  release: { flexGrow: 0, minHeight: 44, paddingVertical: 6 },
+});

@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View, Animated } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { AudioPlayer as ExpoAudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { useTranslation } from 'react-i18next';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+import { Glass } from '@/components/ui/Glass';
+import Vinyl from '@/components/ui/Vinyl';
+import { theme } from '@/constants/theme';
 
 interface AudioPlayerProps {
   previewUrl: string;
@@ -23,7 +25,6 @@ export default function AudioPlayer({
 }: AudioPlayerProps) {
   const { t } = useTranslation();
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [timeLeft, setTimeLeft] = useState(Math.ceil(duration / 1000));
 
@@ -31,9 +32,7 @@ export default function AudioPlayer({
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const stopTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finishTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pulseLoopRef = useRef<Animated.CompositeAnimation | null>(null);
   const hasFinishedRef = useRef(false);
-  const pulseAnim = useRef(new Animated.Value(1)).current;
 
   // 🎵 Configurar modo de audio
   useEffect(() => {
@@ -60,11 +59,6 @@ export default function AudioPlayer({
     hasFinishedRef.current = false;
 
     const cleanupPlayer = () => {
-      if (pulseLoopRef.current) {
-        pulseLoopRef.current.stop();
-        pulseLoopRef.current = null;
-      }
-      pulseAnim.setValue(1);
       if (timerRef.current) {
         clearInterval(timerRef.current);
         timerRef.current = null;
@@ -97,7 +91,6 @@ export default function AudioPlayer({
 
       if (!previewUrl) {
         setError(t('audioPlayer.noAudio'));
-        setIsLoading(false);
         finishTimeoutRef.current = setTimeout(() => {
           if (isMounted) finishOnce();
         }, 2000);
@@ -105,7 +98,6 @@ export default function AudioPlayer({
       }
 
       try {
-        setIsLoading(true);
         setError(null);
         setTimeLeft(Math.ceil(duration / 1000));
         console.log(`🎵 AudioPlayer: Loading ${previewUrl}`);
@@ -125,10 +117,8 @@ export default function AudioPlayer({
         }
 
         setIsPlaying(autoPlay);
-        setIsLoading(false);
 
         console.log(`✅ AudioPlayer: Playing for ${duration}ms`);
-        startPulseAnimation();
 
         timerRef.current = setInterval(() => {
           setTimeLeft((prev) => (prev <= 1 ? 0 : prev - 1));
@@ -147,7 +137,6 @@ export default function AudioPlayer({
             try { playerRef.current.pause(); } catch {}
           }
 
-          stopPulseAnimation();
           setIsPlaying(false);
           setTimeLeft(0);
           finishOnce();
@@ -156,7 +145,6 @@ export default function AudioPlayer({
         console.error('❌ AudioPlayer error:', err);
         if (isMounted) {
           setError(t('audioPlayer.error'));
-          setIsLoading(false);
           finishTimeoutRef.current = setTimeout(() => {
             if (isMounted) finishOnce();
           }, 2000);
@@ -164,11 +152,7 @@ export default function AudioPlayer({
       }
     };
 
-    if (autoPlay) {
-      loadAndPlay();
-    } else {
-      setIsLoading(false);
-    }
+    if (autoPlay) loadAndPlay();
 
     return () => {
       isMounted = false;
@@ -176,184 +160,34 @@ export default function AudioPlayer({
     };
   }, [previewUrl]); // Only depends on previewUrl to avoid multiple plays
 
-  // 🎨 Pulse animation
-  const startPulseAnimation = () => {
-    stopPulseAnimation();
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1.1,
-          duration: 500,
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 500,
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-    pulseLoopRef.current = loop;
-    loop.start();
-  };
-
-  const stopPulseAnimation = () => {
-    if (pulseLoopRef.current) {
-      pulseLoopRef.current.stop();
-      pulseLoopRef.current = null;
-    }
-    pulseAnim.setValue(1);
-  };
-
   return (
-    <View style={styles.container}>
-      <Animated.View
-        style={[
-          styles.playerCard,
-          isPlaying && { transform: [{ scale: pulseAnim }] },
-        ]}
-      >
-        {/* Icon */}
-        <View
-          style={[
-            styles.iconContainer,
-            isPlaying && styles.iconPlaying,
-            error && styles.iconError,
-          ]}
-        >
-          {isLoading ? (
-            <IconSymbol name='hourglass' size={32} color='#3B82F6' />
-          ) : error ? (
-            <IconSymbol
-              name='exclamationmark.triangle'
-              size={32}
-              color='#EF4444'
-            />
-          ) : isPlaying ? (
-            <IconSymbol name='waveform' size={32} color='#10B981' />
-          ) : (
-            <IconSymbol name='checkmark.circle' size={32} color='#10B981' />
-          )}
-        </View>
-
-        {/* Info */}
-        <View style={styles.infoContainer}>
-          <Text style={styles.title} numberOfLines={1}>
-            {trackTitle}
-          </Text>
-          <Text style={styles.artist} numberOfLines={1}>
-            {artist}
-          </Text>
-        </View>
-
-        {/* Countdown */}
-        {isPlaying && (
-          <View style={styles.countdownContainer}>
-            <Text style={styles.countdownText}>{timeLeft}</Text>
-            <Text style={styles.countdownLabel}>{t('audioPlayer.seconds')}</Text>
-          </View>
-        )}
-      </Animated.View>
-
-      {/* Barra de progreso */}
+    <Glass style={styles.card}>
+      <Vinyl size={190} playing={isPlaying} />
+      <Text style={styles.title}>{error ?? trackTitle}</Text>
+      {!!artist && <Text style={styles.mist}>{artist}</Text>}
+      <View style={styles.track}>
+        <View style={[styles.fill, { width: isPlaying ? `${(timeLeft / (duration / 1000)) * 100}%` : '0%' }]} />
+      </View>
       {isPlaying && (
-        <View style={styles.progressBarContainer}>
-          <View
-            style={[
-              styles.progressBar,
-              { width: `${(timeLeft / (duration / 1000)) * 100}%` },
-            ]}
-          />
-        </View>
+        <Text style={styles.mist}>
+          {timeLeft} {t('audioPlayer.seconds')}
+        </Text>
       )}
-    </View>
+    </Glass>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    marginHorizontal: 20,
-    marginVertical: 12,
-  },
-  playerCard: {
-    backgroundColor: '#1E293B',
-    borderRadius: 16,
-    padding: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  iconContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  iconPlaying: {
-    backgroundColor: 'rgba(16, 185, 129, 0.1)',
-  },
-  iconError: {
-    backgroundColor: 'rgba(239, 68, 68, 0.1)',
-  },
-  infoContainer: {
-    flex: 1,
-  },
-  title: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#F8FAFC',
-    marginBottom: 2,
-  },
-  artist: {
-    fontSize: 14,
-    color: '#94A3B8',
-    marginBottom: 4,
-  },
-  statusContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  statusText: {
-    fontSize: 12,
-    color: '#64748B',
-  },
-  errorText: {
-    color: '#EF4444',
-  },
-  finishedText: {
-    color: '#10B981',
-  },
-  countdownContainer: {
-    backgroundColor: '#3B82F6',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  countdownText: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-  countdownLabel: {
-    fontSize: 10,
-    color: 'rgba(255, 255, 255, 0.8)',
-    marginTop: -2,
-  },
-  progressBarContainer: {
-    height: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: 2,
+  card: { marginHorizontal: 18, marginVertical: 10, alignItems: 'center', gap: 6 },
+  title: { color: theme.ink, fontSize: 20, fontWeight: '700', textAlign: 'center' },
+  mist: { color: theme.mist, fontSize: 15 },
+  track: {
+    alignSelf: 'stretch',
+    height: 6,
     marginTop: 8,
+    borderRadius: 3,
+    backgroundColor: theme.well,
     overflow: 'hidden',
   },
-  progressBar: {
-    height: '100%',
-    backgroundColor: '#3B82F6',
-    borderRadius: 2,
-  },
+  fill: { height: '100%', borderRadius: 3, backgroundColor: theme.lamp },
 });

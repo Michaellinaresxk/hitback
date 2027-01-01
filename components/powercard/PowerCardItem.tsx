@@ -3,6 +3,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { PowerCard } from '@/types/game.types';
+import { theme } from '@/constants/theme';
 
 interface PowerCardItemProps {
   card: PowerCard;
@@ -141,7 +142,7 @@ export const PowerCardItem: React.FC<PowerCardItemProps> = ({
 const styles = StyleSheet.create({
   // Full Card Styles
   card: {
-    backgroundColor: '#2d2d44',
+    backgroundColor: theme.glass,
     borderRadius: 16,
     padding: 16,
     marginVertical: 8,
@@ -150,13 +151,13 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   cardUsed: {
-    backgroundColor: '#1a1a2e',
-    borderColor: '#444',
+    backgroundColor: theme.glass,
+    borderColor: theme.edge,
     opacity: 0.6,
   },
   cardActive: {
-    backgroundColor: '#3d3d54',
-    shadowColor: '#00ff88',
+    backgroundColor: theme.glass,
+    shadowColor: theme.shadow,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.6,
     shadowRadius: 12,
@@ -183,12 +184,12 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: 12,
     fontWeight: 'bold',
-    color: '#000',
+    color: theme.ink,
   },
   cardName: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#fff',
+    color: theme.ink,
     marginBottom: 8,
   },
   typeContainer: {
@@ -204,7 +205,7 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 14,
-    color: '#aaa',
+    color: theme.mist,
     lineHeight: 20,
     marginBottom: 16,
   },
@@ -215,26 +216,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 215, 0, 0.2)',
+    backgroundColor: theme.glass,
     borderRadius: 8,
     padding: 12,
     marginBottom: 12,
   },
   usesContainerUsed: {
-    backgroundColor: 'rgba(100, 100, 100, 0.2)',
+    backgroundColor: theme.glass,
   },
   usesLabel: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: theme.lamp,
   },
   usesLabelUsed: {
-    color: '#888',
+    color: theme.mist,
   },
   usesValue: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: theme.lamp,
   },
   useButton: {
     padding: 16,
@@ -244,23 +245,23 @@ const styles = StyleSheet.create({
   useButtonText: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#000',
+    color: theme.ink,
   },
 
   // Compact Card Styles
   compactCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#2d2d44',
+    backgroundColor: theme.glass,
     borderRadius: 12,
     padding: 12,
     marginVertical: 4,
     borderWidth: 2,
-    borderColor: '#FFD700',
+    borderColor: theme.edge,
   },
   compactCardUsed: {
-    backgroundColor: '#1a1a2e',
-    borderColor: '#444',
+    backgroundColor: theme.glass,
+    borderColor: theme.edge,
     opacity: 0.5,
   },
   compactIconWrap: {
@@ -278,21 +279,21 @@ const styles = StyleSheet.create({
   compactName: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#fff',
+    color: theme.ink,
     marginBottom: 2,
   },
   compactUses: {
     fontSize: 12,
-    color: '#FFD700',
+    color: theme.lamp,
   },
   compactUsesUsed: {
-    color: '#888',
+    color: theme.mist,
   },
   compactActiveDot: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#00ff88',
+    backgroundColor: theme.okSoft,
     marginLeft: 8,
   },
 });

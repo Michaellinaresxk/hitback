@@ -1,6 +1,8 @@
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import React, { useEffect, useState } from 'react';
 import { Animated, Dimensions, StyleSheet, Text, View } from 'react-native';
+import { Glass } from '@/components/ui/Glass';
+import { theme } from '@/constants/theme';
 
 const { width } = Dimensions.get('window');
 
@@ -11,6 +13,13 @@ interface FeedbackMessage {
   message?: string;
   duration?: number;
 }
+
+const ICONS = {
+  success: { name: 'checkmark.circle.fill', color: theme.ok },
+  error: { name: 'xmark.circle.fill', color: theme.bad },
+  warning: { name: 'exclamationmark.triangle.fill', color: theme.lamp },
+  info: { name: 'info.circle.fill', color: theme.mist },
+} as const;
 
 interface GameFeedbackProps {
   messages: FeedbackMessage[];
@@ -83,66 +92,15 @@ function FeedbackToast({ message, onDismiss }: FeedbackToastProps) {
     });
   };
 
-  const getStyleForType = (type: FeedbackMessage['type']) => {
-    switch (type) {
-      case 'success':
-        return {
-          backgroundColor: 'rgba(16, 185, 129, 0.9)',
-          borderColor: '#10B981',
-          icon: 'checkmark.circle.fill' as const,
-          iconColor: '#FFFFFF',
-        };
-      case 'error':
-        return {
-          backgroundColor: 'rgba(239, 68, 68, 0.9)',
-          borderColor: '#EF4444',
-          icon: 'xmark.circle.fill' as const,
-          iconColor: '#FFFFFF',
-        };
-      case 'warning':
-        return {
-          backgroundColor: 'rgba(245, 158, 11, 0.9)',
-          borderColor: '#F59E0B',
-          icon: 'exclamationmark.triangle.fill' as const,
-          iconColor: '#FFFFFF',
-        };
-      case 'info':
-        return {
-          backgroundColor: 'rgba(59, 130, 246, 0.9)',
-          borderColor: '#3B82F6',
-          icon: 'info.circle.fill' as const,
-          iconColor: '#FFFFFF',
-        };
-    }
-  };
-
-  const typeStyle = getStyleForType(message.type);
-
   return (
-    <Animated.View
-      style={[
-        styles.toast,
-        {
-          backgroundColor: typeStyle.backgroundColor,
-          borderColor: typeStyle.borderColor,
-          transform: [{ translateX: slideAnim }],
-          opacity: opacity,
-        },
-      ]}
-    >
-      <View style={styles.toastContent}>
-        <IconSymbol
-          name={typeStyle.icon}
-          size={24}
-          color={typeStyle.iconColor}
-        />
+    <Animated.View style={[styles.toast, { transform: [{ translateX: slideAnim }], opacity }]}>
+      <Glass solid style={styles.toastCard}>
+        <IconSymbol name={ICONS[message.type].name} size={22} color={ICONS[message.type].color} />
         <View style={styles.textContainer}>
           <Text style={styles.toastTitle}>{message.title}</Text>
-          {message.message && (
-            <Text style={styles.toastMessage}>{message.message}</Text>
-          )}
+          {!!message.message && <Text style={styles.toastMessage}>{message.message}</Text>}
         </View>
-      </View>
+      </Glass>
     </Animated.View>
   );
 }
@@ -211,21 +169,8 @@ const styles = StyleSheet.create({
     zIndex: 1000,
     paddingHorizontal: 16,
   },
-  toast: {
-    borderRadius: 12,
-    marginBottom: 8,
-    borderWidth: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  toastContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-  },
+  toast: { marginBottom: 8 },
+  toastCard: { flexDirection: 'row', alignItems: 'center', borderRadius: 18, paddingVertical: 12, paddingHorizontal: 16 },
   textContainer: {
     flex: 1,
     marginLeft: 12,
@@ -233,12 +178,12 @@ const styles = StyleSheet.create({
   toastTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: theme.ink,
     marginBottom: 2,
   },
   toastMessage: {
     fontSize: 14,
-    color: 'rgba(255, 255, 255, 0.9)',
-    lineHeight: 18,
+    color: theme.mist,
+    lineHeight: 20,
   },
 });

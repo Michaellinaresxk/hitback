@@ -1,38 +1,30 @@
+import { router } from 'expo-router';
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+import { StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { GlassButton } from '@/components/ui/Glass';
+import Vinyl from '@/components/ui/Vinyl';
+import { theme } from '@/constants/theme';
 
+/** Pestaña de juego sin partida en marcha. */
 export const GameSetupScreen: React.FC = () => {
+  const { t } = useTranslation();
   return (
     <View style={styles.container}>
-      <IconSymbol name='gamecontroller' size={48} color='#64748B' />
-      <Text style={styles.text}>Configure el juego para empezar</Text>
-      <Text style={styles.subtext}>
-        Ve a la pestaña "Setup" para agregar jugadores
-      </Text>
+      <Vinyl size={200} />
+      <Text style={styles.title}>{t('setupGame.config_game')}</Text>
+      <GlassButton
+        primary
+        label={t('setupGame.start_game')}
+        onPress={() => router.replace('/setup-game')}
+        style={styles.button}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#0F172A',
-    padding: 24,
-  },
-  text: {
-    fontSize: 18,
-    color: '#64748B',
-    marginTop: 16,
-    fontWeight: '500',
-    textAlign: 'center',
-  },
-  subtext: {
-    fontSize: 14,
-    color: '#475569',
-    marginTop: 8,
-    textAlign: 'center',
-  },
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20, gap: 18 },
+  title: { color: theme.ink, fontSize: 24, fontWeight: '700' },
+  button: { flexGrow: 0 },
 });

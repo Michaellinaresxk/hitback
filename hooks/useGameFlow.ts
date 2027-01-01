@@ -37,6 +37,8 @@ export const useGameFlow = () => {
   const { clearBets, syncPlayersFromBackend, hydrateActiveEffects, endGame } =
     useGameStore();
 
+  const resetFlow = useCallback(() => setFlowState(initialState), []);
+
   // SIGUIENTE RONDA
   const nextRound = useCallback(async (): Promise<boolean> => {
     console.log('🎵 Getting next round...');
@@ -299,6 +301,7 @@ export const useGameFlow = () => {
   return {
     flowState,
     setFlowState,
+    resetFlow,
     nextRound,
     handleAudioFinished,
     revealAnswer,
