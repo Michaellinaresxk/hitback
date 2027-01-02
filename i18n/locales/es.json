@@ -111,6 +111,7 @@
     },
     "add_player": "Añadir",
     "remove_player": "Quitar a {{player}}",
+    "step_tv_title": "Conecta con la tele",
     "step_mode_title": "¿Cómo van a jugar?",
     "gm": {
       "title": "¿Quién es el GM?",
@@ -124,6 +125,7 @@
       "invalidQr": "Ese QR no es el de la sala. Apunta al que aparece en la tele.",
       "scanInstruction": "Busca el QR que aparece en la tele"
     },
+    "summary_players": "{{count}} jugadores",
     "summary": "{{count}} jugadores, modo {{mode}}"
   },
   "settingPage": {
@@ -194,7 +196,7 @@
     "setup": {
       "title": "Antes de empezar",
       "step1": "Añade de 2 a 8 jugadores.",
-      "step2": "Elige el modo: Vinilo con las cartas del juego, o Streaming con la tele y los móviles.",
+      "step2": "Abre HITBACK en la tele y conéctala con el QR o el código.",
       "step3": "Elige la música, si quieres, y empieza la gira."
     },
     "flow": {
@@ -205,7 +207,7 @@
       "rotation_steps": "Al llegar a una ciudad puedes sacar un teaser para subir tu hype, lanzar el disco para convertir el hype en fans, o seguir sin hacer nada.",
       "bets": "Apuestas",
       "bets_text": "Antes de la canción puedes apostar un token. Si aciertas, sumas su valor en fans. Cada token se usa una sola vez.",
-      "backstage_text": "En Streaming, en las paradas 3, 6, 9, 12, 15 y 18 entras al backstage y sale una carta. Es algo que ganaste o perdiste en el venue: pulsa Continuar y se cumple."
+      "backstage_text": "En las paradas 3, 6, 9, 12, 15 y 18 entras al backstage y sale una carta. Es algo que ganaste o perdiste en el venue: pulsa Continuar y se cumple."
     },
     "card_types_title": "Tipos de cartas",
     "special_modes_title": "Modos especiales",

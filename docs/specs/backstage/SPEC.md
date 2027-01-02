@@ -1,10 +1,10 @@
 # 🎟️ Modos Vinilo / Streaming y Backstage
 
-- **Estado:** Propuesta, sin implementar
+- **Estado:** Implementada
 - **Responsables:** Expo (`hitback`) + backend (`hitback-server`)
 - **Creado:** 2026-11-22 · **Actualizado:** 2026-11-22
 - **Rama sugerida:** `feature/backstage-reaction-cards`
-- **Diseño:** [`BACKSTAGE.md`](./BACKSTAGE.md)
+- **Diseño:** [`BACKSTAGE.md`](../../../../documentation/BACKSTAGE.md)
 
 ## Problema
 

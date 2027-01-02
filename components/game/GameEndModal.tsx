@@ -69,7 +69,9 @@ export default function GameEndModal({
   ];
   const mvps = [
     [t('gameEnd.tokenKing'), tokenKing.name, t('game.tokens_count', { count: tokensOf(tokenKing) })],
-    [t('gameEnd.powerMaster'), powerMaster.name, t('gameEnd.powerCardsCount', { count: cardsOf(powerMaster) })],
+    ...(cardsOf(powerMaster) > 0
+      ? [[t('gameEnd.powerMaster'), powerMaster.name, t('gameEnd.powerCardsCount', { count: cardsOf(powerMaster) })]]
+      : []),
     [t('gameEnd.highestScore'), winner.name, t('gameEnd.winnerScore', { score: highestScore })],
   ];
   const achievements = [
@@ -78,7 +80,8 @@ export default function GameEndModal({
     ['perfectGame', players.some((player) => player.score >= 15 && tokensOf(player) >= INITIAL_TOKENS)],
     ['domination', highestScore >= 20],
     ['tokenMaster', tokensOf(tokenKing) >= INITIAL_TOKENS],
-    ['powerCollector', cardsOf(powerMaster) >= 5],
+    // Con las Power Cards apagadas nadie puede conseguirlo.
+    ...(cardsOf(powerMaster) > 0 ? [['powerCollector', cardsOf(powerMaster) >= 5] as const] : []),
   ] as const;
 
   const renderFigures = (figures: (string | number)[][]) => (

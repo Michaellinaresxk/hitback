@@ -196,7 +196,7 @@ Al probar en dispositivo:
    - `handleReactionCard`: guardia global al inicio para `FEATURING`/`DUEL`/`ALLIANCE` con <3 jugadores (cubre también el picker manual de Vinilo).
    - Junto con la guardia previa en `handleBackstageUse`, los tres modales quedan bloqueados con 2 jugadores en las tres rutas posibles. El backend ya rechazaba estas cartas con `INSUFFICIENT_PLAYERS`.
 
-> **Actualización vigente:** las secciones anteriores registran decisiones de 2026-11-23. El comportamiento actual (picker con cartas deshabilitadas y motivo, `rival_band` sin aviso con 2 jugadores, y los efectos de MUTE / MANAGEMENT_FEE / ALLIANCE / COPYRIGHTS / ROYALTIES) se define en [`ReactionCardRules.md`](../../../ReactionCardRules.md) y en el manual.
+> **Actualización vigente:** las secciones anteriores registran decisiones de 2026-11-23. El comportamiento actual (picker con cartas deshabilitadas y motivo, `rival_band` sin aviso con 2 jugadores, y los efectos de MUTE / MANAGEMENT_FEE / ALLIANCE / COPYRIGHTS / ROYALTIES) se define en [`ReactionCardRules.md`](../../../../documentation/ReactionCardRules.md) y en el manual.
 
 ### Decisión final sobre B-SIDE (2026-11-23)
 

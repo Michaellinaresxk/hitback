@@ -63,7 +63,7 @@ La posición no se acepta desde el cliente como una escritura autoritativa. Solo
 ## Final del tour y recuperación
 
 - La partida termina cuando un jugador llega a la posición 21 de su ruta o alcanza el `targetScore` (30 por defecto; sesiones antiguas sin `targetScore` guardado conservan 22).
-- `_checkWinner()` declara ganador a quien alcanza primero alguna de esas condiciones; la otra métrica no se usa como desempate.
+- `_checkWinner()` da la victoria a quien tenga más puntos; si empatan, a quien esté en la posición más alta.
 - El botón **Continuar Tour** del inicio recupera sesión ID/capability desde SecureStore, consulta el estado autenticado y reconstruye jugadores, rutas, posiciones y fans.
 - PostgreSQL almacena snapshots JSONB en `game_session_snapshots`; se conserva el hash de la capability, no el token en claro.
 - Antes de iniciar el backend con esta versión, ejecutar una vez `cd server && npm run migrate:sessions`.
