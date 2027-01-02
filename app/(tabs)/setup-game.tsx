@@ -158,7 +158,6 @@ export default function GameSetupScreen() {
         targetScore: SCORE_TO_WIN,
         timeLimit: gameDurationMinutes * 60,
         playMode,
-        hypeEnabled: true,
         worldTourRoutes: backendWorldTourRoutes,
         ...(gmBackendPlayerId ? { gmPlayerId: gmBackendPlayerId } : {}),
       });

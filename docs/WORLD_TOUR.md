@@ -54,6 +54,8 @@ La posición no se acepta desde el cliente como una escritura autoritativa. Solo
 
 ## Hype en las ciudades (digital/vinilo)
 
+> Apagado en el servidor hasta el MVP 2 (`HYPE_ENABLED` en `server/constants/hype.js`). Lo que sigue describe cómo funciona al encenderlo.
+
 - Al aterrizar en una ciudad normal (1–20) sin Backstage, el jugador decide en la pantalla de ciudad: **Sacar un teaser** (+1 Hype, máx. 3) o **Lanzar el disco** (convierte Hype en fans: 1→+1, 2→+3, 3→+6).
 - El backend es canónico: guarda `pendingCityDecision` en la sesión y aplica la decisión vía `POST /api/v2/game/session/:id/city-decision`.
 - El Hype se enfría si pasan tantas rondas resueltas como jugadores hay sin que el jugador acierte. Acertar reinicia la cuenta. Backstage conserva el Hype y reinicia la cuenta.
@@ -62,8 +64,8 @@ La posición no se acepta desde el cliente como una escritura autoritativa. Solo
 
 ## Final del tour y recuperación
 
-- La partida termina cuando un jugador llega a la posición 21 de su ruta o alcanza el `targetScore` (30 por defecto; sesiones antiguas sin `targetScore` guardado conservan 22).
-- `_checkWinner()` da la victoria a quien tenga más puntos; si empatan, a quien esté en la posición más alta.
+- En Streaming la partida termina solo cuando un jugador llega a la posición 21 (la casilla 22 contando la salida). En Vinilo, también al alcanzar el `targetScore` (30 por defecto; sesiones antiguas sin `targetScore` guardado conservan 22).
+- `_checkWinner()` da la victoria a quien tenga más puntos; si empatan, a quien esté en la posición más alta. En Streaming, si también coinciden en la posición, hay una canción de desempate.
 - El botón **Continuar Tour** del inicio recupera sesión ID/capability desde SecureStore, consulta el estado autenticado y reconstruye jugadores, rutas, posiciones y fans.
 - PostgreSQL almacena snapshots JSONB en `game_session_snapshots`; se conserva el hash de la capability, no el token en claro.
 - Antes de iniciar el backend con esta versión, ejecutar una vez `cd server && npm run migrate:sessions`.

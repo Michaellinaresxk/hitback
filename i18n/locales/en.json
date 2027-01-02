@@ -30,7 +30,7 @@
       "title": "How does it work?",
       "step1": "Put your band together with 2 to 8 players.",
       "step2": "Listen to the song and answer before anyone else.",
-      "step3": "Each right answer earns fans and takes you to another city. Win with 30 fans or by reaching stop 21."
+      "step3": "Each right answer earns fans and takes you to another city. When somebody reaches the end of the tour, whoever has the most fans wins."
     },
     "hallOfFame": {
       "candidate": "Musical Hall of Fame Candidate",
@@ -191,7 +191,7 @@
   "help": {
     "objective": {
       "title": "Goal",
-      "text": "Travel the musical <1>World Tour</1>: guess songs, earn <1>fans</1>, and move through cities. Win by reaching <1>{{score}} fans</1> or completing all <1>21 stops</1>."
+      "text": "Travel the musical <1>World Tour</1>: guess songs, earn <1>fans</1>, and move through cities. The game ends when somebody completes all <1>21 stops</1>, and whoever has the <1>most fans</1> wins."
     },
     "setup": {
       "title": "Before you start",
@@ -202,9 +202,7 @@
     "flow": {
       "title": "How to play",
       "normal_round": "Each round",
-      "normal_steps": "A song plays and everyone can answer. Whoever gets it right wins fans and moves on to another city. If nobody does, nobody moves.",
-      "rotation": "Cities and hype",
-      "rotation_steps": "When you reach a city you can drop a teaser to raise your hype, release the album to turn hype into fans, or carry on without doing anything.",
+      "normal_steps": "A song plays and everyone has 10 seconds to answer. Whoever gets it right wins fans and moves on to another city. If nobody does, nobody moves.",
       "bets": "Bets",
       "bets_text": "Before the song you can bet a token. If you are right, you add its value in fans. Each token works only once.",
       "backstage_text": "At stops 3, 6, 9, 12, 15 and 18 you go backstage and a card comes up. It is something you won or lost at the venue: press Continue and it happens."
@@ -1234,6 +1232,9 @@
     "yourTime": "Your time: {{time}}",
     "alsoRight": "Also right: {{players}}",
     "later": "{{player}} ({{time}} later)",
+    "timeLeft": "Time to answer: {{n}} s",
+    "tiebreak": "Tiebreaker: {{players}}",
+    "tiebreakText": "Only the tied players answer. The first one to get it right wins.",
     "showAnswer": "Show the answer",
     "roundOver": "Round {{n}} is over",
     "solution": "It was “{{title}}” by {{artist}}.",

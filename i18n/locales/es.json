@@ -30,7 +30,7 @@
       "title": "¿Cómo se juega?",
       "step1": "Arma tu banda con 2 a 8 jugadores.",
       "step2": "Escucha la canción y responde antes que nadie.",
-      "step3": "Cada acierto te da fans y te lleva a otra ciudad. Ganas con 30 fans o al llegar a la parada 21."
+      "step3": "Cada acierto te da fans y te lleva a otra ciudad. Al llegar alguien al final de la gira, gana quien tenga más fans."
     },
     "hallOfFame": {
       "candidate": "Candidato al Hall of Fame Musical",
@@ -191,7 +191,7 @@
   "help": {
     "objective": {
       "title": "Objetivo",
-      "text": "Recorre el <1>World Tour</1> musical: acierta canciones, gana <1>fans</1> y avanza por ciudades. Gana quien llegue a <1>{{score}} fans</1> o complete las <1>21 paradas</1>."
+      "text": "Recorre el <1>World Tour</1> musical: acierta canciones, gana <1>fans</1> y avanza por ciudades. La partida termina cuando alguien completa las <1>21 paradas</1>, y gana quien tenga <1>más fans</1>."
     },
     "setup": {
       "title": "Antes de empezar",
@@ -202,9 +202,7 @@
     "flow": {
       "title": "Cómo se juega",
       "normal_round": "Cada ronda",
-      "normal_steps": "Suena una canción y todos pueden responder. Quien acierta gana fans y avanza a otra ciudad. Si nadie acierta, nadie avanza.",
-      "rotation": "Ciudades y hype",
-      "rotation_steps": "Al llegar a una ciudad puedes sacar un teaser para subir tu hype, lanzar el disco para convertir el hype en fans, o seguir sin hacer nada.",
+      "normal_steps": "Suena una canción y todos tienen 10 segundos para responder. Quien acierta gana fans y avanza a otra ciudad. Si nadie acierta, nadie avanza.",
       "bets": "Apuestas",
       "bets_text": "Antes de la canción puedes apostar un token. Si aciertas, sumas su valor en fans. Cada token se usa una sola vez.",
       "backstage_text": "En las paradas 3, 6, 9, 12, 15 y 18 entras al backstage y sale una carta. Es algo que ganaste o perdiste en el venue: pulsa Continuar y se cumple."
@@ -1234,6 +1232,9 @@
     "yourTime": "Tu tiempo: {{time}}",
     "alsoRight": "Otros aciertos: {{players}}",
     "later": "{{player}} ({{time}} después)",
+    "timeLeft": "Tiempo para responder: {{n}} s",
+    "tiebreak": "Desempate: {{players}}",
+    "tiebreakText": "Solo responden quienes empataron. Gana el primero que acierte.",
     "showAnswer": "Mostrar la respuesta",
     "roundOver": "Ronda {{n}} terminada",
     "solution": "Era «{{title}}», de {{artist}}.",
