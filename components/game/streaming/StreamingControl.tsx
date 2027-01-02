@@ -3,18 +3,20 @@ import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glass, GlassButton } from '@/components/ui/Glass';
-import { theme } from '@/constants/theme';
 import { useRealtimeRoom } from '@/hooks/useRealtimeRoom';
+import { formatAnswerTime } from '@/utils/answerTime';
+import { generateRoute } from '@/utils/worldtourUtils';
 import StreamingBackstagePanel from './StreamingBackstagePanel';
 import StreamingBetsPanel from './StreamingBetsPanel';
 import StreamingCityPanel from './StreamingCityPanel';
+import StreamingPlayersPanel from './StreamingPlayersPanel';
 import StreamingReactionResult from './StreamingReactionResult';
-import type { StreamingPlayer } from './types';
+import type { StreamingAnswer, StreamingPlayer } from './types';
 import { styles } from './styles';
 import { useStreamingAction } from './useStreamingAction';
 
 /** Lo que dura cada pantalla de B-SIDE en la tele (BSIDE_MS en la web). */
-const TV_BSIDE_MS = 4500;
+const TV_BSIDE_MS = 11000;
 
 interface Props {
   roomCode: string;
@@ -23,7 +25,7 @@ interface Props {
 
 /** Mando del GM en Streaming. La partida se ve en la tele; aquí se lleva el ritmo. */
 export default function StreamingControl({ roomCode, onExit }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const realtime = useRealtimeRoom(true);
   const { busy, run } = useStreamingAction();
@@ -43,6 +45,7 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
 
   const isFinished = state?.status === 'finished' || !!lastAnswer?.gameOver;
   const isPlaying = state?.status === 'playing' && !isFinished;
+  const isWaiting = !isPlaying && !isFinished;
   const isBetting = round?.status === 'betting';
   const isResolved = !!lastAnswer?.roundResolved;
   const isAsking = isPlaying && !!question && !isBetting && !isResolved;
@@ -54,6 +57,18 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
 
   const nameOf = (id?: string | null) => players.find((p) => p.id === id)?.name ?? '';
   const winner = nameOf(lastAnswer?.winnerId);
+  // Llegan en orden de respuesta. En las rondas en voz alta no hay ninguna.
+  const results: StreamingAnswer[] = (isResolved && lastAnswer?.answers) || [];
+  const first = results.find((a) => a.playerId === lastAnswer?.winnerId);
+  const mine = results.find((a) => a.playerId === gmPlayerId);
+  const time = (ms: number) => formatAnswerTime(ms, i18n.language);
+  const iWasLate = !!first && !!mine?.isCorrect && mine !== first;
+  const alsoRight = first
+    ? results
+        .filter((a) => a.isCorrect && a !== first && a !== mine)
+        .map((a) => t('streaming.later', { player: nameOf(a.playerId), time: time(a.atMs - first.atMs) }))
+        .join(', ')
+    : '';
   const solution = isResolved ? lastAnswer?.solution : null;
   const isTheSong = !solution?.answer || [solution.title, solution.artist].includes(solution.answer);
   const solutionText = solution?.title
@@ -77,6 +92,9 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
   // Cierra la ronda sin abrir la siguiente: la tele tiene que contar qué pasó.
   // Si alguien ya había acertado, el servidor le da la ronda.
   const closeRound = () => run(() => realtime.emitGm('gm:resolve', { winnerId: null }));
+
+  const playAgain = () =>
+    run(() => realtime.playAgain(Object.fromEntries(players.map((p) => [p.id, generateRoute()]))));
 
   const answer = (optionId: string) => {
     const send = (playerId: string) => void run(() => realtime.sendAnswer({ optionId, playerId }));
@@ -118,7 +136,8 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
             <Text style={styles.mist}>{t('streaming.finished')}</Text>
             <Text style={styles.question}>{t('streaming.winner', { player: champion?.name ?? '' })}</Text>
           </View>
-          <GlassButton primary label={t('gameEnd.mainMenu')} onPress={() => onExit(true)} />
+          <GlassButton primary label={t('streaming.playAgain')} disabled={busy} onPress={() => void playAgain()} />
+          <GlassButton label={t('gameEnd.mainMenu')} disabled={busy} onPress={() => onExit(true)} />
         </Glass>
       );
     }
@@ -155,9 +174,12 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
         <Text accessibilityLiveRegion='polite' style={styles.title}>
           {!isResolved
             ? state.round > 0 ? t('streaming.roundOver', { n: state.round }) : t('streaming.firstRound')
-            : winner ? t('streaming.won', { player: winner }) : t('streaming.noWinner')}
+            : iWasLate ? t('streaming.rightLate', { player: winner, time: time(mine.atMs - first.atMs) })
+              : winner ? t('streaming.won', { player: winner }) : t('streaming.noWinner')}
         </Text>
-        {solutionText && <Text style={styles.text}>{solutionText}</Text>}
+        {solutionText && <Text style={winner ? styles.text : styles.question}>{solutionText}</Text>}
+        {!!alsoRight && <Text style={styles.text}>{t('streaming.alsoRight', { players: alsoRight })}</Text>}
+        {mine?.elapsedMs !== undefined && <Text style={styles.mist}>{t('streaming.yourTime', { time: time(mine.elapsedMs) })}</Text>}
         <GlassButton primary={!pendingCard && !pendingCity} label={t('streaming.nextRound')} disabled={busy} onPress={() => void goToNextRound()} />
       </Glass>
     );
@@ -220,7 +242,7 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
       )}
       {options.length > 0 && (
         <GlassButton
-          label={t(Object.keys(answers).length > 0 ? 'streaming.closeRound' : 'streaming.skip')}
+          label={t('streaming.showAnswer')}
           disabled={busy}
           onPress={() => void closeRound()}
         />
@@ -266,26 +288,16 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
       {renderStatus()}
 
       {players.length > 0 && (
-        <Glass style={styles.panel}>
-          <Text style={styles.title}>{t('streaming.players')}</Text>
-          {players.map((p) => {
-            const seat = realtime.presence?.players.find((entry) => entry.playerId === p.id);
-            const online = p.connected || !!seat?.connected;
-            return (
-              <View key={p.id} style={styles.playerRow}>
-                <View style={[local.dot, online && local.dotOn]} accessibilityLabel={t(online ? 'streaming.online' : 'streaming.offline')} />
-                <View style={styles.grow}>
-                  <Text style={styles.playerName}>{p.name}</Text>
-                  <Text style={styles.mist}>{t('streaming.playerLine', { fans: p.score ?? 0, stop: p.boardPosition ?? 0 })}</Text>
-                </View>
-                {/* También sin conexión: es justo cuando alguien cambia de móvil. */}
-                {!isFinished && (online || seat) && p.id !== gmPlayerId && (
-                  <GlassButton label={t('streaming.release')} disabled={busy} onPress={() => confirmRelease(p)} style={local.release} />
-                )}
-              </View>
-            );
-          })}
-        </Glass>
+        <StreamingPlayersPanel
+          // Antes de empezar interesa ver quién ha entrado; durante la partida, no estorbar.
+          key={isWaiting ? 'waiting' : 'playing'}
+          startsOpen={isWaiting}
+          players={players}
+          seats={realtime.presence?.players ?? []}
+          canRelease={(playerId) => !isFinished && playerId !== gmPlayerId}
+          disabled={busy}
+          onRelease={confirmRelease}
+        />
       )}
     </ScrollView>
   );
@@ -294,7 +306,4 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
 const local = StyleSheet.create({
   content: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 60, gap: 16 },
   header: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
-  dot: { width: 10, height: 10, borderRadius: 5, borderWidth: 1.5, borderColor: theme.mist },
-  dotOn: { backgroundColor: theme.ok, borderColor: theme.ok },
-  release: { flexGrow: 0, minHeight: 44, paddingVertical: 6 },
 });

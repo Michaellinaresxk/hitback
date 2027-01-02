@@ -4,7 +4,7 @@
 
 ## Proyecto y stack
 
-- App móvil de Game Master para iOS y Android; el juego se controla desde un solo dispositivo para 2–8 jugadores.
+- App móvil de Game Master para iOS y Android; 2–8 jugadores. Vinilo (todo en este dispositivo) está oculto hasta el MVP 2, ver `constants/playModes.ts`; en Streaming el GM controla desde aquí la tele y los móviles (`web/`).
 - Expo SDK 54, React Native 0.81, React 19 y TypeScript. `newArchEnabled` está activo en `app.json`.
 - Rutas con Expo Router bajo `app/`; estado global con Zustand y slices.
 - Traducciones con i18next/react-i18next; idiomas disponibles en `i18n/locales/`.
@@ -47,7 +47,7 @@ El script `validate` todavía contiene comprobaciones heredadas de QR de cancion
 - `services/GameSessionService.ts` guarda la capability en SecureStore y recupera la sesión autenticada. Nunca aceptes posición o score local como autoridad frente al servidor.
 - IDs locales de jugador y backend son distintos. Usa `buildPlayerIdMap()` / `getBackendPlayerId()` de `utils/game/gameHelpers.ts` para las llamadas del backend.
 - Los puntajes y efectos que sobreviven al reveal pertenecen al backend. Usa la liquidación canónica de `GameSessionService` y sincroniza los jugadores devueltos; no des por exitosa una sincronización que falle.
-- El backend se configura en `services/GameSessionService.ts` (`getBaseUrl`): primero lee `EXPO_PUBLIC_HITBACK_API_URL`; en desarrollo intenta usar el host de `Constants.expoConfig.hostUri` y recurre a `192.168.1.10` si no lo detecta; fuera de desarrollo devuelve `https://api.hitback.com`. La conectividad y disponibilidad del host de producción no se han verificado aquí. No describas ninguna URL como servicio disponible sin probarla.
+- El backend se configura en `constants/Api.ts`: primero lee `EXPO_PUBLIC_HITBACK_API_URL`; en desarrollo intenta usar el host de `Constants.expoConfig.hostUri`; fuera de desarrollo devuelve `https://api.hitback.game`. La conectividad y disponibilidad del host de producción no se han verificado aquí. No describas ninguna URL como servicio disponible sin probarla.
 - El flujo normal obtiene una ronda desde el backend, no escanea un QR de canción. El escaneo QR está destinado a Power Cards (`HITBACK_PC_...`).
 
 ## Rutas y estado de partida
@@ -98,10 +98,10 @@ El script `validate` todavía contiene comprobaciones heredadas de QR de cancion
 
 ## Mecánicas y estado conocido
 
-- Partida normal: todos pueden responder; el GM decide el ganador. Solo el ganador avanza una casilla de su ruta.
+- Partida normal: todos pueden responder. En Streaming gana la primera respuesta correcta que recibe el servidor; en Vinilo decide el GM. Solo el ganador avanza una casilla de su ruta.
 - World Tour se sincroniza con el backend: este es canónico para rutas, `boardPosition`, fans y fin de partida; Expo conserva una copia de presentación y recupera la sesión autenticada desde SecureStore.
 - El aterrizaje `festival` no dispara mecánica automática; las Reaction Cards llegan por backstage (Streaming/MVP digital-only). `rival_band` abre el duelo solo con al menos 3 jugadores (con 2 continúa sin aviso); `sold_out` activa Double Platinum para la próxima respuesta. No existe mecánica de dados.
-- Las reglas vigentes de Reaction Cards están en [`../ReactionCardRules.md`](../ReactionCardRules.md): todas las preguntas valen 1 punto, ALLIANCE es pacto mutuo de +1, COPYRIGHTS roba todos los puntos de la última ronda y MUTE en Streaming se aplica al current player.
+- Las reglas vigentes de Reaction Cards están en [`../documentation/ReactionCardRules.md`](../documentation/ReactionCardRules.md): todas las preguntas valen 1 punto, ALLIANCE es pacto mutuo de +1, COPYRIGHTS roba todos los puntos de la última ronda y MUTE en Streaming se aplica al current player.
 - ARTIST HOLD dura `ARTIST_HOLD_ROUND = 2`; `nextTurn()` reduce el contador de congelación una vez por ronda.
 - La condición de victoria Expo está definida por `SCORE_TO_WIN = 30` y `setup-game.tsx` envía ese valor al crear la sesión. El backend conserva el `targetScore` recibido y usa 30 como default para sesiones nuevas; las sesiones antiguas sin `targetScore` guardado se normalizan a 22 (legado). Mantener ambos lados y sus tests alineados al cambiar la regla.
 

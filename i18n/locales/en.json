@@ -111,6 +111,7 @@
     },
     "add_player": "Add",
     "remove_player": "Remove {{player}}",
+    "step_tv_title": "Connect to the TV",
     "step_mode_title": "How will you play?",
     "gm": {
       "title": "Who is the GM?",
@@ -118,8 +119,13 @@
     },
     "room": {
       "title": "Room code",
-      "hint": "It is the code shown on the TV."
+      "hint": "Scan the QR on the TV or type the code.",
+      "scan": "Scan the TV's QR",
+      "cameraPermission": "We need the camera to read the QR on the TV.",
+      "invalidQr": "That QR isn't the room's. Point at the one on the TV.",
+      "scanInstruction": "Look for the QR on the TV"
     },
+    "summary_players": "{{count}} players",
     "summary": "{{count}} players, {{mode}} mode"
   },
   "settingPage": {
@@ -190,7 +196,7 @@
     "setup": {
       "title": "Before you start",
       "step1": "Add 2 to 8 players.",
-      "step2": "Choose the mode: Vinyl with the game cards, or Streaming with the TV and phones.",
+      "step2": "Open HITBACK on the TV and connect with the QR or the code.",
       "step3": "Choose the music if you like, and start the tour."
     },
     "flow": {
@@ -201,7 +207,7 @@
       "rotation_steps": "When you reach a city you can drop a teaser to raise your hype, release the album to turn hype into fans, or carry on without doing anything.",
       "bets": "Bets",
       "bets_text": "Before the song you can bet a token. If you are right, you add its value in fans. Each token works only once.",
-      "backstage_text": "In Streaming, at stops 3, 6, 9, 12, 15 and 18 you go backstage and a card comes up. It is something you won or lost at the venue: press Continue and it happens."
+      "backstage_text": "At stops 3, 6, 9, 12, 15 and 18 you go backstage and a card comes up. It is something you won or lost at the venue: press Continue and it happens."
     },
     "card_types_title": "Card types",
     "special_modes_title": "Special modes",
@@ -1217,14 +1223,18 @@
     "confirmWinner": "Did {{player}} get it right?",
     "yesWinner": "Yes",
     "nobody": "Nobody got it",
-    "skip": "Skip this round",
     "whoAnswered": "Who answered?",
     "won": "{{player}} won the round",
     "noWinner": "Nobody got this round",
     "finished": "End of the tour",
+    "playAgain": "Play another game",
     "winner": "{{player}} wins",
     "youAreOut": "You sit this round out",
-    "closeRound": "Close the round",
+    "rightLate": "Correct! But {{player}} was {{time}} faster.",
+    "yourTime": "Your time: {{time}}",
+    "alsoRight": "Also right: {{players}}",
+    "later": "{{player}} ({{time}} later)",
+    "showAnswer": "Show the answer",
     "roundOver": "Round {{n}} is over",
     "solution": "It was “{{title}}” by {{artist}}.",
     "solutionOther": "It was {{answer}}. The song was “{{title}}” by {{artist}}."

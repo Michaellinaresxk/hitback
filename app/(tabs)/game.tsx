@@ -37,7 +37,7 @@ import { usePointsActions } from '@/hooks/usePointsActions';
 
 // Services
 import { gameSessionService } from '@/services/GameSessionService';
-import { disconnectRealtimeSocket } from '@/services/realtime/realtimeClient';
+import { closeRealtimeRoom, disconnectRealtimeSocket } from '@/services/realtime/realtimeClient';
 import StreamingControl from '@/components/game/streaming/StreamingControl';
 import { soundEffects } from '@/services/SoundEffectsService';
 import { useGameStore } from '@/store/gameStore';
@@ -73,7 +73,10 @@ export default function GameScreen() {
       key={roomCode}
       roomCode={roomCode}
       onExit={async (finished) => {
-        if (finished) await gameSessionService.clearCurrentSession();
+        if (finished) {
+          await closeRealtimeRoom();
+          await gameSessionService.clearCurrentSession();
+        }
         gameSessionService.setPendingRoomCode(null);
         disconnectRealtimeSocket();
         router.replace('/');

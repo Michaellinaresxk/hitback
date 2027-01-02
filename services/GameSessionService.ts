@@ -829,6 +829,18 @@ class GameSessionService {
     return result;
   }
 
+  /** La sala pasó a otra partida: las credenciales de la anterior ya no sirven. */
+  async switchSession(sessionId: string, capabilityToken: string): Promise<void> {
+    this.currentSessionId = sessionId;
+    this.currentSessionToken = capabilityToken;
+    try {
+      await SecureStore.setItemAsync(this.credentialsStorageKey, JSON.stringify({ sessionId, capabilityToken }));
+    } catch (error) {
+      // La partida ya está en marcha: solo se pierde poder recuperarla si se cierra la app.
+      console.error('Could not securely store the session credentials:', error);
+    }
+  }
+
   /**
    * Limpiar sesión actual (sin eliminar en backend)
    */

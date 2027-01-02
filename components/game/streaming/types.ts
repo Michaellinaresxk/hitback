@@ -23,3 +23,12 @@ export interface StreamingCard {
   tiedLeaders?: number;
   tiedRecipients?: number;
 }
+
+/** Respuesta ya resuelta. */
+export interface StreamingAnswer {
+  playerId: string;
+  isCorrect: boolean;
+  atMs: number;
+  /** Desde que salió la pregunta. */
+  elapsedMs?: number;
+}

@@ -1,8 +1,10 @@
+import QRScanner from '@/components/game/QRScanner';
 import { Glass, GlassButton } from '@/components/ui/Glass';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import ScreenTitle from '@/components/ui/ScreenTitle';
 import { gameSessionService } from '@/services/GameSessionService';
 import { useGameStore } from '@/store/gameStore';
+import { roomCodeFromQr } from '@/utils/roomCode';
 import { generateRoute } from '@/utils/worldtourUtils';
 import type { PlayMode } from '@/types/backstage.types';
 import { router, useFocusEffect } from 'expo-router';
@@ -21,6 +23,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AVAILABLE_PLAY_MODES } from '@/constants/playModes';
 import { SCORE_TO_WIN } from '@/constants/Points';
 import { theme } from '@/constants/theme';
 
@@ -41,8 +44,9 @@ export default function GameSetupScreen() {
   const [playerName, setPlayerName] = useState('');
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [playMode, setPlayMode] = useState<PlayMode>('digital'); // digital=Streaming, physical=Vinilo
+  const [playMode, setPlayMode] = useState<PlayMode>(AVAILABLE_PLAY_MODES[0]); // digital=Streaming, physical=Vinilo
   const [roomCode, setRoomCode] = useState('');
+  const [isScanning, setIsScanning] = useState(false);
   const [gmPlayerLocalId, setGmPlayerLocalId] = useState<string | null>(null);
   const [isCreatingSession, setIsCreatingSession] = useState(false);
 
@@ -70,6 +74,11 @@ export default function GameSetupScreen() {
   const goToStep = (next: 1 | 2 | 3) => {
     setStep(next);
     scrollRef.current?.scrollTo({ y: 0, animated: true });
+  };
+
+  const handleTvScanned = (qrData: string) => {
+    setRoomCode(roomCodeFromQr(qrData) ?? '');
+    setIsScanning(false);
   };
 
   const handleAddPlayer = () => {
@@ -210,6 +219,7 @@ export default function GameSetupScreen() {
     }
   };
 
+  const canChooseMode = AVAILABLE_PLAY_MODES.length > 1;
   const isStreaming = playMode === 'digital';
   const canContinue = players.length >= 2;
   const canChooseMusic = !isStreaming || (!!gmPlayerLocalId && !!roomCode.trim());
@@ -225,7 +235,7 @@ export default function GameSetupScreen() {
 
   const titles = {
     1: t('setupGame.step_players_title'),
-    2: t('setupGame.step_mode_title'),
+    2: t(canChooseMode ? 'setupGame.step_mode_title' : 'setupGame.step_tv_title'),
     3: t('setupGame.step_music_title'),
   };
 
@@ -247,7 +257,7 @@ export default function GameSetupScreen() {
 
         <ScreenTitle
           title={titles[step]}
-          subtitle={step === 2 ? t('setupGame.playMode.subtitle') : step === 3 ? t('setupGame.genre_section_hint') : undefined}
+          subtitle={step === 2 ? t(canChooseMode ? 'setupGame.playMode.subtitle' : 'setupGame.playMode.digital.description') : step === 3 ? t('setupGame.genre_section_hint') : undefined}
         />
 
         {step === 1 && (
@@ -287,7 +297,7 @@ export default function GameSetupScreen() {
 
         {step === 2 && (
           <>
-            {(['digital', 'physical'] as const).map((mode) => (
+            {canChooseMode && AVAILABLE_PLAY_MODES.map((mode) => (
               <GlassButton
                 key={mode}
                 label={t(`setupGame.playMode.${mode}.name`)}
@@ -318,6 +328,7 @@ export default function GameSetupScreen() {
                   <Text style={styles.heading}>{t('setupGame.room.title')}</Text>
                   <Text style={styles.mist}>{t('setupGame.room.hint')}</Text>
                 </View>
+                <GlassButton label={t('setupGame.room.scan')} onPress={() => setIsScanning(true)} />
                 <TextInput
                   style={[styles.input, styles.code]}
                   accessibilityLabel={t('setupGame.room.title')}
@@ -359,7 +370,9 @@ export default function GameSetupScreen() {
             <View>
               <Text style={styles.heading}>{genresLabel}</Text>
               <Text style={styles.mist}>
-                {t('setupGame.summary', { count: players.length, mode: t(`setupGame.playMode.${playMode}.name`) })}
+                {canChooseMode
+                  ? t('setupGame.summary', { count: players.length, mode: t(`setupGame.playMode.${playMode}.name`) })
+                  : t('setupGame.summary_players', { count: players.length })}
               </Text>
             </View>
             <GlassButton
@@ -371,6 +384,16 @@ export default function GameSetupScreen() {
           </>
         )}
       </ScrollView>
+      <QRScanner
+        isVisible={isScanning}
+        title={t('setupGame.room.scan')}
+        instruction={t('setupGame.room.scanInstruction')}
+        permissionText={t('setupGame.room.cameraPermission')}
+        invalidText={t('setupGame.room.invalidQr')}
+        isValid={(qrData) => !!roomCodeFromQr(qrData)}
+        onScanSuccess={handleTvScanned}
+        onClose={() => setIsScanning(false)}
+      />
     </KeyboardAvoidingView>
   );
 }

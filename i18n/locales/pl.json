@@ -111,6 +111,7 @@
     },
     "add_player": "Dodaj",
     "remove_player": "Usuń: {{player}}",
+    "step_tv_title": "Połącz z telewizorem",
     "step_mode_title": "Jak chcecie grać?",
     "gm": {
       "title": "Kto jest GM-em?",
@@ -118,8 +119,13 @@
     },
     "room": {
       "title": "Kod sali",
-      "hint": "To kod widoczny na telewizorze."
+      "hint": "Zeskanuj kod QR z telewizora albo wpisz kod sali.",
+      "scan": "Zeskanuj QR z telewizora",
+      "cameraPermission": "Potrzebujemy aparatu, aby odczytać kod QR z telewizora.",
+      "invalidQr": "To nie jest kod QR sali. Skieruj aparat na ten z telewizora.",
+      "scanInstruction": "Znajdź kod QR na telewizorze"
     },
+    "summary_players": "Gracze: {{count}}",
     "summary": "Gracze: {{count}}, tryb: {{mode}}"
   },
   "settingPage": {
@@ -190,7 +196,7 @@
     "setup": {
       "title": "Przed startem",
       "step1": "Dodaj od 2 do 8 graczy.",
-      "step2": "Wybierz tryb: Winyl z kartami z gry albo Streaming z telewizorem i telefonami.",
+      "step2": "Otwórz HITBACK na telewizorze i połącz się kodem QR lub kodem sali.",
       "step3": "Jeśli chcesz, wybierz muzykę i rozpocznij trasę."
     },
     "flow": {
@@ -201,7 +207,7 @@
       "rotation_steps": "W mieście możesz wypuścić teaser i podbić hype, wydać płytę i zamienić hype w fanów albo jechać dalej.",
       "bets": "Zakłady",
       "bets_text": "Przed piosenką możesz postawić żeton. Jeśli trafisz, dodasz jego wartość w fanach. Każdy żeton działa tylko raz.",
-      "backstage_text": "W trybie Streaming na przystankach 3, 6, 9, 12, 15 i 18 trafiasz za kulisy i pojawia się karta. To coś, co wygrywasz lub tracisz na miejscu: naciśnij Kontynuuj, a karta zadziała."
+      "backstage_text": "Na przystankach 3, 6, 9, 12, 15 i 18 trafiasz za kulisy i pojawia się karta. To coś, co wygrywasz lub tracisz na miejscu: naciśnij Kontynuuj, a karta zadziała."
     },
     "card_types_title": "Typy kart",
     "special_modes_title": "Tryby specjalne",
@@ -1217,14 +1223,18 @@
     "confirmWinner": "Czy {{player}} odpowiada dobrze?",
     "yesWinner": "Tak",
     "nobody": "Nikt nie trafił",
-    "skip": "Pomiń tę rundę",
     "whoAnswered": "Kto odpowiedział?",
     "won": "Rundę wygrywa {{player}}",
     "noWinner": "Nikt nie trafił w tej rundzie",
     "finished": "Koniec trasy",
+    "playAgain": "Kolejna gra",
     "winner": "Wygrywa {{player}}",
     "youAreOut": "Nie odpowiadasz w tej rundzie",
-    "closeRound": "Zakończ rundę",
+    "rightLate": "Dobrze! Ale {{player}} odpowiada szybciej o {{time}}.",
+    "yourTime": "Twój czas: {{time}}",
+    "alsoRight": "Inne dobre odpowiedzi: {{players}}",
+    "later": "{{player}} ({{time}} później)",
+    "showAnswer": "Pokaż odpowiedź",
     "roundOver": "Koniec rundy {{n}}",
     "solution": "To było „{{title}}”, {{artist}}.",
     "solutionOther": "Odpowiedź: {{answer}}. Grało „{{title}}”, {{artist}}."
