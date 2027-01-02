@@ -25,10 +25,39 @@ export function joinRealtimeRoom(payload: {
   token?: string;
   playerId?: string;
   displayName?: string;
+  language?: string;
 }) {
   const s = getRealtimeSocket();
   return new Promise<any>((resolve) => {
     s.emit('room:join', payload, (ack: any) => resolve(ack));
+  });
+}
+
+/** Preparar una ronda puede tardar: el servidor busca canción hasta tres veces. */
+const REQUEST_TIMEOUT_MS = 20000;
+
+/**
+ * Pide algo al servidor y siempre termina: si la conexión se corta a medias, la respuesta
+ * ya no llega nunca y los botones del GM se quedarían desactivados.
+ */
+export function requestRealtime(event: string, payload: unknown = {}) {
+  const s = getRealtimeSocket();
+  if (!s.connected) return Promise.resolve({ success: false, error: { message: 'Sin conexión' } });
+  return new Promise<any>((resolve) => {
+    s.timeout(REQUEST_TIMEOUT_MS).emit(event, payload, (error: Error | null, ack: any) =>
+      resolve(error ? { success: false, error: { message: error.message } } : ack),
+    );
+  });
+}
+
+const CLOSE_ROOM_TIMEOUT_MS = 2000;
+
+/** La tele prepara una sala nueva. Sin conexión no se espera: el GM tiene que poder salir. */
+export function closeRealtimeRoom() {
+  const s = getRealtimeSocket();
+  if (!s.connected) return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    s.timeout(CLOSE_ROOM_TIMEOUT_MS).emit('gm:close_room', {}, () => resolve());
   });
 }
 

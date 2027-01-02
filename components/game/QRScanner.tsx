@@ -21,13 +21,24 @@ interface RealQRScannerProps {
   onClose: () => void;
   isVisible: boolean;
   title?: string;
+  /** Por defecto acepta las cartas HITBACK. */
+  isValid?: (qrData: string) => boolean;
+  instruction?: string;
+  permissionText?: string;
+  invalidText?: string;
 }
+
+const isHitbackCard = (qrData: string) => qrData.startsWith('HITBACK_');
 
 export default function QRScanner({
   onScanSuccess,
   onClose,
   isVisible,
   title,
+  isValid = isHitbackCard,
+  instruction,
+  permissionText,
+  invalidText,
 }: RealQRScannerProps) {
   const { t } = useTranslation();
   const [permission, requestPermission] = useCameraPermissions();
@@ -95,8 +106,7 @@ export default function QRScanner({
       // ✅ CRITICAL: Desactivar cámara INMEDIATAMENTE después de escanear
       setCameraActive(false);
 
-      // Validate QR format (HITBACK_XXX)
-      if (data.startsWith('HITBACK_')) {
+      if (isValid(data)) {
         console.log('✅ Valid HITBACK QR code');
 
         // ✅ Delay para asegurar que la cámara se detuvo
@@ -107,7 +117,7 @@ export default function QRScanner({
         }, 100);
       } else {
         console.log('❌ Invalid QR code format');
-        Alert.alert(t('scanner.invalidQrTitle'), t('scanner.invalidQrMessage'), [
+        Alert.alert(t('scanner.invalidQrTitle'), invalidText ?? t('scanner.invalidQrMessage'), [
           {
             text: 'OK',
             onPress: () => {
@@ -121,7 +131,7 @@ export default function QRScanner({
         ]);
       }
     },
-    [scanned, cameraActive, onScanSuccess, t],
+    [scanned, cameraActive, onScanSuccess, isValid, invalidText, t],
   );
 
   const handleClose = useCallback(() => {
@@ -175,7 +185,7 @@ export default function QRScanner({
             <IconSymbol name='camera' size={48} color={theme.mist} />
             <Text style={styles.permissionTitle}>{t('scanner.cameraRequired')}</Text>
             <Text style={styles.permissionText}>
-              {t('scanner.cameraPermissionText')}
+              {permissionText ?? t('scanner.cameraPermissionText')}
             </Text>
             <TouchableOpacity
               style={styles.permissionButton}
@@ -258,7 +268,7 @@ export default function QRScanner({
         {/* Instructions */}
         <View style={styles.instructions}>
           <Text style={styles.instructionText}>
-            {t('scanner.instruction')}
+            {instruction ?? t('scanner.instruction')}
           </Text>
           {scanned && (
             <TouchableOpacity

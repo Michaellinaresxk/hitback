@@ -1,8 +1,10 @@
+import QRScanner from '@/components/game/QRScanner';
 import { Glass, GlassButton } from '@/components/ui/Glass';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import ScreenTitle from '@/components/ui/ScreenTitle';
 import { gameSessionService } from '@/services/GameSessionService';
 import { useGameStore } from '@/store/gameStore';
+import { roomCodeFromQr } from '@/utils/roomCode';
 import { generateRoute } from '@/utils/worldtourUtils';
 import type { PlayMode } from '@/types/backstage.types';
 import { router, useFocusEffect } from 'expo-router';
@@ -43,6 +45,7 @@ export default function GameSetupScreen() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [playMode, setPlayMode] = useState<PlayMode>('digital'); // digital=Streaming, physical=Vinilo
   const [roomCode, setRoomCode] = useState('');
+  const [isScanning, setIsScanning] = useState(false);
   const [gmPlayerLocalId, setGmPlayerLocalId] = useState<string | null>(null);
   const [isCreatingSession, setIsCreatingSession] = useState(false);
 
@@ -70,6 +73,11 @@ export default function GameSetupScreen() {
   const goToStep = (next: 1 | 2 | 3) => {
     setStep(next);
     scrollRef.current?.scrollTo({ y: 0, animated: true });
+  };
+
+  const handleTvScanned = (qrData: string) => {
+    setRoomCode(roomCodeFromQr(qrData) ?? '');
+    setIsScanning(false);
   };
 
   const handleAddPlayer = () => {
@@ -318,6 +326,7 @@ export default function GameSetupScreen() {
                   <Text style={styles.heading}>{t('setupGame.room.title')}</Text>
                   <Text style={styles.mist}>{t('setupGame.room.hint')}</Text>
                 </View>
+                <GlassButton label={t('setupGame.room.scan')} onPress={() => setIsScanning(true)} />
                 <TextInput
                   style={[styles.input, styles.code]}
                   accessibilityLabel={t('setupGame.room.title')}
@@ -371,6 +380,16 @@ export default function GameSetupScreen() {
           </>
         )}
       </ScrollView>
+      <QRScanner
+        isVisible={isScanning}
+        title={t('setupGame.room.scan')}
+        instruction={t('setupGame.room.scanInstruction')}
+        permissionText={t('setupGame.room.cameraPermission')}
+        invalidText={t('setupGame.room.invalidQr')}
+        isValid={(qrData) => !!roomCodeFromQr(qrData)}
+        onScanSuccess={handleTvScanned}
+        onClose={() => setIsScanning(false)}
+      />
     </KeyboardAvoidingView>
   );
 }

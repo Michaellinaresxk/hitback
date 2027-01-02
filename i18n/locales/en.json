@@ -118,7 +118,11 @@
     },
     "room": {
       "title": "Room code",
-      "hint": "It is the code shown on the TV."
+      "hint": "Scan the QR on the TV or type the code.",
+      "scan": "Scan the TV's QR",
+      "cameraPermission": "We need the camera to read the QR on the TV.",
+      "invalidQr": "That QR isn't the room's. Point at the one on the TV.",
+      "scanInstruction": "Look for the QR on the TV"
     },
     "summary": "{{count}} players, {{mode}} mode"
   },
@@ -1217,14 +1221,18 @@
     "confirmWinner": "Did {{player}} get it right?",
     "yesWinner": "Yes",
     "nobody": "Nobody got it",
-    "skip": "Skip this round",
     "whoAnswered": "Who answered?",
     "won": "{{player}} won the round",
     "noWinner": "Nobody got this round",
     "finished": "End of the tour",
+    "playAgain": "Play another game",
     "winner": "{{player}} wins",
     "youAreOut": "You sit this round out",
-    "closeRound": "Close the round",
+    "rightLate": "Correct! But {{player}} was {{time}} faster.",
+    "yourTime": "Your time: {{time}}",
+    "alsoRight": "Also right: {{players}}",
+    "later": "{{player}} ({{time}} later)",
+    "showAnswer": "Show the answer",
     "roundOver": "Round {{n}} is over",
     "solution": "It was “{{title}}” by {{artist}}.",
     "solutionOther": "It was {{answer}}. The song was “{{title}}” by {{artist}}."

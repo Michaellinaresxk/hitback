@@ -118,7 +118,11 @@
     },
     "room": {
       "title": "Código de sala",
-      "hint": "Es el código que aparece en la tele."
+      "hint": "Escanea el QR de la tele o escribe el código.",
+      "scan": "Escanear el QR de la tele",
+      "cameraPermission": "Necesitamos la cámara para leer el QR de la tele.",
+      "invalidQr": "Ese QR no es el de la sala. Apunta al que aparece en la tele.",
+      "scanInstruction": "Busca el QR que aparece en la tele"
     },
     "summary": "{{count}} jugadores, modo {{mode}}"
   },
@@ -1217,14 +1221,18 @@
     "confirmWinner": "¿Acertó {{player}}?",
     "yesWinner": "Sí, acertó",
     "nobody": "Nadie acertó",
-    "skip": "Saltar esta ronda",
     "whoAnswered": "¿Quién respondió?",
     "won": "{{player}} ganó la ronda",
     "noWinner": "Nadie acertó esta ronda",
     "finished": "Fin de la gira",
+    "playAgain": "Otra partida",
     "winner": "Gana {{player}}",
     "youAreOut": "No respondes esta ronda",
-    "closeRound": "Cerrar la ronda",
+    "rightLate": "¡Acertaste! Pero {{player}} respondió {{time}} antes.",
+    "yourTime": "Tu tiempo: {{time}}",
+    "alsoRight": "Otros aciertos: {{players}}",
+    "later": "{{player}} ({{time}} después)",
+    "showAnswer": "Mostrar la respuesta",
     "roundOver": "Ronda {{n}} terminada",
     "solution": "Era «{{title}}», de {{artist}}.",
     "solutionOther": "Era {{answer}}. Sonaba «{{title}}», de {{artist}}."
