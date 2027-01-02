@@ -3,6 +3,7 @@ import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glass, GlassButton } from '@/components/ui/Glass';
+import { useAnswerCountdown } from '@/hooks/useAnswerCountdown';
 import { useRealtimeRoom } from '@/hooks/useRealtimeRoom';
 import { formatAnswerTime } from '@/utils/answerTime';
 import { generateRoute } from '@/utils/worldtourUtils';
@@ -40,6 +41,7 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
   const pendingCard = state?.backstageCard;
   const pendingCity = state?.pendingCityDecision;
   const lastAnswer = realtime.lastAnswer;
+  const secondsLeft = useAnswerCountdown(state?.answerTime);
   const bSide = state?.bSide?.round === state?.round ? state?.bSide : null;
   const bSideScreens = (bSide?.comebackId ? 1 : 0) + (bSide?.activatedIds?.length ? 1 : 0);
 
@@ -57,6 +59,8 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
 
   const nameOf = (id?: string | null) => players.find((p) => p.id === id)?.name ?? '';
   const winner = nameOf(lastAnswer?.winnerId);
+  const tiebreakIds: string[] | null = state?.tiebreak?.playerIds ?? null;
+  const tiebreakText = tiebreakIds && t('streaming.tiebreak', { players: tiebreakIds.map(nameOf).join(', ') });
   // Llegan en orden de respuesta. En las rondas en voz alta no hay ninguna.
   const results: StreamingAnswer[] = (isResolved && lastAnswer?.answers) || [];
   const first = results.find((a) => a.playerId === lastAnswer?.winnerId);
@@ -129,7 +133,7 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
       );
     }
     if (isFinished) {
-      const champion = [...players].sort((a, b) => b.score - a.score)[0];
+      const champion = [...players].sort((a, b) => b.score - a.score || (b.boardPosition ?? 0) - (a.boardPosition ?? 0))[0];
       return (
         <Glass style={styles.panel}>
           <View style={styles.tight}>
@@ -180,6 +184,12 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
         {solutionText && <Text style={winner ? styles.text : styles.question}>{solutionText}</Text>}
         {!!alsoRight && <Text style={styles.text}>{t('streaming.alsoRight', { players: alsoRight })}</Text>}
         {mine?.elapsedMs !== undefined && <Text style={styles.mist}>{t('streaming.yourTime', { time: time(mine.elapsedMs) })}</Text>}
+        {tiebreakText && (
+          <View style={styles.tight}>
+            <Text style={styles.title}>{tiebreakText}</Text>
+            <Text style={styles.text}>{t('streaming.tiebreakText')}</Text>
+          </View>
+        )}
         <GlassButton primary={!pendingCard && !pendingCity} label={t('streaming.nextRound')} disabled={busy} onPress={() => void goToNextRound()} />
       </Glass>
     );
@@ -188,9 +198,13 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
   const renderQuestion = () => (
     <Glass style={styles.panel}>
       <View style={styles.tight}>
-        <Text style={styles.mist}>{t('streaming.round', { n: round.roundNumber })}</Text>
+        <Text style={styles.mist}>{tiebreakText ?? t('streaming.round', { n: round.roundNumber })}</Text>
         <Text style={styles.question}>{question.text}</Text>
       </View>
+
+      {secondsLeft !== null && (
+        <Text accessibilityRole='timer' style={styles.title}>{t('streaming.timeLeft', { n: secondsLeft })}</Text>
+      )}
 
       {!!round.track?.audioUrl && (
         <GlassButton
@@ -206,7 +220,7 @@ export default function StreamingControl({ roomCode, onExit }: Props) {
           {gmBlocked ? (
             <>
               <Text style={styles.title}>{t('streaming.youAreOut')}</Text>
-              <Text style={styles.text}>{t('streaming.bets.blocked')}</Text>
+              {!tiebreakText && <Text style={styles.text}>{t('streaming.bets.blocked')}</Text>}
             </>
           ) : (
             <Text style={styles.mist}>

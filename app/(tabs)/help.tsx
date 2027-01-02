@@ -1,6 +1,5 @@
 import { Glass } from '@/components/ui/Glass';
 import ScreenTitle from '@/components/ui/ScreenTitle';
-import { SCORE_TO_WIN } from '@/constants/Points';
 import { theme } from '@/constants/theme';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -14,7 +13,6 @@ export default function HelpScreen() {
   const flow = [
     ['help.flow.normal_round', 'help.flow.normal_steps'],
     ['help.flow.bets', 'help.flow.bets_text'],
-    ['help.flow.rotation', 'help.flow.rotation_steps'],
     ['backstage.title', 'help.flow.backstage_text'],
   ];
 
@@ -30,7 +28,6 @@ export default function HelpScreen() {
         <Text style={styles.text}>
           <Trans
             i18nKey='help.objective.text'
-            values={{ score: SCORE_TO_WIN }}
             components={{ 1: <Text style={styles.strong} /> }}
           />
         </Text>

@@ -30,7 +30,7 @@
       "title": "Jak grać?",
       "step1": "Zbierz zespół: od 2 do 8 graczy.",
       "step2": "Posłuchaj piosenki i odpowiedz przed innymi.",
-      "step3": "Każda dobra odpowiedź daje fanów i zabiera Cię do kolejnego miasta. Wygrywasz z 30 fanami lub na przystanku 21."
+      "step3": "Każda dobra odpowiedź daje fanów i zabiera Cię do kolejnego miasta. Gdy ktoś dotrze do końca trasy, wygrywa osoba z największą liczbą fanów."
     },
     "hallOfFame": {
       "candidate": "Kandydat do Muzycznej Galerii Sław",
@@ -191,7 +191,7 @@
   "help": {
     "objective": {
       "title": "Cel",
-      "text": "Przejdź muzyczne <1>World Tour</1>: zgaduj piosenki, zdobywaj <1>fanów</1> i przemieszczaj się po miastach. Wygraj, zdobywając <1>{{score}} fanów</1> albo kończąc <1>21 przystanków</1>."
+      "text": "Przejdź muzyczne <1>World Tour</1>: zgaduj piosenki, zdobywaj <1>fanów</1> i przemieszczaj się po miastach. Gra kończy się, gdy ktoś przejdzie <1>21 przystanków</1>, a wygrywa osoba z <1>największą liczbą fanów</1>."
     },
     "setup": {
       "title": "Przed startem",
@@ -202,9 +202,7 @@
     "flow": {
       "title": "Jak grać",
       "normal_round": "Każda runda",
-      "normal_steps": "Gra piosenka i każdy może odpowiedzieć. Kto trafi, zdobywa fanów i jedzie do kolejnego miasta. Jeśli nikt nie trafi, nikt się nie rusza.",
-      "rotation": "Miasta i hype",
-      "rotation_steps": "W mieście możesz wypuścić teaser i podbić hype, wydać płytę i zamienić hype w fanów albo jechać dalej.",
+      "normal_steps": "Gra piosenka i każdy ma 10 sekund na odpowiedź. Kto trafi, zdobywa fanów i jedzie do kolejnego miasta. Jeśli nikt nie trafi, nikt się nie rusza.",
       "bets": "Zakłady",
       "bets_text": "Przed piosenką możesz postawić żeton. Jeśli trafisz, dodasz jego wartość w fanach. Każdy żeton działa tylko raz.",
       "backstage_text": "Na przystankach 3, 6, 9, 12, 15 i 18 trafiasz za kulisy i pojawia się karta. To coś, co wygrywasz lub tracisz na miejscu: naciśnij Kontynuuj, a karta zadziała."
@@ -1234,6 +1232,9 @@
     "yourTime": "Twój czas: {{time}}",
     "alsoRight": "Inne dobre odpowiedzi: {{players}}",
     "later": "{{player}} ({{time}} później)",
+    "timeLeft": "Czas na odpowiedź: {{n}} s",
+    "tiebreak": "Dogrywka: {{players}}",
+    "tiebreakText": "Odpowiadają tylko gracze z remisem. Wygrywa pierwsza dobra odpowiedź.",
     "showAnswer": "Pokaż odpowiedź",
     "roundOver": "Koniec rundy {{n}}",
     "solution": "To było „{{title}}”, {{artist}}.",
